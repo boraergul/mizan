@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { appDefs, balance, chapterOf, hardware, missions, missionSchema, partIds, proxies, type AppId } from './content';
+import { appDefs, hardware, missions, missionSchema, partIds, proxies, type AppId } from './content';
 import { contract } from './contracts';
-import { currentMission, levelOf, openMissions, rewardOf, storyOver, type GameState } from './game';
-import { nextPart, nextVersion } from './rules';
-import { doneBefore, everyJob, perfect, perfectFrom, play, rich, tick } from './testkit';
+import { levelOf, openMissions, rewardOf, storyOver, type GameState } from './game';
+import { career, doneBefore, everyJob, perfect, perfectFrom, play, rich, tick } from './testkit';
 
 const numbers = Array.from({ length: 60 }, (_, i) => i + 1);
 const best = {
@@ -61,64 +60,16 @@ describe('sözleşmeler', () => {
   });
 });
 
-/**
- * Her görevde bir kez yakalanan, sonra yetinceye kadar en ucuz yükseltmeyi alan oyuncu.
- * Parası yetmezse sözleşme yapar. Aracını satmaz, topluluğa girmez.
- */
-function career(caught = 1) {
-  let s: GameState = rich({ credits: balance.startingCredits, running: [] });
-  const sideJobs: number[] = [];
-  for (const m of missions) {
-    s.credits -= Math.min(s.credits, caught * Math.round(chapterOf(m).baseReward * balance.caughtPenaltyRate));
-    let count = 0;
-    const attempt = () => {
-      const wanted = (['susturucu', 'gozcu', 'kilif', 'oyalayici', 'geciktirici'] as AppId[]).filter((id) => s.apps[id] > 0);
-      const sets = [wanted, ...wanted.map((id) => wanted.filter((x) => x !== id)), wanted.slice(0, 2), wanted.slice(0, 1), []];
-      const routes = s.apps.zincir && m.alarmAt ? [4, 3, 2, 1, 0] : [0];
-      for (const running of sets) {
-        for (const n of routes) {
-          const end = perfectFrom({ ...s, running, route: proxies.slice(0, n).map((p) => p.id) }, m.id);
-          if (end.hasObjective) return end;
-        }
-      }
-      return null;
-    };
-    let won = attempt();
-    while (!won) {
-      const offers = [
-        ...partIds.flatMap((part) => {
-          const o = nextPart(s.machine, part);
-          return o && !o.blockedBy ? [{ price: o.price, buy: { type: 'upgrade', part } as const }] : [];
-        }),
-        ...appDefs.flatMap((a) => {
-          const o = nextVersion(s.apps, a.id);
-          return o && !a.faction && a.level <= levelOf(s) && a.id !== 'dedektor' ? [{ price: o.price, buy: { type: 'develop', app: a.id } as const }] : [];
-        }),
-      ].sort((x, y) => x.price - y.price);
-      const next = offers[0];
-      if (!next) throw new Error(`${m.id} her şeyle bile geçilemiyor`);
-      while (s.credits < next.price) {
-        s = { ...s, credits: s.credits + Math.round(chapterOf(m).baseReward * (levelOf(s) >= 3 ? balance.contractRewardRate : balance.repeatRewardRate)), contracts: s.contracts + 1 };
-        count++;
-      }
-      s = play([next.buy], s).state;
-      won = attempt();
-    }
-    expect(currentMission(won)?.id).toBe(m.id);
-    s = play([{ type: 'disconnect' }], won).state;
-    if (m.choice) s = play([{ type: 'choose', option: m.choice[0]!.id }], s).state;
-    s = { ...s, report: null, scene: null, running: [], route: [] };
-    sideJobs.push(count);
-  }
-  return { sideJobs, state: s };
-}
-
-it('her görevde bir kez yakalanan oyuncu hikâyeyi az sayıda ek işle bitirir', () => {
-  const { sideJobs, state } = career();
-  if (process.env.DOKUM) console.log(sideJobs.join(' '), state.credits, JSON.stringify(state.machine), JSON.stringify(state.apps));
+it.each([
+  ['hiç yakalanmayan', { caught: 0 }, 5],
+  ['her görevde bir kez yakalanan', { caught: 1 }, 30],
+  ['topluluğa giren, pazarda satan', { caught: 1, faction: 'acikkapi', ending: 'deniz' }, 20],
+] as const)('%s oyuncu hikâyeyi az sayıda ek işle bitirir', (_, player, most) => {
+  const { sideJobs, state } = career(player);
+  if (process.env.DOKUM) console.log(sideJobs.join(' '), '|', state.credits, state.completed.length, Object.values(state.machine).join(''), Object.values(state.apps).join(' '));
   expect(storyOver(state)).toBe(true);
   expect(Math.max(...sideJobs), sideJobs.join(' ')).toBeLessThanOrEqual(5);
-  expect(sideJobs.reduce((a, b) => a + b, 0), sideJobs.join(' ')).toBeLessThanOrEqual(30);
+  expect(sideJobs.reduce((a, b) => a + b, 0), sideJobs.join(' ')).toBeLessThanOrEqual(most);
 });
 
 describe('honeypot', () => {

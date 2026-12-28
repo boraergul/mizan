@@ -199,7 +199,9 @@ const CONTRACTS_FROM = 3;
 export function openMissions(state: GameState): Mission[] {
   const open = missions.slice(0, storyDone(state) + 1);
   const chapter = chapterNow(state);
-  const own = factionMissions.filter((m) => m.faction === state.faction && m.chapter <= chapter);
+  // Özel görev, istediği uygulamalar yazılabilir olmadan gelmez.
+  const ready = (m: Mission) => m.layers.every((l) => appDef(appFor(l.type)).level <= levelOf(state));
+  const own = factionMissions.filter((m) => m.faction === state.faction && m.chapter <= chapter && ready(m));
   open.push(...own.filter((_, i) => i === 0 || state.completed.includes(own[i - 1]!.id)));
   if (levelOf(state) >= CONTRACTS_FROM) open.push(contract(state.contracts + 1, chapter, storyOver(state)));
   return open;

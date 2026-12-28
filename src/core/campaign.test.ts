@@ -72,7 +72,7 @@ describe('seçimler ve topluluklar', () => {
     expect(isInvited(s, 'acikkapi')).toBe(true);
     s = play([{ type: 'join', faction: 'acikkapi' }], s).state;
     expect(openMissions(s).some((m) => m.id === 'ak1')).toBe(true);
-    s = { ...s, completed: [...doneBefore('ilan'), 'ak1'] };
+    s = { ...s, completed: [...doneBefore('avukat'), 'ak1'] };
     const end = play([{ type: 'disconnect' }], perfectFrom(s, 'ak2')).state;
     expect(end.report).toMatchObject({ credits: 240, gained: ['sessizkirici'], levelUp: null });
     expect(end.apps.sessizkirici).toBe(3);
