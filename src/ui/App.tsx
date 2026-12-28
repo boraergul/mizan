@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Locale, View } from '../core/commands';
 import { currentMission, levelOf, nextStep, openMissions, type Action, type Param } from '../core/game';
+import { serialize } from '../core/save';
 import { traceOf } from '../core/session';
 import { translate } from '../i18n';
 import { AppsView } from './AppsView';
@@ -12,6 +13,7 @@ import { Mail } from './Mail';
 import { Monitor } from './Monitor';
 import { Report } from './Report';
 import { Shell } from './Shell';
+import { writeSave } from './storage';
 import { initialStore, promptOf, storeReducer } from './store';
 
 const TICK_MS = 100;
@@ -24,7 +26,7 @@ const views: readonly { id: View; icon: string }[] = [
 ];
 
 export function App() {
-  const [store, dispatch] = useReducer(storeReducer, undefined, initialStore);
+  const [store, dispatch] = useReducer(storeReducer, undefined, () => initialStore());
   const [locale, setLocale] = useState<Locale>('tr');
   const { game, view } = store;
 
@@ -59,6 +61,14 @@ export function App() {
     document.title = t('app.name');
   }, [locale, t]);
 
+  // Saat her an ilerler; yalnızca oyuncunun kazandıkları değişince kaydedilir.
+  const latest = useRef(game);
+  latest.current = game;
+  useEffect(() => {
+    writeSave(serialize(latest.current));
+  }, [game.credits, game.machine, game.apps, game.running, game.route, game.completed, game.attempts]);
+
+  const [asking, setAsking] = useState(false);
   const { session } = game;
   const limit = session?.traceLimit ?? currentMission(game)?.traceLimit ?? 0;
   const trace = session ? traceOf(session) : 0;
@@ -86,6 +96,16 @@ export function App() {
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onBlur={() => setAsking(false)}
+              onClick={() => {
+                if (asking) act({ type: 'reset' });
+                setAsking(!asking);
+              }}
+            >
+              {t(asking ? 'ui.restartSure' : 'ui.restart')}
+            </button>
             <button type="button" className="pause" onClick={() => act({ type: 'togglePause' })}>
               {t(game.paused ? 'ui.resume' : 'ui.pause')}
             </button>

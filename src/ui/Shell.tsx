@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { appWord, commands, commandWord, complete, partWord } from '../core/commands';
-import { nextStep, type GameEvent } from '../core/game';
+import type { GameEvent } from '../core/game';
 import { isInside, type Task } from '../core/session';
 import { useGame } from './context';
 import { promptOf, type Line } from './store';
@@ -125,7 +125,8 @@ export function Shell({ lines, onOptions }: { lines: Line[]; onOptions: (options
   } else {
     quick.push(word('list'), word('disconnect'));
   }
-  if (nextStep(game) !== 'done') quick.push(word('help'));
+  if (game.hints.length > 0) quick.push(word('hint'));
+  quick.push(word('help'));
 
   return (
     <div className="shell" onClick={() => !getSelection()?.toString() && input.current?.focus({ preventScroll: true })}>

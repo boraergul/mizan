@@ -3,7 +3,7 @@ import { currentMission, type Action, type GameState } from './game';
 import { isInside } from './session';
 
 export type View = 'shell' | 'mail' | 'map' | 'machine' | 'apps';
-type Simple = 'scan' | 'connect' | 'processes' | 'machine' | 'list' | 'disconnect' | 'togglePause';
+type Simple = 'hint' | 'scan' | 'connect' | 'processes' | 'machine' | 'list' | 'disconnect' | 'togglePause';
 type Name = Simple | 'run' | 'kill' | 'upgrade' | 'develop' | 'read' | 'download' | 'help' | 'mail' | 'map' | 'route' | 'clear';
 type Spec = { name: Name; tr: string; en: string; also: string[]; arg: 'none' | 'app' | 'part' | 'file' | 'proxy' };
 
@@ -24,6 +24,7 @@ export const commands: readonly Spec[] = [
   { name: 'machine', tr: 'donanim', en: 'hardware', also: ['neofetch', 'lshw'], arg: 'none' },
   { name: 'upgrade', tr: 'yukselt', en: 'upgrade', also: [], arg: 'part' },
   { name: 'develop', tr: 'gelistir', en: 'develop', also: ['make'], arg: 'app' },
+  { name: 'hint', tr: 'tuyo', en: 'hint', also: ['ipucu'], arg: 'none' },
   { name: 'togglePause', tr: 'duraklat', en: 'pause', also: [], arg: 'none' },
   { name: 'clear', tr: 'temizle', en: 'clear', also: ['cls'], arg: 'none' },
 ];
@@ -36,6 +37,7 @@ const appWords: Record<AppId, Words> = {
   susturucu: { tr: 'susturucu', en: 'silencer' },
   kilif: { tr: 'kilif', en: 'cloak' },
   gozcu: { tr: 'gozcu', en: 'watcher' },
+  dedektor: { tr: 'dedektor', en: 'detector' },
   zincir: { tr: 'zincir', en: 'chain' },
   radyo: { tr: 'radyo', en: 'radio' },
 };

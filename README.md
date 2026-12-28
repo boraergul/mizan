@@ -2,7 +2,7 @@
 
 Tarayıcıda oynanan, tek oyunculu, hikâyeli bir hacking oyunu. Oyundaki bütün şirketler, kişiler, adresler ve açıklar kurgusaldır; oyun hiçbir gerçek sisteme bağlanmaz.
 
-Şu an dört seviyelik prototip var: işi postadan al, shell'den hedefe bağlan, uygulamalarını belleğe sığdır, iz dolmadan doğru dosyayı indirip çık. Kazandığın parayla bilgisayarının parçalarını ve uygulamalarını yükselt.
+Şu an dört hikâye seviyesi ve ardından sınırsız üretilen işler var: işi postadan al, shell'den hedefe bağlan, uygulamalarını belleğe sığdır, iz dolmadan doğru dosyayı indirip çık. Kazandığın parayla bilgisayarının parçalarını ve uygulamalarını yükselt.
 
 ## Kurulum
 
@@ -26,7 +26,7 @@ npm run dev
 
 | Dosya | İçerik |
 | --- | --- |
-| `src/data/missions.json` | Görevler: katmanlar, iz sınırı, dosyalar ve aranan dosya |
+| `src/data/missions.json` | Hikâye görevleri: katmanlar, iz sınırı, dosyalar ve aranan dosya |
 | `src/data/hardware.json` | Anakart, işlemci, bellek ve ethernet kartı seviyeleri, fiyatları |
 | `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
 | `src/data/proxies.json` | Haritadaki proxy sunucuları ve takibi oyalama süreleri |

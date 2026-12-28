@@ -1,20 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { appDef, balance, hardware, missions, proxies } from './content';
+import { doneBefore, perfect, play, rich, tick } from './testkit';
+import { appDef, balance, hardware, proxies } from './content';
 import { newGame, nextStep, openMissions, ramFree, reduce, type Action, type GameState } from './game';
-import { appFor } from './rules';
 import { traceOf } from './session';
 
-function play(actions: Action[], from: GameState = newGame()) {
-  let state = from;
-  let keys: string[] = [];
-  for (const a of actions) {
-    const step = reduce(state, a);
-    state = step.state;
-    keys = step.events.map((e) => e.key);
-  }
-  return { state, keys };
-}
-const tick = (seconds: number): Action => ({ type: 'tick', seconds });
 const connect: Action[] = [{ type: 'accept', mission: 'kirtasiye' }, { type: 'scan' }, { type: 'connect' }];
 const inside: Action[] = [
   ...connect,
@@ -25,7 +14,6 @@ const inside: Action[] = [
   tick(10),
 ];
 const win: Action[] = [...inside, { type: 'download', file: 'yedek-13-kasim.csv' }, tick(8), { type: 'disconnect' }];
-const rich = (over: Partial<GameState> = {}): GameState => ({ ...newGame(), credits: 5000, ...over });
 
 describe('görev akışı', () => {
   it('doğru uygulamalar ve dosyayla görev biter, ödül verilir, ikinci iş gelir', () => {
@@ -136,24 +124,6 @@ describe('yükseltme', () => {
     ]);
   });
 });
-
-const doneBefore = (missionId: string) =>
-  missions.slice(0, missions.findIndex((m) => m.id === missionId)).map((m) => m.id);
-
-/** İşi hatasız oynar; 45 saniye dosya okumaya ayrılır. */
-function perfect(missionId: string, over: Partial<GameState> = {}): GameState {
-  const mission = missions.find((m) => m.id === missionId)!;
-  const from = rich({ completed: doneBefore(missionId), running: [], ...over });
-  let { state } = play([{ type: 'accept', mission: missionId }, { type: 'scan' }, { type: 'connect' }], from);
-  const wait = () => (state = play([tick(state.session?.task?.remaining ?? 0)], state).state);
-  for (const layer of mission.layers) {
-    state = play([{ type: 'run', app: appFor(layer.type) }], state).state;
-    wait();
-  }
-  state = play([tick(45), { type: 'download', file: mission.objectiveFile }], state).state;
-  wait();
-  return state;
-}
 
 describe('denge', () => {
   const { machine, apps } = newGame();

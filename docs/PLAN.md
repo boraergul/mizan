@@ -37,14 +37,26 @@ Her iş bir seviye açar. Yeni seviye yeni bir savunma, onu aşan bir uygulama v
 | 2 | Kayıt | Temizleyici, Susturucu | 4 GB yeter |
 | 3 | EDR: içeride 8 saniyeden uzun çalışanı kapatır | Kılıf | 8 GB bellek ya da 2,6 GHz işlemci |
 | 4 | Takip: iz 30 olunca başlar, proxy zincirini geriye doğru izler | Zincir, Gözcü | 8 GB bellek |
+| 5 | Honeypot: dokunana 20 iz ekler | Dedektör | 16 GB bellek kolaylaştırır |
+| 6+ | Bu savunmaların birleşimleri, güçlenen katmanlar | Uygulamaların 3-6. sürümleri | 2. seviye anakart ve 3. seviye parçalar |
+
+5. seviyeden sonraki işleri `src/core/contracts.ts` seviye numarasından üretir; aynı numara hep aynı işi verir ve işler bitmez. Zorluk 25. seviyeden sonra sabitlenir.
 
 - Takip hedeften başlar, her proxy'yi kendi süresinde aşar ve oyuncuya ulaşınca yakalar.
 - Her proxy 0,3 GB bellek kullanır ve indirme hızını 0,85 ile çarpar.
 - Takibi yalnızca açık Gözcü gösterir. Gözcü kapalıysa oyuncu ancak yakalanınca öğrenir.
 
+## Tüyolar
+
+Yakalanan oyuncu raporda nedenini ve çaresini görür. Tüyo, izin nereden geldiğine göre seçilir (`src/core/hints.ts`). Aynı işte her yakalanmada bir tüyo daha açılır, üçüncüde çözüm yolu da yazılır. `tuyo` komutu son tüyoları yeniden gösterir.
+
+## Kayıt
+
+Kazanılanlar tarayıcının `localStorage` alanına kendiliğinden yazılır. Açık bağlantı kaydedilmez. Tarayıcı depolamaya izin vermiyorsa oyun kayıtsız sürer.
+
 ## Prototip için yapılan varsayımlar
 
-- **Fiyatlar geçicidir.** Dört ayrı donanım parçası, tasarımdaki tek kalem donanım yükseltmesinin yerini aldı; bölüm ekonomisi yeniden hesaplanmadı. Testler şunları kanıtlar: ilk iki iş parça yükseltmeden biter, 3. ve 4. seviye gereken donanım ya da uygulama olmadan bitmez, zorunlu uygulamalar ve 8 GB bellek işlerin parasıyla alınabilir.
+- **Fiyatlar geçicidir.** Dört ayrı donanım parçası, tasarımdaki tek kalem donanım yükseltmesinin yerini aldı; bölüm ekonomisi yeniden hesaplanmadı. Simülasyonda her seviyede bir kez yakalanan oyuncu ilk 30 seviyede en çok 6 kez üst üste iş tekrarlar. Testler şunları kanıtlar: ilk iki iş parça yükseltmeden biter, 3. ve 4. seviye gereken donanım ya da uygulama olmadan bitmez, zorunlu uygulamalar ve 8 GB bellek işlerin parasıyla alınabilir.
 - **İz sınırları 35, 62, 70 ve 100.** Tasarımda iz 100'de dolar, ama ilk işlerde oyuncu bu sınırda yakalanma riskini hissetmez.
 - **Radyo açık başlar.** İlk işte belleğin dolmasını sağlar ve kuralı öğretir.
 - **İndirme de iz bırakır**, çalışan bir uygulamanın yarısı kadar.
@@ -56,4 +68,4 @@ Her iş bir seviye açar. Yeni seviye yeni bir savunma, onu aşan bir uygulama v
 
 ## Prototipte olmayanlar
 
-Araç pazarı, kayıt sistemi (sayfa yenilenince oyun baştan başlar), topluluklar, haberler, videolar, ses, kod düzenleme ve diğer görevler. Bunlar prototip onaylandıktan sonra eklenir.
+Araç pazarı, topluluklar, haberler, videolar, ses, kod düzenleme ve diğer görevler. Bunlar prototip onaylandıktan sonra eklenir.

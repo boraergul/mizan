@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { missions } from '../core/content';
+import { planOf } from '../core/contracts';
 import { useGame } from './context';
 
 export function Report() {
@@ -17,9 +18,15 @@ export function Report() {
   const number = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
   const total = Object.values(report?.trace ?? {}).reduce((sum, v) => sum + v, 0);
   const parts = Object.entries(report?.trace ?? {}).map(([source, v]) => ({
-    name: t(source === 'time' || source === 'download' || source === 'edr' ? `report.${source}` : `app.${source}`),
+    name: t(source === 'time' || source === 'download' || source === 'edr' || source === 'trap' ? `report.${source}` : `app.${source}`),
     v,
   }));
+
+  const newsOf = (level: number) => {
+    if (level <= missions.length + 1) return t(`level.${level}`);
+    const { startsChapter, chapter } = planOf(level);
+    return startsChapter ? t('level.stronger', { level: chapter }) : t('level.more');
+  };
 
   return (
     <dialog
@@ -50,10 +57,21 @@ export function Report() {
               <span>{number(total)}</span>
             </li>
           </ul>
+          {report.hints.length > 0 && (
+            <div className="hints">
+              <h3>{t('hint.title')}</h3>
+              <ul>
+                {report.hints.map((h) => (
+                  <li key={h.key}>{t(h.key, h.params)}</li>
+                ))}
+              </ul>
+              {game.fails < 3 && <p className="quiet">{t('hint.more')}</p>}
+            </div>
+          )}
           {report.levelUp && (
             <div className="level-up">
               <h3>{t('report.levelUp', { level: report.levelUp })}</h3>
-              <p>{t(`level.${report.levelUp}`)}</p>
+              <p>{newsOf(report.levelUp)}</p>
             </div>
           )}
           <details>
@@ -70,11 +88,6 @@ export function Report() {
             <button ref={main} type="button" className="main" onClick={() => act({ type: 'closeReport' })}>
               {t(report.kind === 'success' ? 'report.close' : 'report.retry')}
             </button>
-            {game.completed.length === missions.length && (
-              <button type="button" onClick={() => act({ type: 'reset' })}>
-                {t('report.reset')}
-              </button>
-            )}
           </div>
         </>
       )}

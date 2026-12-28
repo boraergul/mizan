@@ -1,6 +1,8 @@
 import { parse, type Locale, type View } from '../core/commands';
-import { currentMission, machineEvents, newGame, reduce, type Action, type GameEvent, type GameState } from '../core/game';
+import { currentMission, levelOf, machineEvents, newGame, reduce, type Action, type GameEvent, type GameState } from '../core/game';
+import { restore } from '../core/save';
 import { isInside } from '../core/session';
+import { readSave } from './storage';
 
 export type Line = { id: number } & (
   | { kind: 'input'; prompt: string; text: string }
@@ -32,11 +34,12 @@ export function promptOf(game: GameState): string {
   return isInside(game.session) ? `root@${host}:/#` : `?@${host}:/$`;
 }
 
-export function initialStore(): Store {
-  const game = newGame();
+export function initialStore(saved: GameState | null = restore(readSave())): Store {
+  const game = saved ?? newGame();
   return append({ game, view: 'shell', lines: [], nextId: 1 }, [
     event({ key: 'shell.boot', tone: 'good' }),
     ...machineEvents(game).map(event),
+    ...(saved ? [event({ key: 'shell.restored', tone: 'info', params: { level: levelOf(saved) } })] : []),
     event({ key: 'shell.bootMail', tone: 'info' }),
   ]);
 }
@@ -53,7 +56,7 @@ export function storeReducer(store: Store, action: StoreAction): Store {
     case 'view':
       return { ...store, view: action.view };
     case 'game':
-      return action.action.type === 'reset' ? initialStore() : play(store, action.action);
+      return action.action.type === 'reset' ? initialStore(null) : play(store, action.action);
     case 'options':
       return append(store, [
         event({ key: 'shell.options', tone: 'info', params: { options: action.options.join('  ') } }),
