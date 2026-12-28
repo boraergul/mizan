@@ -8,6 +8,10 @@
   "traceMax": 100,
   "caughtPenaltyRate": 0.25,
   "repeatRewardRate": 0.2,
+  "edrTrace": 5,
+  "homeTrackSeconds": 10,
+  "hopSpeed": 0.85,
+  "maxHops": 5,
   "startingCredits": 200,
   "systemRamMb": 600,
   "chapters": {

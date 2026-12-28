@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { Locale, View } from '../core/commands';
-import { currentMission, nextStep, openMissions, type Action, type Param } from '../core/game';
+import { currentMission, levelOf, nextStep, openMissions, type Action, type Param } from '../core/game';
 import { traceOf } from '../core/session';
 import { translate } from '../i18n';
 import { AppsView } from './AppsView';
 import { City } from './City';
 import { GameContext } from './context';
 import { MachineView } from './MachineView';
+import { MapView } from './MapView';
 import { Mail } from './Mail';
 import { Monitor } from './Monitor';
 import { Report } from './Report';
@@ -17,6 +18,7 @@ const TICK_MS = 100;
 const views: readonly { id: View; icon: string }[] = [
   { id: 'shell', icon: 'M3 5h18v14H3zM7 9l3 3-3 3M12 15h5' },
   { id: 'mail', icon: 'M3 6h18v12H3zM3 7l9 6 9-6' },
+  { id: 'map', icon: 'M5 18a2 2 0 1 0 .01 0M19 4a2 2 0 1 0 .01 0M12 11a2 2 0 1 0 .01 0M6.5 18.5l4-4.5M13.5 11.5l4.2-4' },
   { id: 'machine', icon: 'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4' },
   { id: 'apps', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7' },
 ];
@@ -62,14 +64,17 @@ export function App() {
   const trace = session ? traceOf(session) : 0;
   const share = session ? trace / limit : 0;
   const traceText = limit ? t('trace.value', { value: Math.floor(trace), limit }) : '0';
+  const watching = game.running.includes('gozcu');
+  const tracked = watching ? (session?.tracked ?? null) : null;
   const newMail = openMissions(game).some((m) => !game.completed.includes(m.id) && m.id !== game.missionId);
 
   return (
     <GameContext.Provider value={context}>
       <City share={share} connected={session !== null} />
-      <div className={`screen ${session ? 'online' : ''} ${share >= 0.7 ? 'danger' : ''}`}>
+      <div className={`screen ${session ? 'online' : ''} ${share >= 0.7 || tracked !== null ? 'danger' : ''}`}>
         <header className="top">
           <h1>{t('app.name')}</h1>
+          <p>{t('ui.level', { level: levelOf(game) })}</p>
           <p className="credits">
             {t('ui.credits')} <strong data-testid="credits">{game.credits} ₵</strong>
           </p>
@@ -103,6 +108,17 @@ export function App() {
             </p>
             <p>{session ? t('trace.time', { seconds: Math.floor(session.elapsed) }) : t('trace.idle')}</p>
           </section>
+          {session && session.alarmAt !== null && (
+            <section className="trace track" aria-label={t('track.title')}>
+              <h2>{t('track.title')}</h2>
+              <p className="trace-value" data-testid="track">
+                {tracked === null
+                  ? t(watching ? 'track.quiet' : 'track.blind')
+                  : t('track.left', { seconds: Math.ceil(session.trackSeconds - tracked) })}
+              </p>
+              <p>{t('target.track', { alarm: session.alarmAt })}</p>
+            </section>
+          )}
           <p className="next" role="status">
             <span>{t('next.label')}</span>
             <strong>{t(game.paused ? 'ui.paused' : `next.${nextStep(game)}`)}</strong>
@@ -134,6 +150,7 @@ export function App() {
             <Shell lines={store.lines} onOptions={(options) => dispatch({ type: 'options', options })} />
           )}
           {view === 'mail' && <Mail />}
+          {view === 'map' && <MapView />}
           {view === 'machine' && <MachineView />}
           {view === 'apps' && <AppsView />}
         </main>

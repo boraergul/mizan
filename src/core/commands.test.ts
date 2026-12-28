@@ -34,7 +34,7 @@ describe('komut okuma', () => {
 describe('sekme ile tamamlama', () => {
   it('tek adayı tamamlar, birden çoğunu listeler', () => {
     expect(complete('bag', 'tr', newGame()).text).toBe('baglan ');
-    expect(complete('calistir t', 'tr', newGame()).options).toEqual(['tunel', 'temizleyici']);
+    expect(complete('gelistir t', 'tr', newGame()).options).toEqual(['tunel', 'temizleyici']);
     expect(complete('kapat ', 'tr', newGame()).text).toBe('kapat radyo ');
   });
   it('dosya adlarını içeri girmeden sızdırmaz', () => {

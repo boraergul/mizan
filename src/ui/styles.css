@@ -54,6 +54,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .sky { grid-area: sky; display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-bottom: 12px; }
 .trace, .next { padding: 8px 14px; border-radius: 6px; background: rgb(7 11 26 / 0.86); }
 .trace { min-width: 270px; }
+.sky { justify-content: start; }
+.sky .next { margin-left: auto; }
+.track { min-width: 190px; }
 .trace > p:last-child { color: var(--quiet); }
 .trace-value { font: 400 34px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
 .danger .trace-value { color: var(--danger); }
@@ -109,6 +112,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .layers em { font-style: normal; }
 .layers .passed { color: var(--quiet); }
 .layers .now { color: var(--amber); }
+.layers .watch { color: var(--danger); }
 .gauges { grid-template-columns: 1fr 1fr; gap: 14px !important; }
 .gauges p { font: 14px/1.4 var(--mono); }
 .spark { display: block; width: 100%; height: 34px; margin-top: 4px; background: #05080f; }
@@ -122,6 +126,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .c-kirici { background: var(--amber); }
 .c-temizleyici { background: #86bf8b; }
 .c-susturucu { background: #a793d6; }
+.c-kilif { background: #58a8a0; }
+.c-gozcu { background: #d98a9c; }
+.c-zincir { background: #c9c06a; }
 .processes li { display: grid; grid-template-columns: 10px 1fr auto 76px; gap: 8px; align-items: center; min-height: 32px; }
 .processes li > i { width: 10px; height: 10px; }
 .processes button { min-height: 28px; padding: 1px 6px; }
@@ -140,6 +147,33 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .apps li small { grid-column: 2; }
 .tile { grid-row: 1 / 3; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 8px; color: #0a0f1d; font: 600 18px var(--sans); }
 .apps pre { align-self: stretch; padding: 14px 16px; background: #05080f; border-radius: 4px; font: 15px/1.6 var(--mono); white-space: pre-wrap; }
+
+/* Harita: hat oyuncudan hedefe akar, takip kırmızıyla geri gelir. */
+.map { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.chart { position: relative; overflow: hidden; background: #081a2b; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart path { vector-effect: non-scaling-stroke; }
+.depth { fill: none; stroke-linejoin: round; }
+.d14 { stroke: #0a2135; }
+.d9 { stroke: #0d293f; }
+.d4 { stroke: #11334b; }
+.land { fill: #1b2846; stroke: #4b6190; stroke-width: 1.2; }
+.route { fill: none; stroke: var(--quiet); stroke-width: 2; stroke-dasharray: 3 7; }
+.route.live { stroke: var(--amber); stroke-width: 3; animation: flow 0.7s linear infinite; }
+.pursuit { fill: none; stroke: var(--danger); stroke-width: 6; }
+@keyframes flow { to { stroke-dashoffset: -10; } }
+.place {
+  position: absolute; transform: translate(-50%, -50%); min-height: 34px; padding: 4px 10px;
+  border: 1px solid var(--line); border-radius: 17px; background: var(--window); white-space: nowrap;
+}
+.place b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 4px; border-radius: 50%; background: var(--amber); color: #1d1302; font-size: 14px; }
+.place[aria-pressed='true'] { border-color: var(--amber); }
+.place:disabled:not([aria-pressed='true']) { opacity: 1; color: var(--quiet); border-style: dashed; }
+.place[aria-pressed='true']:disabled { opacity: 1; }
+.home { background: var(--amber); border-color: var(--amber); color: #1d1302; font-weight: 600; }
+.target { background: var(--cold); border-color: var(--cold); color: var(--night); font-weight: 600; }
+.map-foot { display: grid; gap: 4px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+.map-foot .mono { display: flex; flex-wrap: wrap; gap: 4px 24px; color: var(--amber); }
 
 /* Bilgisayar */
 .machine { display: grid; grid-template-columns: minmax(0, 1fr) 262px; }
@@ -166,6 +200,8 @@ dialog h3 { margin: 18px 0 6px; }
 .breakdown b { height: 10px; min-width: 2px; background: var(--quiet); }
 .breakdown li > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .sum { font-weight: 600; border-top: 1px solid var(--line); }
+.level-up { margin-top: 18px; padding: 10px 14px; border-left: 4px solid var(--amber); background: var(--raised); }
+.level-up h3 { margin: 0; color: var(--amber); }
 details { margin-top: 16px; color: var(--quiet); }
 summary { cursor: pointer; }
 .dialog-actions { display: flex; gap: 10px; margin-top: 20px; }
@@ -185,10 +221,12 @@ summary { cursor: pointer; }
   .dock { flex-direction: row; }
   .dock button { flex: 1; }
   .shell { height: 460px; }
+  .map { height: 460px; }
   .machine, .mail, .apps { grid-template-columns: minmax(0, 1fr); }
   .scene { height: 340px; }
   .row { grid-template-columns: 19ch 9ch minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ram i { transition: none; }
+  .route.live { animation: none; }
 }

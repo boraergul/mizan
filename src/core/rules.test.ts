@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Layer, Machine } from './content';
 import { newGame } from './game';
-import { cpuSpeed, downloadDuration, nextPart, passDuration, powerAt, ramUsed } from './rules';
-import { advance, openSession, startPass, traceOf } from './session';
+import { cpuSpeed, downloadDuration, nextPart, passDuration, powerAt, ramUsed, routeMbps, trackSeconds } from './rules';
+import { advance, openSession, startPass, traceOf, type Setup } from './session';
 
 const layers: Layer[] = [
   { type: 'duvar', level: 2, port: 443 },
   { type: 'kimlik', level: 2, port: 22 },
   { type: 'kayit', level: 2, port: 514 },
 ];
-const open = (traceLimit = 100, speed = 1) => openSession({ layers, monitoring: 1.1, traceLimit, speed, mbps: 10 });
+const open = (traceLimit = 100, speed = 1, over: Partial<Setup> = {}) => openSession({ layers, monitoring: 1.1, traceLimit, speed, mbps: 10, edrSeconds: null, alarmAt: null, trackSeconds: 10, ...over });
 const machine: Machine = { anakart: 1, islemci: 1, bellek: 1, ethernet: 1 };
 
 /** Bütün katmanları 2. sürüm uygulamalarla geçer, sonra toplam süre dolana kadar bağlı kalır. */
@@ -17,9 +17,9 @@ function play(seconds: number, silenced: boolean) {
   let s = open();
   for (const app of ['tunel', 'kirici', 'temizleyici'] as const) {
     s = startPass(s, app, 2);
-    s = advance(s, s.task!.remaining, silenced).session;
+    s = advance(s, s.task!.remaining, { silenced }).session;
   }
-  return advance(s, seconds - s.elapsed, silenced).session;
+  return advance(s, seconds - s.elapsed, { silenced }).session;
 }
 
 describe('güç ve süre', () => {
@@ -68,8 +68,52 @@ describe('iz', () => {
   });
   it('sınıra ulaşınca tam o anda yakalar ve zamanı durdurur', () => {
     const s = advance(open(11), 10_000).session;
-    expect(s.caught).toBe(true);
+    expect(s.caught).toBe('trace');
     expect(s.elapsed).toBeCloseTo(200);
     expect(traceOf(s)).toBeCloseTo(11);
+  });
+});
+
+describe('EDR', () => {
+  /** İlk katman geçilmiş, Kırıcı içeride 1. seviye katmana karşı çalışıyor. */
+  const inside = (speed = 1) => {
+    const s = { ...open(100, speed, { edrSeconds: 8 }), passed: 1, layers: layers.map((l) => ({ ...l, level: 1 })) };
+    return startPass(s, 'kirici', 1);
+  };
+  it('8 saniyeden uzun çalışanı kapatır ve iz ekler', () => {
+    const { session, happened } = advance(inside(), 9);
+    expect(happened).toMatchObject([{ kind: 'killedByEdr', task: { app: 'kirici' } }]);
+    expect(session).toMatchObject({ passed: 1, task: null, trace: { edr: 5 } });
+  });
+  it('Kılıf ya da hızlı işlemci yakalanmayı önler', () => {
+    expect(advance(inside(), 11, { cloaked: true }).session.passed).toBe(2);
+    expect(advance(inside(1.3), 11).session.passed).toBe(2);
+  });
+  it('güvenlik duvarının önündeki Tünel yakalanmaz', () => {
+    const s = startPass(open(100, 1, { edrSeconds: 8 }), 'tunel', 1);
+    expect(advance(s, 17).session.passed).toBe(1);
+  });
+});
+
+describe('takip', () => {
+  const tracked = (route: string[]) => open(100, 1, { alarmAt: 11, trackSeconds: trackSeconds(route) });
+  it('iz alarm değerine gelince başlar, süre dolunca yakalar', () => {
+    const s = advance(tracked([]), 205).session;
+    expect(s.tracked).toBeCloseTo(5);
+    expect(s.caught).toBeNull();
+    const end = advance(tracked([]), 1000).session;
+    expect(end).toMatchObject({ caught: 'track' });
+    expect(end.elapsed).toBeCloseTo(210);
+  });
+  it('her proxy süreyi uzatır ama indirmeyi yavaşlatır', () => {
+    expect(trackSeconds(['akfener', 'uzunkaya'])).toBe(10 + 16 + 18);
+    expect(advance(tracked(['akfener']), 1000).session.elapsed).toBeCloseTo(226);
+    expect(routeMbps(machine, ['akfener', 'uzunkaya'])).toBeCloseTo(10 * 0.85 ** 2);
+  });
+  it('sonuç, zamanın kaç parçada ilerletildiğine bağlı değildir', () => {
+    let many = tracked(['akfener']);
+    for (let i = 0; i < 2300; i++) many = advance(many, 0.1).session;
+    expect(many.caught).toBe('track');
+    expect(many.elapsed).toBeCloseTo(226, 4);
   });
 });

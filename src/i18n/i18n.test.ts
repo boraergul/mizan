@@ -18,7 +18,10 @@ describe('metinler', () => {
     const source = ['game', 'commands'].map((f) => readFileSync(`src/core/${f}.ts`, 'utf8')).join('\n');
     const used = [...source.matchAll(/'((?:event|error)\.[\w.]+)'/g)].map((m) => m[1]!);
     expect(used.length).toBeGreaterThan(40);
-    for (const a of appDefs) used.push(`app.${a.id}`, `apps.about.${a.id}`, `event.started.${a.id}`);
+    for (const a of appDefs) used.push(`app.${a.id}`, `apps.about.${a.id}`);
+    for (const a of appDefs) if (a.id !== 'zincir') used.push(`event.started.${a.id}`);
+    for (let level = 2; level <= missions.length; level++) used.push(`level.${level}`);
+    for (const kind of ['trace', 'track']) used.push(`event.caught.${kind}`, `report.${kind}`, `report.${kind}Text`);
     for (const m of missions) {
       used.push(`event.success.${m.id}`, `event.wrongFile.${m.id}`, ...m.files.map((f) => f.text));
       used.push(`mail.${m.id}.from`, `mail.${m.id}.subject`, `mail.${m.id}.body`);

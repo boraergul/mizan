@@ -3,6 +3,7 @@ import {
   appDefs,
   balance,
   hardware,
+  proxies,
   type AppId,
   type Apps,
   type Layer,
@@ -37,8 +38,11 @@ export function appRam(id: AppId, level: number): number {
   return appDef(id).versions[Math.max(0, level - 1)]?.ramMb ?? 0;
 }
 
-export function ramUsed(running: readonly AppId[], apps: Apps): number {
-  return running.reduce((sum, id) => sum + appRam(id, apps[id]), balance.systemRamMb);
+/** Zincir, eklenen her sunucu için bellek kullanır. */
+export const routeRam = (route: readonly string[], apps: Apps): number => route.length * appRam('zincir', apps.zincir);
+
+export function ramUsed(running: readonly AppId[], apps: Apps, route: readonly string[] = []): number {
+  return running.reduce((sum, id) => sum + appRam(id, apps[id]), balance.systemRamMb + routeRam(route, apps));
 }
 
 /** İşlemci hızı, katmanı geçme süresini kısaltır. */
@@ -50,6 +54,17 @@ export function passDuration(layer: Layer, appLevel: number, speed: number): num
 export function downloadDuration(sizeMb: number, mbps: number): number {
   return (sizeMb * 8) / mbps;
 }
+
+/** Takibin hedeften oyuncuya ulaşması için geçen süre. */
+export function trackSeconds(route: readonly string[]): number {
+  return proxies
+    .filter((p) => route.includes(p.id))
+    .reduce((sum, p) => sum + p.seconds, balance.homeTrackSeconds);
+}
+
+/** Uzun zincir indirmeyi yavaşlatır. */
+export const routeMbps = (machine: Machine, route: readonly string[]): number =>
+  netMbps(machine) * balance.hopSpeed ** route.length;
 
 export type Offer = { level: number; price: number; blockedBy: 'board' | null };
 

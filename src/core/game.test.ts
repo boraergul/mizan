@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { missions } from './content';
-import { newGame, nextStep, openMissions, reduce, type Action, type GameState } from './game';
+import { appDef, balance, hardware, missions, proxies } from './content';
+import { newGame, nextStep, openMissions, ramFree, reduce, type Action, type GameState } from './game';
 import { appFor } from './rules';
 import { traceOf } from './session';
 
@@ -32,7 +32,7 @@ describe('görev akışı', () => {
     const { state, keys } = play(win);
     expect(state.completed).toEqual(['kirtasiye']);
     expect(state.credits).toBe(300);
-    expect(state.report).toMatchObject({ kind: 'success', trace: { tunel: 10, kirici: 10, download: 4 } });
+    expect(state.report).toMatchObject({ kind: 'success', levelUp: 2, trace: { tunel: 10, kirici: 10, download: 4 } });
     expect(state.report?.trace.time).toBeCloseTo(28 * 0.05);
     expect(keys).toEqual(['event.success.kirtasiye', 'event.newMail']);
     expect(openMissions(state)).toHaveLength(2);
@@ -45,7 +45,7 @@ describe('görev akışı', () => {
   });
   it('iz dolunca yakalanır, 25 kredi öder ve yeniden deneyebilir', () => {
     const { state } = play([...inside, tick(1000)]);
-    expect(state.report?.kind).toBe('caught');
+    expect(state.report?.kind).toBe('trace');
     expect(state.credits).toBe(175);
     const again = play([{ type: 'closeReport' }, { type: 'connect' }], state).state;
     expect(again.session?.elapsed).toBe(0);
@@ -88,7 +88,7 @@ describe('uygulamalar ve bellek', () => {
         { type: 'run', app: 'kirici' },
         tick(10),
       ],
-      rich(),
+      rich({ completed: ['kirtasiye'] }),
     );
     expect(state.running).toEqual(['radyo', 'susturucu', 'tunel']);
     expect(state.session?.trace.tunel).toBeCloseTo(6);
@@ -127,46 +127,111 @@ describe('yükseltme', () => {
     expect(play([{ type: 'upgrade', part: 'anakart' }, ...twice], rich()).state.machine.islemci).toBe(3);
     expect(play([...connect, { type: 'upgrade', part: 'bellek' }]).keys).toEqual(['error.whileConnected']);
   });
-  it('Susturucu yazılmadan çalışmaz', () => {
+  it('Susturucu 2. seviyeden önce yazılamaz, yazılmadan çalışmaz', () => {
     expect(play([{ type: 'run', app: 'susturucu' }]).keys).toEqual(['error.notInstalled']);
-    expect(play([{ type: 'develop', app: 'susturucu' }, { type: 'run', app: 'susturucu' }]).keys).toEqual([
+    expect(play([{ type: 'develop', app: 'susturucu' }]).keys).toEqual(['error.level']);
+    const second = rich({ completed: ['kirtasiye'] });
+    expect(play([{ type: 'develop', app: 'susturucu' }, { type: 'run', app: 'susturucu' }], second).keys).toEqual([
       'event.started.susturucu',
     ]);
   });
 });
 
-/** İşi hatasız oynar; 60 saniye dosya okumaya ayrılır. */
-function perfect(from: GameState, missionId: string): GameState {
+const doneBefore = (missionId: string) =>
+  missions.slice(0, missions.findIndex((m) => m.id === missionId)).map((m) => m.id);
+
+/** İşi hatasız oynar; 45 saniye dosya okumaya ayrılır. */
+function perfect(missionId: string, over: Partial<GameState> = {}): GameState {
   const mission = missions.find((m) => m.id === missionId)!;
+  const from = rich({ completed: doneBefore(missionId), running: [], ...over });
   let { state } = play([{ type: 'accept', mission: missionId }, { type: 'scan' }, { type: 'connect' }], from);
   const wait = () => (state = play([tick(state.session?.task?.remaining ?? 0)], state).state);
   for (const layer of mission.layers) {
     state = play([{ type: 'run', app: appFor(layer.type) }], state).state;
     wait();
   }
-  state = play([tick(60), { type: 'download', file: mission.objectiveFile }], state).state;
+  state = play([tick(45), { type: 'download', file: mission.objectiveFile }], state).state;
   wait();
   return state;
 }
 
 describe('denge', () => {
-  const quiet = (over: Partial<GameState> = {}) =>
-    rich({ completed: ['kirtasiye'], running: [], ...over });
+  const { machine, apps } = newGame();
+  const written = { ...apps, temizleyici: 1 };
+  const wins = (missionId: string, over: Partial<GameState> = {}) => perfect(missionId, over).hasObjective;
 
-  it('bütün işler hiçbir yükseltme almadan bitirilebilir', () => {
-    for (const m of missions) expect(perfect(quiet(), m.id).hasObjective, m.id).toBe(true);
+  it('ilk iki iş hiçbir parça yükseltmeden bitirilebilir', () => {
+    expect(wins('kirtasiye')).toBe(true);
+    expect(wins('ambar', { apps: written })).toBe(true);
+  });
+  it('EDR li iş, ya Kılıf ve 8 GB bellekle ya da hızlı işlemciyle biter', () => {
+    const cloak = { apps: { ...written, kilif: 1 }, running: ['kilif' as const] };
+    expect(wins('nakliye', { apps: written })).toBe(false);
+    expect(wins('nakliye', cloak)).toBe(false);
+    expect(wins('nakliye', { ...cloak, machine: { ...machine, bellek: 2 } })).toBe(true);
+    expect(wins('nakliye', { apps: written, machine: { ...machine, islemci: 2 } })).toBe(true);
+  });
+  it('takipli iş, zincir ve Susturucu olmadan bitmez', () => {
+    const kit = {
+      machine: { ...machine, bellek: 2, islemci: 2 },
+      apps: { ...written, kilif: 1, susturucu: 1, zincir: 1, gozcu: 1 },
+      running: ['kilif', 'susturucu', 'gozcu'] as GameState['running'],
+    };
+    const chain = proxies.slice(0, 3).map((p) => p.id);
+    expect(wins('arsiv', kit)).toBe(false);
+    expect(wins('arsiv', { ...kit, route: chain, running: ['kilif', 'gozcu'] })).toBe(false);
+    expect(wins('arsiv', { ...kit, route: chain })).toBe(true);
+    expect(ramFree({ ...newGame(), ...kit, route: chain })).toBeGreaterThanOrEqual(1000 + 1600);
   });
   it('her yükseltme ikinci işte izi azaltır', () => {
-    const base = traceOf(perfect(quiet(), 'ambar').session!);
-    const machine = newGame().machine;
-    const apps = newGame().apps;
-    const better: GameState[] = [
-      quiet({ machine: { ...machine, islemci: 2 } }),
-      quiet({ machine: { ...machine, ethernet: 2 } }),
-      quiet({ apps: { ...apps, kirici: 2 } }),
-      quiet({ apps: { ...apps, susturucu: 1 }, running: ['susturucu'], machine: { ...machine, bellek: 2 } }),
+    const base = traceOf(perfect('ambar', { apps: written }).session!);
+    const better: Partial<GameState>[] = [
+      { apps: written, machine: { ...machine, islemci: 2 } },
+      { apps: written, machine: { ...machine, ethernet: 2 } },
+      { apps: { ...written, kirici: 2 } },
+      { apps: { ...written, susturucu: 1 }, running: ['susturucu'], machine: { ...machine, bellek: 2 } },
     ];
-    for (const start of better) expect(traceOf(perfect(start, 'ambar').session!)).toBeLessThan(base - 3);
+    for (const over of better) expect(traceOf(perfect('ambar', over).session!)).toBeLessThan(base - 3);
+  });
+  it('zorunlu uygulamalar ve ikinci bellek, işlerin parasıyla alınabilir', () => {
+    const income = balance.startingCredits + 100 + 180 + 180;
+    const needed = (['temizleyici', 'susturucu', 'kilif', 'gozcu', 'zincir'] as const).map((id) => appDef(id).versions[0]!.price);
+    expect(needed.reduce((a, b) => a + b, hardware.bellek[1]!.price)).toBeLessThanOrEqual(income);
+  });
+});
+
+describe('zincir ve takip', () => {
+  const ready = (over: Partial<GameState> = {}) =>
+    rich({ completed: doneBefore('arsiv'), running: [], apps: { ...newGame().apps, zincir: 1, gozcu: 1 }, ...over });
+  const hop: Action = { type: 'toggleHop', proxy: 'akfener' };
+
+  it('proxy bellek kullanır, ikinci kez seçilince çıkar', () => {
+    const { state } = play([hop], ready());
+    expect(state.route).toEqual(['akfener']);
+    expect(ramFree(ready()) - ramFree(state)).toBe(300);
+    expect(play([hop], state).state.route).toEqual([]);
+  });
+  it('Zincir yazılmadan ve bağlıyken değiştirilemez', () => {
+    expect(play([hop]).keys).toEqual(['error.notInstalled']);
+    const online: Action[] = [{ type: 'accept', mission: 'arsiv' }, { type: 'scan' }, { type: 'connect' }, hop];
+    expect(play(online, ready()).keys).toEqual(['error.routeWhileConnected']);
+  });
+  it('takip başlayınca yalnızca açık Gözcü haber verir', () => {
+    const wait: Action[] = [{ type: 'accept', mission: 'arsiv' }, { type: 'scan' }, { type: 'connect' }, tick(30 / 0.055 + 1)];
+    expect(play(wait, ready()).keys).toEqual([]);
+    expect(play(wait, ready({ running: ['gozcu'] })).keys).toEqual(['event.alarm']);
+    expect(play([...wait, tick(20)], ready()).state.report?.kind).toBe('track');
+  });
+  it('EDR nin kapattığı uygulama bellekten çıkar', () => {
+    const { state, keys } = play(
+      [
+        { type: 'accept', mission: 'nakliye' }, { type: 'scan' }, { type: 'connect' },
+        { type: 'run', app: 'tunel' }, tick(10), { type: 'run', app: 'kirici' }, tick(9),
+      ],
+      ready({ completed: doneBefore('nakliye') }),
+    );
+    expect(keys).toEqual(['event.edr']);
+    expect(state.running).toEqual(['tunel']);
   });
 });
 
