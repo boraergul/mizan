@@ -17,14 +17,14 @@ export function Report() {
   const number = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
   const total = Object.values(report?.trace ?? {}).reduce((sum, v) => sum + v, 0);
   const parts = Object.entries(report?.trace ?? {}).map(([source, v]) => ({
-    name: t(source === 'time' || source === 'download' ? `report.${source}` : `app.${source}`),
+    name: t(source === 'time' || source === 'download' || source === 'edr' ? `report.${source}` : `app.${source}`),
     v,
   }));
 
   return (
     <dialog
       ref={dialog}
-      className={report?.kind}
+      className={report?.kind === 'success' ? '' : 'caught'}
       aria-labelledby="report-title"
       onClose={() => report && act({ type: 'closeReport' })}
     >
@@ -50,6 +50,12 @@ export function Report() {
               <span>{number(total)}</span>
             </li>
           </ul>
+          {report.levelUp && (
+            <div className="level-up">
+              <h3>{t('report.levelUp', { level: report.levelUp })}</h3>
+              <p>{t(`level.${report.levelUp}`)}</p>
+            </div>
+          )}
           <details>
             <summary>{t('report.testTitle')}</summary>
             <ul>

@@ -4,13 +4,28 @@ import {
   balance,
   chapterOf,
   missions,
+  proxies,
   type AppId,
   type Apps,
   type Machine,
   type Mission,
   type PartId,
 } from './content';
-import { appFor, appRam, cpuGhz, cpuSpeed, netMbps, nextPart, nextVersion, partAt, ramTotal, ramUsed } from './rules';
+import {
+  appFor,
+  appRam,
+  cpuGhz,
+  cpuSpeed,
+  netMbps,
+  nextPart,
+  nextVersion,
+  partAt,
+  ramTotal,
+  ramUsed,
+  routeMbps,
+  routeRam,
+  trackSeconds,
+} from './rules';
 import { advance, isInside, openSession, startDownload, startPass, type Session } from './session';
 
 /** Metin taşımaz; arayüz `key` değerini seçili dilde yazar. `gb` bellek miktarıdır, MB olarak verilir. */
@@ -18,10 +33,12 @@ export type Param = string | number | { key: string } | { gb: number };
 export type GameEvent = { key: string; tone: 'info' | 'good' | 'bad'; params?: Record<string, Param> };
 
 export type Report = {
-  kind: 'success' | 'caught';
+  kind: 'success' | 'trace' | 'track';
   credits: number;
   connectedSeconds: number;
   trace: Session['trace'];
+  /** Bu işle yeni bir seviyeye geçildiyse o seviye. */
+  levelUp: number | null;
 };
 
 export type GameState = {
@@ -30,6 +47,8 @@ export type GameState = {
   apps: Apps;
   /** Çalışan uygulamalar, açılış sırasıyla. Bağlantıdan bağımsızdır. */
   running: AppId[];
+  /** Proxy zinciri, oyuncudan hedefe doğru. */
+  route: string[];
   missionId: string | null;
   scanned: boolean;
   completed: string[];
@@ -53,6 +72,7 @@ export type Action =
   | { type: 'machine' }
   | { type: 'upgrade'; part: PartId }
   | { type: 'develop'; app: AppId }
+  | { type: 'toggleHop'; proxy: string }
   | { type: 'list' }
   | { type: 'read'; file: string }
   | { type: 'download'; file: string }
@@ -70,6 +90,7 @@ export function newGame(): GameState {
     machine: { anakart: 1, islemci: 1, bellek: 1, ethernet: 1 },
     apps: Object.fromEntries(appDefs.map((a) => [a.id, a.installed ? 1 : 0])) as Apps,
     running: ['radyo'],
+    route: [],
     missionId: null,
     scanned: false,
     completed: [],
@@ -92,6 +113,9 @@ export function openMissions(state: GameState): Mission[] {
   return missions.filter((_, i) => i === 0 || state.completed.includes(missions[i - 1]!.id));
 }
 
+/** Her yeni iş bir seviye açar; seviyeyle birlikte yeni bir savunma ve onu aşan uygulama gelir. */
+export const levelOf = (state: GameState): number => openMissions(state).length;
+
 export const currentMission = (state: GameState): Mission | null =>
   missions.find((m) => m.id === state.missionId) ?? null;
 
@@ -100,7 +124,7 @@ export function rewardOf(state: GameState, mission: Mission): number {
   return state.completed.includes(mission.id) ? Math.round(base * balance.repeatRewardRate) : base;
 }
 
-export const ramFree = (state: GameState): number => ramTotal(state.machine) - ramUsed(state.running, state.apps);
+export const ramFree = (state: GameState): number => ramTotal(state.machine) - ramUsed(state.running, state.apps, state.route);
 
 const event =
   (tone: GameEvent['tone']) =>
@@ -129,7 +153,7 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
   const first = !state.completed.includes(mission.id);
   const penalty = first ? Math.round(chapterOf(mission).baseReward * balance.caughtPenaltyRate) : 0;
   const change = kind === 'success' ? rewardOf(state, mission) : -Math.min(state.credits, penalty);
-  return {
+  const next: GameState = {
     ...closeSession(state),
     credits: state.credits + change,
     ...(kind === 'success' && {
@@ -137,16 +161,24 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
       scanned: false,
       completed: first ? [...state.completed, mission.id] : state.completed,
     }),
-    report: { kind, credits: change, connectedSeconds: session.elapsed, trace: session.trace },
+  };
+  return {
+    ...next,
+    report: {
+      kind,
+      credits: change,
+      connectedSeconds: session.elapsed,
+      trace: session.trace,
+      levelUp: levelOf(next) > levelOf(state) ? levelOf(next) : null,
+    },
   };
 }
 
 function leave(state: GameState, session: Session, mission: Mission): Step {
   if (!state.hasObjective) return { state: closeSession(state), events: [info('event.disconnected')] };
-  const hadMail = openMissions(state).length;
   const next = finish(state, session, mission, 'success');
   const events = [good(`event.success.${mission.id}`)];
-  if (openMissions(next).length > hadMail) events.push(info('event.newMail'));
+  if (next.report?.levelUp) events.push(info('event.newMail'));
   return { state: next, events };
 }
 
@@ -156,10 +188,25 @@ function tick(state: GameState, seconds: number): Step {
   const mission = currentMission(state);
   if (!state.session || !mission) return { state: next, events: [] };
 
-  const { session, finished } = advance(state.session, seconds, state.running.includes('susturucu'));
+  const { session, happened } = advance(state.session, seconds, {
+    silenced: state.running.includes('susturucu'),
+    cloaked: state.running.includes('kilif'),
+  });
   next.session = session;
   const events: GameEvent[] = [];
-  for (const task of finished) {
+  for (const h of happened) {
+    if (h.kind === 'alarm') {
+      // Takibi yalnızca Gözcü görür; açık değilse oyuncu ancak yakalanınca öğrenir.
+      if (state.running.includes('gozcu')) events.push(bad('event.alarm', { seconds: session.trackSeconds }));
+      continue;
+    }
+    const { task } = h;
+    if (h.kind === 'killedByEdr') {
+      if (task.kind !== 'pass') continue;
+      next.running = next.running.filter((id) => id !== task.app);
+      events.push(bad('event.edr', { app: appName(task.app), seconds: session.edrSeconds ?? 0 }));
+      continue;
+    }
     if (task.kind === 'pass') {
       const { stays } = appDef(task.app);
       if (!stays) next.running = next.running.filter((id) => id !== task.app);
@@ -176,7 +223,7 @@ function tick(state: GameState, seconds: number): Step {
     }
   }
   if (session.caught) {
-    return { state: finish(next, session, mission, 'caught'), events: [...events, bad('event.caught')] };
+    return { state: finish(next, session, mission, session.caught), events: [...events, bad(`event.caught.${session.caught}`)] };
   }
   return { state: next, events };
 }
@@ -184,6 +231,7 @@ function tick(state: GameState, seconds: number): Step {
 function run(state: GameState, app: AppId): Step {
   const fail = (key: string, params?: GameEvent['params']): Step => ({ state, events: [bad(key, params)] });
   const level = state.apps[app];
+  if (app === 'zincir') return fail('error.useMap');
   if (level === 0) return fail('error.notInstalled', { app: appName(app) });
   if (state.running.includes(app)) return fail('error.alreadyRunning', { app: appName(app) });
 
@@ -269,6 +317,7 @@ export function reduce(state: GameState, action: Action): Step {
         events: [
           row({ key: 'app.system' }, balance.systemRamMb),
           ...state.running.map((id) => row(appName(id), appRam(id, state.apps[id]))),
+          ...(state.route.length ? [row(appName('zincir'), routeRam(state.route, state.apps))] : []),
           info('event.row.free', { free: { gb: ramFree(state) }, total: { gb: ramTotal(state.machine) } }),
         ],
       };
@@ -294,6 +343,8 @@ export function reduce(state: GameState, action: Action): Step {
       if (session) return fail('error.whileConnected');
       const offer = nextVersion(state.apps, action.app);
       if (!offer) return fail('error.topVersion', { app: appName(action.app) });
+      const { level } = appDef(action.app);
+      if (levelOf(state) < level) return fail('error.level', { app: appName(action.app), level });
       if (offer.price > state.credits) return fail('error.credits', { price: offer.price, credits: state.credits });
       return {
         state: {
@@ -302,6 +353,23 @@ export function reduce(state: GameState, action: Action): Step {
           apps: { ...state.apps, [action.app]: offer.level },
         },
         events: [good('event.developed', { app: appName(action.app), version: `${offer.level}.0`, price: offer.price })],
+      };
+    }
+    case 'toggleHop': {
+      const proxy = proxies.find((p) => p.id === action.proxy);
+      if (!proxy) return fail('error.noProxy', { proxy: action.proxy });
+      if (session) return fail('error.routeWhileConnected');
+      if (state.apps.zincir === 0) return fail('error.notInstalled', { app: appName('zincir') });
+      const on = state.route.includes(proxy.id);
+      const route = on ? state.route.filter((id) => id !== proxy.id) : [...state.route, proxy.id];
+      if (route.length > balance.maxHops) return fail('error.tooManyHops', { max: balance.maxHops });
+      const needs = appRam('zincir', state.apps.zincir);
+      if (!on && needs > ramFree(state)) {
+        return fail('error.noRam', { app: appName('zincir'), needs: { gb: needs }, free: { gb: ramFree(state) } });
+      }
+      return {
+        state: { ...state, route },
+        events: [info(on ? 'event.hopRemoved' : 'event.hopAdded', { proxy: proxy.name, seconds: trackSeconds(route) })],
       };
     }
     case 'accept': {
@@ -328,6 +396,8 @@ export function reduce(state: GameState, action: Action): Step {
           ...mission.layers.map((l) =>
             info('event.row.scan', { port: l.port, layer: layerName(l.type), level: l.level }),
           ),
+          ...(mission.edrSeconds ? [bad('event.row.edr', { seconds: mission.edrSeconds })] : []),
+          ...(mission.alarmAt ? [bad('event.row.track', { alarm: mission.alarmAt })] : []),
         ],
       };
     case 'connect':
@@ -340,8 +410,11 @@ export function reduce(state: GameState, action: Action): Step {
             layers: mission.layers,
             monitoring: chapterOf(mission).monitoring,
             traceLimit: Math.min(mission.traceLimit, balance.traceMax),
+            edrSeconds: mission.edrSeconds,
+            alarmAt: mission.alarmAt,
+            trackSeconds: trackSeconds(state.route),
             speed: cpuSpeed(state.machine),
-            mbps: netMbps(state.machine),
+            mbps: routeMbps(state.machine, state.route),
           }),
           hasObjective: false,
           attempts: state.attempts + 1,
@@ -380,17 +453,24 @@ export function reduce(state: GameState, action: Action): Step {
 }
 
 export type NextStep =
-  | 'mail' | 'scan' | 'connect' | 'wait' | 'pass' | 'memory' | 'search' | 'leave' | 'done';
+  | 'mail' | 'scan' | 'connect' | 'wait' | 'pass' | 'memory' | 'search' | 'leave' | 'done'
+  | 'develop' | 'missing' | 'tracked';
 
 /** Ekrandaki "sıradaki iş" satırı. Çözümü değil, yapılacak işin türünü söyler. */
 export function nextStep(state: GameState): NextStep {
   const { session: s } = state;
   if (!state.missionId) return state.completed.length === missions.length ? 'done' : 'mail';
-  if (!s) return state.scanned ? 'connect' : 'scan';
+  if (!s) {
+    if (!state.scanned) return 'scan';
+    const lacks = currentMission(state)?.layers.some((l) => state.apps[appFor(l.type)] === 0);
+    return lacks ? 'develop' : 'connect';
+  }
+  if (s.tracked !== null && state.running.includes('gozcu')) return state.hasObjective ? 'leave' : 'tracked';
   if (s.task) return 'wait';
   const layer = s.layers[s.passed];
   if (layer) {
     const app = appFor(layer.type);
+    if (state.apps[app] === 0) return 'missing';
     return appRam(app, state.apps[app]) > ramFree(state) ? 'memory' : 'pass';
   }
   return state.hasObjective ? 'leave' : 'search';

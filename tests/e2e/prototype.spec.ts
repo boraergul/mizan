@@ -46,7 +46,7 @@ test('fareyle: işi al, bellekte yer aç, yedeği indir, çık', async ({ page }
   await expect(page.getByTestId('credits')).toHaveText('300 ₵');
 });
 
-test('klavyeyle: iki işi de bitirir, arada bilgisayarını yükseltir', async ({ page }) => {
+test('klavyeyle: dört seviyeyi de bitirir', async ({ page }) => {
   await accept(page);
   await type(page, 'tara', 'baglan', 'kapat radyo', 'tunel');
   await wait(page, 11);
@@ -62,9 +62,11 @@ test('klavyeyle: iki işi de bitirir, arada bilgisayarını yükseltir', async (
   await press(page, 'Yükselt: 120 ₵');
   await expect(page.getByRole('main')).toContainText('Yonga 2×4');
   await open(page, 'Uygulamalar');
-  await press(page, /^Su Susturucu|^Susturucu/);
+  await press(page, /Susturucu/);
   await press(page, '1.0 sürümünü yaz: 120 ₵');
-  await expect(page.getByTestId('credits')).toHaveText('60 ₵');
+  await press(page, /Temizleyici/);
+  await press(page, '1.0 sürümünü yaz: 60 ₵');
+  await expect(page.getByTestId('credits')).toHaveText('0 ₵');
 
   await accept(page);
   await type(page, 'susturucu', 'tara', 'baglan', 'tunel');
@@ -77,6 +79,50 @@ test('klavyeyle: iki işi de bitirir, arada bilgisayarını yükseltir', async (
   await wait(page, 16);
   await type(page, 'cikis');
   await expect(page.getByRole('dialog')).toContainText('Kazanç: 180 ₵');
+  await expect(page.getByRole('dialog')).toContainText('Yeni savunma: EDR');
+
+  await press(page, 'Raporu kapat');
+
+  // 3. seviye: EDR, Kılıf açık değilse Kırıcı'yı kapatır.
+  await accept(page);
+  await type(page, 'kapat susturucu', 'tara', 'baglan', 'tunel');
+  await wait(page, 11);
+  await type(page, 'kirici');
+  await wait(page, 9);
+  await expect(log(page)).toContainText('EDR Kırıcı uygulamasını yakaladı');
+  await type(page, 'cikis', 'gelistir kilif', 'kilif', 'baglan', 'tunel');
+  await wait(page, 11);
+  await type(page, 'kirici');
+  await wait(page, 11);
+  await type(page, 'temizleyici');
+  await wait(page, 11);
+  await type(page, 'indir teslimat-gece.csv');
+  await wait(page, 17);
+  await type(page, 'cikis');
+  await expect(page.getByRole('dialog')).toContainText('Yeni savunma: takip');
+  await press(page, 'Raporu kapat');
+
+  // 4. seviye: proxy zinciri ve takip.
+  await type(page, 'gelistir zincir', 'gelistir gozcu');
+  await accept(page);
+  await type(page, 'gozcu', 'susturucu', 'tara');
+  await open(page, 'Harita');
+  await press(page, 'Kırlangıç zincire ekle');
+  await press(page, 'Akfener zincire ekle');
+  await press(page, 'Uzunkaya zincire ekle');
+  await expect(page.getByRole('main')).toContainText('Takip süresi: 58 sn');
+  await open(page, 'Shell');
+  await type(page, 'baglan', 'tunel');
+  await wait(page, 17);
+  await type(page, 'kirici');
+  await wait(page, 17);
+  await type(page, 'temizleyici');
+  await wait(page, 17);
+  await expect(page.getByTestId('track')).toHaveText(/^\d+ sn$/);
+  await type(page, 'indir esitleme-14.log');
+  await wait(page, 40);
+  await type(page, 'cikis');
+  await expect(page.getByRole('dialog')).toContainText('Görev tamam');
 });
 
 test('yakalanır, cezasını öder, yeniden dener', async ({ page }) => {

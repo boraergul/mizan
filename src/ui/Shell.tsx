@@ -13,7 +13,7 @@ function Row({ event }: { event: GameEvent }) {
   const file = event.key === 'event.row.file' ? String(event.params?.file) : null;
   const usable = file && game.session && isInside(game.session) && !game.paused;
   return (
-    <p className="row">
+    <p className={`row ${event.tone}`}>
       {cells.map((cell, i) => (
         <span key={i}>{cell} </span>
       ))}
@@ -119,7 +119,7 @@ export function Shell({ lines, onOptions }: { lines: Line[]; onOptions: (options
     else quick.push(word('scan'), word('connect'));
     quick.push(word('processes'), word('machine'));
   } else if (!isInside(session)) {
-    quick.push(...(['tunel', 'kirici', 'temizleyici'] as const).map((id) => appWord(id, locale)));
+    quick.push(...(['tunel', 'kirici', 'temizleyici'] as const).filter((id) => game.apps[id] > 0).map((id) => appWord(id, locale)));
     quick.push(...game.running.filter((id) => id !== 'tunel').map((id) => `${word('kill')} ${appWord(id, locale)}`));
     quick.push(word('disconnect'));
   } else {

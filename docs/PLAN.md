@@ -27,14 +27,30 @@ RAM yuvasına modül dizme kuralı kalktı. Modüller artık oyuncunun bilgisaya
 - **Tünel** açık kaldıkça bağlantı sürer. **Kırıcı** ve **Temizleyici** işi bitince kapanır. **Susturucu** açıkken çalışan işler %40 daha az iz bırakır.
 - Bağlıyken parça ve sürüm değiştirilemez.
 
+## Seviyeler
+
+Her iş bir seviye açar. Yeni seviye yeni bir savunma, onu aşan bir uygulama ve daha fazla donanım ihtiyacı getirir.
+
+| Seviye | Yeni savunma | Yeni uygulama | Donanım ihtiyacı |
+| --- | --- | --- | --- |
+| 1 | Güvenlik duvarı, Kimlik | Tünel, Kırıcı (hazır gelir) | 4 GB; Radyo kapanmalı |
+| 2 | Kayıt | Temizleyici, Susturucu | 4 GB yeter |
+| 3 | EDR: içeride 8 saniyeden uzun çalışanı kapatır | Kılıf | 8 GB bellek ya da 2,6 GHz işlemci |
+| 4 | Takip: iz 30 olunca başlar, proxy zincirini geriye doğru izler | Zincir, Gözcü | 8 GB bellek |
+
+- Takip hedeften başlar, her proxy'yi kendi süresinde aşar ve oyuncuya ulaşınca yakalar.
+- Her proxy 0,3 GB bellek kullanır ve indirme hızını 0,85 ile çarpar.
+- Takibi yalnızca açık Gözcü gösterir. Gözcü kapalıysa oyuncu ancak yakalanınca öğrenir.
+
 ## Prototip için yapılan varsayımlar
 
-- **Fiyatlar geçicidir.** Dört ayrı donanım parçası, tasarımdaki tek kalem donanım yükseltmesinin yerini aldı; bölüm ekonomisi yeniden hesaplanmadı. Testler yalnızca iki işin de yükseltmesiz bitirilebildiğini ve her yükseltmenin izi azalttığını kanıtlar.
-- **İz sınırları 35 ve 62.** Tasarımda iz 100'de dolar, ama ilk işlerde oyuncu bu sınırda yakalanma riskini hissetmez.
+- **Fiyatlar geçicidir.** Dört ayrı donanım parçası, tasarımdaki tek kalem donanım yükseltmesinin yerini aldı; bölüm ekonomisi yeniden hesaplanmadı. Testler şunları kanıtlar: ilk iki iş parça yükseltmeden biter, 3. ve 4. seviye gereken donanım ya da uygulama olmadan bitmez, zorunlu uygulamalar ve 8 GB bellek işlerin parasıyla alınabilir.
+- **İz sınırları 35, 62, 70 ve 100.** Tasarımda iz 100'de dolar, ama ilk işlerde oyuncu bu sınırda yakalanma riskini hissetmez.
 - **Radyo açık başlar.** İlk işte belleğin dolmasını sağlar ve kuralı öğretir.
 - **İndirme de iz bırakır**, çalışan bir uygulamanın yarısı kadar.
 - **Katmanlar dıştan içe, sırayla geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
+- **Seviye başına tek iş vardır.** Tasarımdaki bölümlerde her seviye birkaç işten oluşacak.
 - **Biten iş tekrar oynanabilir**, ödülün %20'sini verir ve ceza kesmez.
 - **Sekme gizlenince oyun kendiliğinden duraklar.**
 

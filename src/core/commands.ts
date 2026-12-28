@@ -1,15 +1,17 @@
-import { appDefs, partIds, type AppId, type PartId } from './content';
+import { appDefs, partIds, proxies, type AppId, type PartId } from './content';
 import { currentMission, type Action, type GameState } from './game';
 import { isInside } from './session';
 
-export type View = 'shell' | 'mail' | 'machine' | 'apps';
+export type View = 'shell' | 'mail' | 'map' | 'machine' | 'apps';
 type Simple = 'scan' | 'connect' | 'processes' | 'machine' | 'list' | 'disconnect' | 'togglePause';
-type Name = Simple | 'run' | 'kill' | 'upgrade' | 'develop' | 'read' | 'download' | 'help' | 'mail' | 'clear';
-type Spec = { name: Name; tr: string; en: string; also: string[]; arg: 'none' | 'app' | 'part' | 'file' };
+type Name = Simple | 'run' | 'kill' | 'upgrade' | 'develop' | 'read' | 'download' | 'help' | 'mail' | 'map' | 'route' | 'clear';
+type Spec = { name: Name; tr: string; en: string; also: string[]; arg: 'none' | 'app' | 'part' | 'file' | 'proxy' };
 
 export const commands: readonly Spec[] = [
   { name: 'help', tr: 'yardim', en: 'help', also: ['man'], arg: 'none' },
   { name: 'mail', tr: 'posta', en: 'mail', also: [], arg: 'none' },
+  { name: 'map', tr: 'harita', en: 'map', also: ['traceroute'], arg: 'none' },
+  { name: 'route', tr: 'zincir', en: 'chain', also: ['proxy'], arg: 'proxy' },
   { name: 'scan', tr: 'tara', en: 'scan', also: ['nmap'], arg: 'none' },
   { name: 'connect', tr: 'baglan', en: 'connect', also: ['ssh'], arg: 'none' },
   { name: 'run', tr: 'calistir', en: 'run', also: ['start'], arg: 'app' },
@@ -32,6 +34,9 @@ const appWords: Record<AppId, Words> = {
   kirici: { tr: 'kirici', en: 'cracker' },
   temizleyici: { tr: 'temizleyici', en: 'cleaner' },
   susturucu: { tr: 'susturucu', en: 'silencer' },
+  kilif: { tr: 'kilif', en: 'cloak' },
+  gozcu: { tr: 'gozcu', en: 'watcher' },
+  zincir: { tr: 'zincir', en: 'chain' },
   radyo: { tr: 'radyo', en: 'radio' },
 };
 const partWords: Record<PartId, Words> = {
@@ -108,13 +113,18 @@ export function parse(input: string, locale: Locale): Parsed | null {
     return badWord(head, [...commands.map((c) => c[locale]), ...apps], 'error.unknownCommand');
   }
 
-  if (spec.name === 'mail') return { kind: 'view', view: 'mail' };
+  if (spec.name === 'mail' || spec.name === 'map') return { kind: 'view', view: spec.name };
   if (spec.name === 'help' || spec.name === 'clear') return { kind: spec.name };
   if (spec.arg === 'none') return { kind: 'action', action: { type: spec.name as Simple } };
   if (!first) return { kind: 'error', key: `error.needs.${spec.arg}`, params: { command: spec[locale] } };
 
   if (spec.arg === 'file') {
     return { kind: 'action', action: { type: spec.name as 'read' | 'download', file: first } };
+  }
+  if (spec.arg === 'proxy') {
+    const proxy = proxies.find((p) => p.id === first);
+    if (proxy) return { kind: 'action', action: { type: 'toggleHop', proxy: proxy.id } };
+    return badWord(first, proxies.map((p) => p.id), 'error.unknownProxy');
   }
   if (spec.arg === 'part') {
     const part = findWord(partWords, first);
@@ -137,6 +147,7 @@ export function complete(input: string, locale: Locale, state: GameState): { tex
   let pool: string[] = [];
   if (before.length === 0) pool = [...commands.map((c) => c[locale]), ...installed.map((id) => appWord(id, locale))];
   else if (before.length > 1) pool = [];
+  else if (spec?.arg === 'proxy') pool = proxies.map((p) => p.id);
   else if (spec?.arg === 'part') pool = partIds.map((p) => partWord(p, locale));
   else if (spec?.arg === 'file' && state.session && isInside(state.session)) {
     pool = currentMission(state)?.files.map((f) => f.name) ?? [];

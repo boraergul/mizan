@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { appWord, commandWord } from '../core/commands';
 import { appDefs, balance } from '../core/content';
 import { currentMission } from '../core/game';
-import { appRam, cpuGhz, netMbps, ramTotal, ramUsed } from '../core/rules';
+import { appRam, cpuGhz, netMbps, ramTotal, ramUsed, routeRam } from '../core/rules';
 import { useGame } from './context';
 
 const SAMPLES = 48;
@@ -30,16 +30,17 @@ export function Monitor() {
   const { machine, session, running, apps } = game;
   const task = session?.task ?? null;
   const total = ramTotal(machine);
-  const used = ramUsed(running, apps);
+  const used = ramUsed(running, apps, game.route);
   const wobble = Math.sin(game.clock * 3) * 0.02;
   const cpu = (task?.kind === 'pass' ? 0.93 : task ? 0.2 : 0.05) + running.length * 0.01 + wobble;
-  const mbps = task?.kind === 'download' ? netMbps(machine) : session ? 0.2 : 0;
+  const mbps = task?.kind === 'download' ? session!.mbps : session ? 0.2 : 0;
   const blocked = game.paused || game.report !== null;
-  const closed = appDefs.filter((a) => apps[a.id] > 0 && !running.includes(a.id));
+  const closed = appDefs.filter((a) => apps[a.id] > 0 && !running.includes(a.id) && a.id !== 'zincir');
   const mission = currentMission(game);
   const processes = [
     { id: 'system' as const, ram: balance.systemRamMb },
     ...running.map((id) => ({ id, ram: appRam(id, apps[id]) })),
+    ...(game.route.length ? [{ id: 'zincir' as const, ram: routeRam(game.route, apps) }] : []),
   ];
 
   return (
@@ -66,6 +67,18 @@ export function Monitor() {
                     </li>
                   );
                 })}
+                {mission.edrSeconds !== null && (
+                  <li className="watch">
+                    <span>{t('target.edr', { seconds: mission.edrSeconds })}</span>
+                    <em>{t('target.watching')}</em>
+                  </li>
+                )}
+                {mission.alarmAt !== null && (
+                  <li className="watch">
+                    <span>{t('target.track', { alarm: mission.alarmAt })}</span>
+                    <em>{t('target.watching')}</em>
+                  </li>
+                )}
               </ol>
             )}
           </>
@@ -100,7 +113,7 @@ export function Monitor() {
               <i className={`c-${id}`} aria-hidden="true" />
               <span>{t(`app.${id}`)}</span>
               <span className="mono">{t('ram', { ram: { gb: ram } })}</span>
-              {id !== 'system' && (
+              {id !== 'system' && id !== 'zincir' && (
                 <button
                   type="button"
                   disabled={blocked}

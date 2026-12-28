@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { appDefs, type AppId } from '../core/content';
+import { appDef, appDefs, type AppId } from '../core/content';
+import { levelOf } from '../core/game';
 import { appRam, nextVersion, powerAt } from '../core/rules';
 import { useGame } from './context';
 
@@ -9,6 +10,9 @@ const source: Record<AppId, string> = {
   kirici: 'for (let parola of sozluk) {\n  if (hedef.dene(parola, { guc })) {\n    return parola\n  }\n}',
   temizleyici: 'let kayitlar = hedef.oku("giris.log")\nfor (let satir of kayitlar) {\n  if (satir.kim == ben) sil(satir)\n}',
   susturucu: 'on("paket", p => {\n  p.gecikme = rastgele(20, 90)\n  p.gurultu *= 0.6\n})\nacikKal()',
+  kilif: 'on("ajan", a => {\n  a.goster("yazici-hizmeti")\n})\nacikKal()',
+  gozcu: 'let yol = zincir.dinle()\nwhile (yol.sessiz) bekle(1)\nuyar(yol.kalanSure)',
+  zincir: 'let yol = [sen]\nfor (let proxy of secilenler) {\n  yol.push(proxy.ac())\n}\nyol.push(hedef)',
   radyo: 'let yayin = ac("korfez-fm")\nhoparlor.cal(yayin)\nacikKal()',
 };
 
@@ -17,19 +21,21 @@ export function AppsView() {
   const [chosen, setChosen] = useState<AppId>('tunel');
   const level = game.apps[chosen];
   const offer = nextVersion(game.apps, chosen);
+  const opensAt = appDef(chosen).level;
+  const early = levelOf(game) < opensAt;
   const missing = offer ? offer.price - game.credits : 0;
 
   return (
     <div className="apps">
       <ul>
-        {appDefs.map(({ id }) => (
+        {appDefs.map(({ id, level }) => (
           <li key={id}>
             <button type="button" aria-current={id === chosen ? 'true' : undefined} onClick={() => setChosen(id)}>
               <i className={`tile c-${id}`} aria-hidden="true">
                 {t(`app.${id}`).slice(0, 2)}
               </i>
               <strong>{t(`app.${id}`)}</strong>
-              <small>{game.apps[id] ? t('apps.version', { version: `${game.apps[id]}.0` }) : t('apps.absent')}</small>
+              <small>{game.apps[id] ? t('apps.version', { version: `${game.apps[id]}.0` }) : t(levelOf(game) < level ? 'apps.unlock' : 'apps.absent', { level })}</small>
             </button>
           </li>
         ))}
@@ -37,7 +43,7 @@ export function AppsView() {
       <article>
         <h3>{t(`app.${chosen}`)}</h3>
         <p>{t(`apps.about.${chosen}`)}</p>
-        <p className="quiet">{t('apps.ram', { ram: { gb: appRam(chosen, level) } })}</p>
+        <p className="quiet">{t(chosen === 'zincir' ? 'apps.perHop' : 'apps.ram', { ram: { gb: appRam(chosen, level) } })}</p>
         <h4>{t('apps.source')}</h4>
         <pre>
           {`guc = ${powerAt(Math.max(1, level)).toFixed(0)}\n\n`}
@@ -51,12 +57,14 @@ export function AppsView() {
             <button
               type="button"
               className="main"
-              disabled={missing > 0 || game.session !== null || game.paused}
+              disabled={early || missing > 0 || game.session !== null || game.paused}
               onClick={() => act({ type: 'develop', app: chosen })}
             >
               {t('apps.develop', { version: `${offer.level}.0`, price: offer.price })}
             </button>
-            {game.session ? (
+            {early ? (
+              <p className="quiet">{t('apps.unlock', { level: opensAt })}</p>
+            ) : game.session ? (
               <p className="quiet">{t('machine.locked')}</p>
             ) : (
               missing > 0 && <p className="quiet">{t('machine.short', { missing })}</p>
