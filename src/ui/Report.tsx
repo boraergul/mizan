@@ -100,6 +100,7 @@ export function Report() {
                   }}
                 >
                   {t(`choice.${question.id}.${o.id}`)}
+                  {o.faction && <small>{t('choice.gives', { faction: t(`faction.${o.faction}`) })}</small>}
                 </button>
               ))}
               <p className="quiet">{t('choice.once')}</p>
