@@ -23,7 +23,7 @@ export function Market() {
           <div><dt>{t('market.power')}</dt><dd>{toolPower(game)}</dd></div>
           {listing && (
             <>
-              <div><dt>{t('market.value')}</dt><dd>%{Math.round(listing.value * 100)}</dd></div>
+              <div><dt>{t('market.value')}</dt><dd>{listing.value.toLocaleString(locale, { style: 'percent' })}</dd></div>
               <div><dt>{t('market.next')}</dt><dd>{saleOf(game).toLocaleString(locale)} ₵</dd></div>
               <div><dt>{t('market.earned')}</dt><dd>{listing.earned.toLocaleString(locale)} ₵</dd></div>
             </>
