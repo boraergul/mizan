@@ -2,7 +2,13 @@
 
 Tarayıcıda oynanan, tek oyunculu, hikâyeli bir hacking oyunu. Oyundaki bütün şirketler, kişiler, adresler ve açıklar kurgusaldır; oyun hiçbir gerçek sisteme bağlanmaz.
 
-Şu an dört hikâye seviyesi ve ardından sınırsız üretilen işler var: işi postadan al, shell'den hedefe bağlan, uygulamalarını belleğe sığdır, iz dolmadan doğru dosyayı indirip çık. Kazandığın parayla bilgisayarının parçalarını ve uygulamalarını yükselt.
+Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğinde kardeşin Deniz hiçbir kayıtta yoktu. Şimdi onun eski cihazı sende ve ilk iş postanda.
+
+- Altı bölümde 40 ana görev, 9 topluluk görevi, hikâyeden sonra sınırsız sözleşme
+- Güvenlik duvarı, kimlik, kayıt, şifreleme ve NAC katmanları; EDR, takip, honeypot, WAF, SIEM, SOAR ve Bekçi
+- Üç boyutlu, yükseltilebilen bir bilgisayar; 17 uygulama; araç pazarı ve siparişler
+- 12 hikâye seçimi, üç topluluk, iki final, üç zorluk
+- Sekiz video, Türkçe ve İngilizce
 
 ## Kurulum
 
@@ -26,12 +32,15 @@ npm run dev
 
 | Dosya | İçerik |
 | --- | --- |
-| `src/data/missions.json` | Hikâye görevleri: katmanlar, iz sınırı, dosyalar ve aranan dosya |
+| `src/story/chapter1.ts` … `chapter6.ts` | Ana görevler: katmanlar, dosyalar, seçimler ve iki dilde metinleri |
+| `src/story/factions.ts` | Topluluk görevleri |
+| `src/story/news.ts`, `endings.ts`, `videos.ts` | Haberler, son sözler, videoların altyazıları |
 | `src/data/hardware.json` | Anakart, işlemci, bellek ve ethernet kartı seviyeleri, fiyatları |
 | `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
+| `src/data/orders.json` | Pazardaki özel siparişler |
 | `src/data/proxies.json` | Haritadaki proxy sunucuları ve takibi oyalama süreleri |
 | `src/data/balance.json` | Diğer denge sayıları |
 
-Metinler `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı anahtarlarla durur. Veriler açılışta şemayla doğrulanır.
+Arayüz metinleri `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı anahtarlarla durur; hikâye metinleri görevin yanında `[Türkçe, İngilizce]` diye yazılır. Veriler açılışta şemayla doğrulanır.
 
-Kod yapısı ve prototipte yapılan varsayımlar: [docs/PLAN.md](docs/PLAN.md)
+Kod yapısı, kurallar ve varsayımlar: [docs/PLAN.md](docs/PLAN.md)
