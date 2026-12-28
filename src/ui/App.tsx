@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { Locale } from '../core/commands';
-import { nextStep, type Action, type Param } from '../core/game';
+import type { Locale, View } from '../core/commands';
+import { currentMission, nextStep, openMissions, type Action, type Param } from '../core/game';
+import { traceOf } from '../core/session';
 import { translate } from '../i18n';
+import { AppsView } from './AppsView';
+import { City } from './City';
 import { GameContext } from './context';
+import { MachineView } from './MachineView';
 import { Mail } from './Mail';
+import { Monitor } from './Monitor';
 import { Report } from './Report';
-import { initialStore, storeReducer } from './store';
-import { Target } from './Target';
-import { Terminal } from './Terminal';
-import { Trace } from './Trace';
-import { Workshop } from './Workshop';
+import { Shell } from './Shell';
+import { initialStore, promptOf, storeReducer } from './store';
 
 const TICK_MS = 100;
+const views: readonly { id: View; icon: string }[] = [
+  { id: 'shell', icon: 'M3 5h18v14H3zM7 9l3 3-3 3M12 15h5' },
+  { id: 'mail', icon: 'M3 6h18v12H3zM3 7l9 6 9-6' },
+  { id: 'machine', icon: 'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4' },
+  { id: 'apps', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7' },
+];
 
 export function App() {
   const [store, dispatch] = useReducer(storeReducer, undefined, initialStore);
   const [locale, setLocale] = useState<Locale>('tr');
-  const { game } = store;
+  const { game, view } = store;
 
   const t = useCallback((key: string, params?: Record<string, Param>) => translate(locale, key, params), [locale]);
   const submit = useCallback((text: string) => dispatch({ type: 'submit', text, locale }), [locale]);
@@ -49,41 +57,88 @@ export function App() {
     document.title = t('app.name');
   }, [locale, t]);
 
+  const { session } = game;
+  const limit = session?.traceLimit ?? currentMission(game)?.traceLimit ?? 0;
+  const trace = session ? traceOf(session) : 0;
+  const share = session ? trace / limit : 0;
+  const traceText = limit ? t('trace.value', { value: Math.floor(trace), limit }) : '0';
+  const newMail = openMissions(game).some((m) => !game.completed.includes(m.id) && m.id !== game.missionId);
+
   return (
     <GameContext.Provider value={context}>
-      <header className="top">
-        <h1>{t('app.name')}</h1>
-        <p className="credits">
-          {t('app.credits')} <strong data-testid="credits">{game.credits} ₵</strong>
-        </p>
-        <div className="top-actions">
-          <div role="group" aria-label={t('app.language')} className="languages">
-            {(['tr', 'en'] as const).map((l) => (
-              <button key={l} type="button" lang={l} aria-pressed={locale === l} onClick={() => setLocale(l)}>
-                {l === 'tr' ? 'Türkçe' : 'English'}
-              </button>
-            ))}
+      <City share={share} connected={session !== null} />
+      <div className={`screen ${session ? 'online' : ''} ${share >= 0.7 ? 'danger' : ''}`}>
+        <header className="top">
+          <h1>{t('app.name')}</h1>
+          <p className="credits">
+            {t('ui.credits')} <strong data-testid="credits">{game.credits} ₵</strong>
+          </p>
+          <div className="top-actions">
+            <div role="group" aria-label={t('ui.language')} className="languages">
+              {(['tr', 'en'] as const).map((l) => (
+                <button key={l} type="button" lang={l} aria-pressed={locale === l} onClick={() => setLocale(l)}>
+                  {l === 'tr' ? 'Türkçe' : 'English'}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="pause" onClick={() => act({ type: 'togglePause' })}>
+              {t(game.paused ? 'ui.resume' : 'ui.pause')}
+            </button>
           </div>
-          <button type="button" className="pause" onClick={() => act({ type: 'togglePause' })}>
-            {t(game.paused ? 'app.resume' : 'app.pause')}
-          </button>
-        </div>
-      </header>
-      <Trace />
-      <main className="desk">
-        <div className="column">
-          <Mail />
-          <Target />
-        </div>
-        <div className="column centre">
+        </header>
+
+        <div className="sky">
+          <section className="trace" aria-label={t('trace.title')}>
+            <h2>{t('trace.title')}</h2>
+            <p
+              className="trace-value"
+              role="meter"
+              aria-label={t('trace.title')}
+              aria-valuemin={0}
+              aria-valuemax={limit || 1}
+              aria-valuenow={Math.floor(trace)}
+              aria-valuetext={traceText}
+            >
+              {traceText}
+            </p>
+            <p>{session ? t('trace.time', { seconds: Math.floor(session.elapsed) }) : t('trace.idle')}</p>
+          </section>
           <p className="next" role="status">
             <span>{t('next.label')}</span>
-            <strong>{t(game.paused ? 'app.paused' : `next.${nextStep(game)}`)}</strong>
+            <strong>{t(game.paused ? 'ui.paused' : `next.${nextStep(game)}`)}</strong>
           </p>
-          <Terminal lines={store.lines} onOptions={(options) => dispatch({ type: 'options', options })} />
         </div>
-        <Workshop />
-      </main>
+
+        <nav className="dock" aria-label={t('ui.views')}>
+          {views.map(({ id, icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={view === id ? 'page' : undefined}
+              onClick={() => dispatch({ type: 'view', view: id })}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+              {t(`view.${id}`)}
+              {id === 'mail' && newMail && <i className="badge" role="img" aria-label={t('view.newMail')} />}
+            </button>
+          ))}
+        </nav>
+
+        <main className="window">
+          <div className="titlebar">
+            <h2>{view === 'shell' ? promptOf(game).split(':')[0] : t(`view.${view}`)}</h2>
+          </div>
+          {view === 'shell' && (
+            <Shell lines={store.lines} onOptions={(options) => dispatch({ type: 'options', options })} />
+          )}
+          {view === 'mail' && <Mail />}
+          {view === 'machine' && <MachineView />}
+          {view === 'apps' && <AppsView />}
+        </main>
+        <Monitor />
+      </div>
       <Report />
     </GameContext.Provider>
   );

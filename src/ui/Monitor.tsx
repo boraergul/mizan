@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from 'react';
+import { appWord, commandWord } from '../core/commands';
+import { appDefs, balance } from '../core/content';
+import { currentMission } from '../core/game';
+import { appRam, cpuGhz, netMbps, ramTotal, ramUsed } from '../core/rules';
+import { useGame } from './context';
+
+const SAMPLES = 48;
+
+/** Son yarım dakikanın çizgisi; `value` 0 ile 1 arasındadır. */
+function Spark({ value }: { value: number }) {
+  const [points, setPoints] = useState<number[]>(() => Array(SAMPLES).fill(0));
+  const latest = useRef(value);
+  latest.current = value;
+  useEffect(() => {
+    const timer = setInterval(() => setPoints((p) => [...p.slice(1), latest.current]), 500);
+    return () => clearInterval(timer);
+  }, []);
+  const line = points.map((p, i) => `${(i / (SAMPLES - 1)) * 100},${30 - p * 27}`).join(' ');
+  return (
+    <svg className="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={`0,32 ${line} 100,32`} />
+      <polyline points={line} />
+    </svg>
+  );
+}
+
+export function Monitor() {
+  const { game, locale, t, submit } = useGame();
+  const { machine, session, running, apps } = game;
+  const task = session?.task ?? null;
+  const total = ramTotal(machine);
+  const used = ramUsed(running, apps);
+  const wobble = Math.sin(game.clock * 3) * 0.02;
+  const cpu = (task?.kind === 'pass' ? 0.93 : task ? 0.2 : 0.05) + running.length * 0.01 + wobble;
+  const mbps = task?.kind === 'download' ? netMbps(machine) : session ? 0.2 : 0;
+  const blocked = game.paused || game.report !== null;
+  const closed = appDefs.filter((a) => apps[a.id] > 0 && !running.includes(a.id));
+  const mission = currentMission(game);
+  const processes = [
+    { id: 'system' as const, ram: balance.systemRamMb },
+    ...running.map((id) => ({ id, ram: appRam(id, apps[id]) })),
+  ];
+
+  return (
+    <aside className="monitor" aria-label={t('monitor.title')}>
+      <section>
+        <h3>{t('target.title')}</h3>
+        {!mission ? (
+          <p className="quiet">{t('target.none')}</p>
+        ) : (
+          <>
+            <p className="mono">{mission.host}</p>
+            {!game.scanned ? (
+              <p className="quiet">{t('target.unknown')}</p>
+            ) : (
+              <ol className="layers">
+                {mission.layers.map((layer, i) => {
+                  const state = !session || i > session.passed ? '' : i < session.passed ? 'passed' : 'now';
+                  return (
+                    <li key={layer.type} className={state}>
+                      <span>
+                        {t(`layer.${layer.type}`)} <small>{t('target.level', { level: layer.level })}</small>
+                      </span>
+                      {state && <em>{t(`target.${state}`)}</em>}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </>
+        )}
+      </section>
+
+      <section className="gauges">
+        <div>
+          <h3>{t('monitor.cpu')}</h3>
+          <p>{t('machine.value.islemci', { value: cpuGhz(machine) })}</p>
+          <Spark value={cpu} />
+        </div>
+        <div>
+          <h3>{t('monitor.net')}</h3>
+          <p>{t('machine.value.ethernet', { value: mbps })}</p>
+          <Spark value={mbps / netMbps(machine)} />
+        </div>
+      </section>
+
+      <section>
+        <h3>
+          {t('monitor.ram')} <small>{t('monitor.ramValue', { used: { gb: used }, total: { gb: total } })}</small>
+        </h3>
+        <div className="ram" aria-hidden="true">
+          {processes.map((p) => (
+            <i key={p.id} className={`c-${p.id}`} style={{ width: `${(p.ram / total) * 100}%` }} />
+          ))}
+        </div>
+        <ul className="processes">
+          {processes.map(({ id, ram }) => (
+            <li key={id}>
+              <i className={`c-${id}`} aria-hidden="true" />
+              <span>{t(`app.${id}`)}</span>
+              <span className="mono">{t('ram', { ram: { gb: ram } })}</span>
+              {id !== 'system' && (
+                <button
+                  type="button"
+                  disabled={blocked}
+                  aria-label={t('monitor.kill', { app: { key: `app.${id}` } })}
+                  onClick={() => submit(`${commandWord('kill', locale)} ${appWord(id, locale)}`)}
+                >
+                  {t('monitor.killShort')}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h3>{t('monitor.installed')}</h3>
+        {closed.length === 0 && <p className="quiet">{t('monitor.none')}</p>}
+        <ul className="processes">
+          {closed.map(({ id }) => (
+            <li key={id}>
+              <i aria-hidden="true" />
+              <span>{t(`app.${id}`)}</span>
+              <span className="mono">{t('ram', { ram: { gb: appRam(id, apps[id]) } })}</span>
+              <button
+                type="button"
+                disabled={blocked}
+                aria-label={t('monitor.run', { app: { key: `app.${id}` } })}
+                onClick={() => submit(appWord(id, locale))}
+              >
+                {t('monitor.runShort')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+  );
+}

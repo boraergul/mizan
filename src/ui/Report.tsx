@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { ModuleId } from '../core/content';
+import { missions } from '../core/content';
 import { useGame } from './context';
 
 export function Report() {
@@ -15,12 +15,11 @@ export function Report() {
   }, [report]);
 
   const number = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
-  const parts = report
-    ? [
-        ...Object.entries(report.traceByModule).map(([id, v]) => ({ name: t(`module.${id as ModuleId}`), v })),
-        { name: t('report.byTime'), v: report.traceByTime },
-      ]
-    : [];
+  const total = Object.values(report?.trace ?? {}).reduce((sum, v) => sum + v, 0);
+  const parts = Object.entries(report?.trace ?? {}).map(([source, v]) => ({
+    name: t(source === 'time' || source === 'download' ? `report.${source}` : `app.${source}`),
+    v,
+  }));
 
   return (
     <dialog
@@ -41,21 +40,21 @@ export function Report() {
             {parts.map(({ name, v }) => (
               <li key={name}>
                 <span>{name}</span>
-                <b style={{ width: `${(v / report.trace) * 100}%` }} />
+                <b style={{ width: `${(v / total) * 100}%` }} />
                 <span>{number(v)}</span>
               </li>
             ))}
             <li className="sum">
               <span>{t('report.total')}</span>
               <i />
-              <span>{number(report.trace)}</span>
+              <span>{number(total)}</span>
             </li>
           </ul>
           <details>
             <summary>{t('report.testTitle')}</summary>
             <ul>
               <li>
-                {t('report.firstTool', { seconds: game.firstToolAt === null ? '—' : Math.round(game.firstToolAt) })}
+                {t('report.firstInside', { seconds: game.firstInsideAt === null ? '—' : Math.round(game.firstInsideAt) })}
               </li>
               <li>{t('report.connected', { seconds: Math.round(report.connectedSeconds) })}</li>
               <li>{t('report.attempts', { attempts: game.attempts })}</li>
@@ -65,7 +64,7 @@ export function Report() {
             <button ref={main} type="button" className="main" onClick={() => act({ type: 'closeReport' })}>
               {t(report.kind === 'success' ? 'report.close' : 'report.retry')}
             </button>
-            {report.kind === 'success' && (
+            {game.completed.length === missions.length && (
               <button type="button" onClick={() => act({ type: 'reset' })}>
                 {t('report.reset')}
               </button>

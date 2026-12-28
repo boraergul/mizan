@@ -1,0 +1,41 @@
+[
+  {
+    "id": "kirtasiye",
+    "chapter": 1,
+    "host": "liman-kirtasiye.example",
+    "address": "203.0.113.24",
+    "traceLimit": 35,
+    "layers": [
+      { "type": "duvar", "level": 1, "port": 443 },
+      { "type": "kimlik", "level": 1, "port": 22 }
+    ],
+    "files": [
+      { "name": "notlar.txt", "text": "file.notlar", "sizeMb": 0.1 },
+      { "name": "kasa.log", "text": "file.kasa", "sizeMb": 0.1 },
+      { "name": "yedek-12-kasim.csv", "text": "file.yedek12", "sizeMb": 10 },
+      { "name": "yedek-13-kasim.csv", "text": "file.yedek13", "sizeMb": 10 },
+      { "name": "yedek-14-kasim.csv", "text": "file.yedek14", "sizeMb": 10 }
+    ],
+    "objectiveFile": "yedek-13-kasim.csv"
+  },
+  {
+    "id": "ambar",
+    "chapter": 2,
+    "host": "kiyi-ambari.example",
+    "address": "198.51.100.41",
+    "traceLimit": 62,
+    "layers": [
+      { "type": "duvar", "level": 1, "port": 443 },
+      { "type": "kimlik", "level": 2, "port": 22 },
+      { "type": "kayit", "level": 1, "port": 514 }
+    ],
+    "files": [
+      { "name": "personel.txt", "text": "file.personel", "sizeMb": 0.1 },
+      { "name": "sef-notu.txt", "text": "file.sef", "sizeMb": 0.1 },
+      { "name": "kapi-a.log", "text": "file.kapia", "sizeMb": 18 },
+      { "name": "kapi-b.log", "text": "file.kapib", "sizeMb": 18 },
+      { "name": "kapi-c.log", "text": "file.kapic", "sizeMb": 18 }
+    ],
+    "objectiveFile": "kapi-b.log"
+  }
+]

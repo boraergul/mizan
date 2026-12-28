@@ -1,0 +1,7 @@
+[
+  { "id": "tunel", "passes": "duvar", "stays": true, "installed": true, "versions": [{ "ramMb": 1000, "price": 0 }, { "ramMb": 1200, "price": 180 }] },
+  { "id": "kirici", "passes": "kimlik", "stays": false, "installed": true, "versions": [{ "ramMb": 1600, "price": 0 }, { "ramMb": 2000, "price": 180 }] },
+  { "id": "temizleyici", "passes": "kayit", "stays": false, "installed": true, "versions": [{ "ramMb": 1400, "price": 0 }, { "ramMb": 1700, "price": 180 }] },
+  { "id": "susturucu", "passes": null, "stays": true, "installed": false, "versions": [{ "ramMb": 1000, "price": 120 }] },
+  { "id": "radyo", "passes": null, "stays": true, "installed": true, "versions": [{ "ramMb": 1200, "price": 0 }] }
+]

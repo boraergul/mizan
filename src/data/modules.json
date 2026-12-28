@@ -1,6 +1,0 @@
-[
-  { "id": "kirici", "passes": "kimlik" },
-  { "id": "tunel", "passes": "duvar" },
-  { "id": "temizleyici", "passes": "kayit" },
-  { "id": "susturucu", "passes": null }
-]

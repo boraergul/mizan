@@ -1,15 +1,17 @@
-import { parse, type Locale } from '../core/commands';
-import { newGame, reduce, type Action, type GameEvent, type GameState } from '../core/game';
+import { parse, type Locale, type View } from '../core/commands';
+import { currentMission, machineEvents, newGame, reduce, type Action, type GameEvent, type GameState } from '../core/game';
+import { isInside } from '../core/session';
 
 export type Line = { id: number } & (
-  | { kind: 'input'; text: string }
+  | { kind: 'input'; prompt: string; text: string }
   | { kind: 'help' }
   | { kind: 'event'; event: GameEvent }
 );
-export type Store = { game: GameState; lines: Line[]; nextId: number };
+export type Store = { game: GameState; view: View; lines: Line[]; nextId: number };
 export type StoreAction =
   | { type: 'submit'; text: string; locale: Locale }
   | { type: 'options'; options: string[] }
+  | { type: 'view'; view: View }
   | { type: 'game'; action: Action };
 
 const MAX_LINES = 200;
@@ -22,30 +24,55 @@ function append(store: Store, lines: NewLine[]): Store {
 }
 
 const event = (e: GameEvent): NewLine => ({ kind: 'event', event: e });
-const welcome = () => event({ key: 'terminal.welcome', tone: 'info' });
 
-export const initialStore = (): Store => append({ game: newGame(), lines: [], nextId: 1 }, [welcome()]);
+/** Kabuk istemi: nerede olduğunu ve yetkini söyler. */
+export function promptOf(game: GameState): string {
+  const host = currentMission(game)?.host.split('.')[0];
+  if (!game.session || !host) return 'sen@oda:~$';
+  return isInside(game.session) ? `root@${host}:/#` : `?@${host}:/$`;
+}
+
+export function initialStore(): Store {
+  const game = newGame();
+  return append({ game, view: 'shell', lines: [], nextId: 1 }, [
+    event({ key: 'shell.boot', tone: 'good' }),
+    ...machineEvents(game).map(event),
+    event({ key: 'shell.bootMail', tone: 'info' }),
+  ]);
+}
 
 function play(store: Store, action: Action): Store {
   const { state, events } = reduce(store.game, action);
-  return append({ ...store, game: state }, events.map(event));
+  const accepted = action.type === 'accept' && state.missionId !== null;
+  return append({ ...store, game: state, view: accepted ? 'shell' : store.view }, events.map(event));
 }
 
 /** Düğmeler de komut yazar; fareyle oynayan oyuncu komutları görerek öğrenir. */
 export function storeReducer(store: Store, action: StoreAction): Store {
-  if (action.type === 'game') {
-    return action.action.type === 'reset' ? initialStore() : play(store, action.action);
-  }
-  if (action.type === 'options') {
-    return append(store, [
-      event({ key: 'terminal.options', tone: 'info', params: { options: action.options.join('  ') } }),
-    ]);
+  switch (action.type) {
+    case 'view':
+      return { ...store, view: action.view };
+    case 'game':
+      return action.action.type === 'reset' ? initialStore() : play(store, action.action);
+    case 'options':
+      return append(store, [
+        event({ key: 'shell.options', tone: 'info', params: { options: action.options.join('  ') } }),
+      ]);
   }
   const parsed = parse(action.text, action.locale);
   if (!parsed) return store;
   if (parsed.kind === 'clear') return { ...store, lines: [] };
-  const echoed = append(store, [{ kind: 'input', text: action.text }]);
-  if (parsed.kind === 'help') return append(echoed, [{ kind: 'help' }]);
-  if (parsed.kind === 'error') return append(echoed, [event({ key: parsed.key, tone: 'bad', params: parsed.params })]);
-  return play(echoed, parsed.action);
+  const echoed = append({ ...store, view: 'shell' }, [
+    { kind: 'input', prompt: promptOf(store.game), text: action.text },
+  ]);
+  switch (parsed.kind) {
+    case 'view':
+      return { ...echoed, view: parsed.view };
+    case 'help':
+      return append(echoed, [{ kind: 'help' }]);
+    case 'error':
+      return append(echoed, [event({ key: parsed.key, tone: 'bad', params: parsed.params })]);
+    case 'action':
+      return play(echoed, parsed.action);
+  }
 }
