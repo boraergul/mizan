@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { appWord, commandWord } from '../core/commands';
-import { appDefs, balance } from '../core/content';
-import { currentMission } from '../core/game';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { appWord, commandWord, formatWord } from '../core/commands';
+import { appDefs, balance, formats, type Format } from '../core/content';
+import { currentMission, knownApps } from '../core/game';
 import { appRam, cpuGhz, netMbps, ramTotal, ramUsed, routeRam } from '../core/rules';
+import { atPivot, isInside, siemLeft } from '../core/session';
 import { useGame } from './context';
 
 const SAMPLES = 48;
@@ -57,14 +58,22 @@ export function Monitor() {
             ) : (
               <ol className="layers">
                 {mission.layers.map((layer, i) => {
+                  const pivot = mission.pivot?.at === i;
                   const state = !session || i > session.passed ? '' : i < session.passed ? 'passed' : 'now';
                   return (
-                    <li key={layer.type} className={state}>
+                    <Fragment key={layer.type}>
+                    {pivot && (
+                      <li className={session && atPivot(session) ? 'now' : 'quiet'}>
+                        <span>{t('target.pivot')}</span>
+                      </li>
+                    )}
+                    <li className={state}>
                       <span>
                         {t(`layer.${layer.type}`)} <small>{t('target.level', { level: layer.level })}</small>
                       </span>
-                      {state && <em>{t(`target.${state}`)}</em>}
+                      {state && !(pivot && session && atPivot(session)) && <em>{t(`target.${state}`)}</em>}
                     </li>
+                    </Fragment>
                   );
                 })}
                 {mission.edrSeconds !== null && (
@@ -73,6 +82,50 @@ export function Monitor() {
                     <em>{t('target.watching')}</em>
                   </li>
                 )}
+                {mission.waf && (
+                  <li className="watch">
+                    <span>{t('target.wafUnknown')}</span>
+                    {running.includes('cevirici') && (
+                      <select
+                        aria-label={t('target.format')}
+                        value={game.format}
+                        disabled={blocked}
+                        onChange={(e) => submit(`${commandWord('format', locale)} ${formatWord(e.target.value as Format, locale)}`)}
+                      >
+                        {formats.map((f) => (
+                          <option key={f} value={f}>
+                            {t(`format.${f}`)}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </li>
+                )}
+                {mission.siemSeconds !== null && (
+                  <li className="watch">
+                    <span>{t('target.siem', { seconds: mission.siemSeconds })}</span>
+                    <em>
+                      {session && siemLeft(session) > 0 && !isInside(session) && !running.includes('geciktirici')
+                        ? t('target.siemLeft', { seconds: Math.ceil(siemLeft(session)) })
+                        : t('target.siemClear')}
+                    </em>
+                  </li>
+                )}
+                {mission.soarAt !== null && (
+                  <li className="watch">
+                    <span>{t('target.soar', { limit: mission.soarAt })}</span>
+                  </li>
+                )}
+                {knownApps(game, mission).map((id) => (
+                  <li key={id} className="watch">
+                    <span>{t('target.bekci', { app: t(`app.${id}`) })}</span>
+                    {!session && game.renewed.length < balance.renewals && (
+                      <button type="button" disabled={blocked} aria-label={`${t('target.renew')}: ${t(`app.${id}`)}`} onClick={() => submit(`${commandWord('renew', locale)} ${appWord(id, locale)}`)}>
+                        {t('target.renew')}
+                      </button>
+                    )}
+                  </li>
+                ))}
                 {mission.alarmAt !== null && (
                   <li className="watch">
                     <span>{t('target.track', { alarm: mission.alarmAt })}</span>

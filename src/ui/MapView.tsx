@@ -1,5 +1,5 @@
-import { balance, proxies } from '../core/content';
-import { currentMission } from '../core/game';
+import { appDef, balance, proxies } from '../core/content';
+import { currentMission, levelOf } from '../core/game';
 import { appRam, routeMbps, routeRam, trackSeconds } from '../core/rules';
 import { useGame } from './context';
 
@@ -42,7 +42,7 @@ export function MapView() {
   });
 
   const locked = session !== null || apps.zincir === 0 || game.paused || game.report !== null;
-  const hint = apps.zincir ? 'map.hint' : game.completed.length >= 3 ? 'map.write' : 'map.locked';
+  const hint = apps.zincir ? 'map.hint' : levelOf(game) >= appDef('zincir').level ? 'map.write' : 'map.locked';
 
   return (
     <div className="map">

@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import appsJson from '../data/apps.json';
-import balanceJson from '../data/balance.json';
-import hardwareJson from '../data/hardware.json';
-import ordersJson from '../data/orders.json';
-import proxiesJson from '../data/proxies.json';
+import appsJson from '../data/apps.json' with { type: 'json' };
+import balanceJson from '../data/balance.json' with { type: 'json' };
+import hardwareJson from '../data/hardware.json' with { type: 'json' };
+import ordersJson from '../data/orders.json' with { type: 'json' };
+import proxiesJson from '../data/proxies.json' with { type: 'json' };
 import { jobs } from '../story';
 
 const layerType = z.enum(['duvar', 'kimlik', 'kayit', 'sifre', 'cihaz']);

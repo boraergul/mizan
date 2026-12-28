@@ -1,10 +1,13 @@
 import { createContext, useContext } from 'react';
 import type { Locale } from '../core/commands';
 import type { Action, GameState, Param } from '../core/game';
+import type { Settings } from './settings';
 
 export type Game = {
   game: GameState;
   locale: Locale;
+  settings: Settings;
+  change: (settings: Partial<Settings>) => void;
   t: (key: string, params?: Record<string, Param>) => string;
   submit: (command: string) => void;
   act: (action: Action) => void;

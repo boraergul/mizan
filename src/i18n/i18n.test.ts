@@ -4,9 +4,9 @@ import { appDefs, factionIds, formats } from '../core/content';
 import { contract } from '../core/contracts';
 import { everyJob } from '../core/testkit';
 import { texts } from '../story';
-import enUi from './en.json';
+import enUi from './en.json' with { type: 'json' };
 import { translate } from './index';
-import trUi from './tr.json';
+import trUi from './tr.json' with { type: 'json' };
 
 const tr: Record<string, string> = { ...trUi, ...texts.tr };
 const en: Record<string, string> = { ...enUi, ...texts.en };

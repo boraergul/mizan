@@ -1,8 +1,8 @@
 import type { Locale } from '../core/commands';
 import type { Param } from '../core/game';
 import { texts } from '../story';
-import en from './en.json';
-import tr from './tr.json';
+import en from './en.json' with { type: 'json' };
+import tr from './tr.json' with { type: 'json' };
 
 const dictionaries: Record<Locale, Record<string, string>> = {
   tr: { ...tr, ...texts.tr },
@@ -22,3 +22,5 @@ export function translate(locale: Locale, key: string, params: Record<string, Pa
     return 'gb' in value ? `${formatNumber(locale, value.gb / 1000)} GB` : translate(locale, value.key);
   });
 }
+
+export const hasText = (key: string): boolean => key in dictionaries.tr;
