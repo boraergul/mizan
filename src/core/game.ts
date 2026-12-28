@@ -3,7 +3,6 @@ import {
   appDefs,
   balance,
   chapterOf,
-  missions,
   proxies,
   type AppId,
   type Apps,
@@ -11,6 +10,8 @@ import {
   type Mission,
   type PartId,
 } from './content';
+import { missionAt } from './contracts';
+import { hintsFor } from './hints';
 import {
   appFor,
   appRam,
@@ -39,6 +40,7 @@ export type Report = {
   trace: Session['trace'];
   /** Bu işle yeni bir seviyeye geçildiyse o seviye. */
   levelUp: number | null;
+  hints: GameEvent[];
 };
 
 export type GameState = {
@@ -56,6 +58,9 @@ export type GameState = {
   session: Session | null;
   hasObjective: boolean;
   report: Report | null;
+  /** Seçili işte kaç kez yakalanıldığı ve son açılan tüyolar. */
+  fails: number;
+  hints: GameEvent[];
   /** Oyuncu testi için ölçülür: oyun saati ve ilk kez içeri girilen an. */
   clock: number;
   firstInsideAt: number | null;
@@ -65,6 +70,7 @@ export type GameState = {
 export type Action =
   | { type: 'accept'; mission: string }
   | { type: 'scan' }
+  | { type: 'hint' }
   | { type: 'connect' }
   | { type: 'run'; app: AppId }
   | { type: 'kill'; app: AppId }
@@ -98,6 +104,8 @@ export function newGame(): GameState {
     session: null,
     hasObjective: false,
     report: null,
+    fails: 0,
+    hints: [],
     clock: 0,
     firstInsideAt: null,
     attempts: 0,
@@ -110,14 +118,14 @@ export const layerName = (type: string): Param => ({ key: `layer.${type}` });
 
 /** İşler sırayla gelir: bir sonraki posta, önceki iş bitince düşer. */
 export function openMissions(state: GameState): Mission[] {
-  return missions.filter((_, i) => i === 0 || state.completed.includes(missions[i - 1]!.id));
+  return Array.from({ length: state.completed.length + 1 }, (_, i) => missionAt(i + 1));
 }
 
 /** Her yeni iş bir seviye açar; seviyeyle birlikte yeni bir savunma ve onu aşan uygulama gelir. */
-export const levelOf = (state: GameState): number => openMissions(state).length;
+export const levelOf = (state: GameState): number => state.completed.length + 1;
 
 export const currentMission = (state: GameState): Mission | null =>
-  missions.find((m) => m.id === state.missionId) ?? null;
+  openMissions(state).find((m) => m.id === state.missionId) ?? null;
 
 export function rewardOf(state: GameState, mission: Mission): number {
   const base = chapterOf(mission).baseReward;
@@ -153,9 +161,13 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
   const first = !state.completed.includes(mission.id);
   const penalty = first ? Math.round(chapterOf(mission).baseReward * balance.caughtPenaltyRate) : 0;
   const change = kind === 'success' ? rewardOf(state, mission) : -Math.min(state.credits, penalty);
+  const fails = kind === 'success' ? 0 : state.fails + 1;
+  const hints = kind === 'success' ? [] : hintsFor(state, session, mission, levelOf(state), fails);
   const next: GameState = {
     ...closeSession(state),
     credits: state.credits + change,
+    fails,
+    hints,
     ...(kind === 'success' && {
       missionId: null,
       scanned: false,
@@ -170,6 +182,7 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
       connectedSeconds: session.elapsed,
       trace: session.trace,
       levelUp: levelOf(next) > levelOf(state) ? levelOf(next) : null,
+      hints,
     },
   };
 }
@@ -177,7 +190,7 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
 function leave(state: GameState, session: Session, mission: Mission): Step {
   if (!state.hasObjective) return { state: closeSession(state), events: [info('event.disconnected')] };
   const next = finish(state, session, mission, 'success');
-  const events = [good(`event.success.${mission.id}`)];
+  const events = [good(`event.success.${mission.textId}`, mission.params)];
   if (next.report?.levelUp) events.push(info('event.newMail'));
   return { state: next, events };
 }
@@ -219,7 +232,7 @@ function tick(state: GameState, seconds: number): Step {
       next.hasObjective = true;
       events.push(good('event.objective', { file: task.file }));
     } else {
-      events.push(bad(`event.wrongFile.${mission.id}`, { file: task.file }));
+      events.push(bad(`event.wrongFile.${mission.textId}`, { ...mission.params, file: task.file }));
     }
   }
   if (session.caught) {
@@ -258,6 +271,15 @@ function run(state: GameState, app: AppId): Step {
       session: passes && session ? startPass(session, app, level) : session,
     },
     events: [info(`event.started.${app}`, { ram: { gb: needs } })],
+  };
+}
+
+/** Honeypot'a dokunuldu: dosya boştur, dokunan iz bırakır. */
+function spring(state: GameState, session: Session, file: string): Step {
+  const trap = (session.trace.trap ?? 0) + balance.trapTrace;
+  return {
+    state: { ...state, session: { ...session, trace: { ...session.trace, trap } } },
+    events: [bad('event.trap', { file, trace: balance.trapTrace })],
   };
 }
 
@@ -377,7 +399,7 @@ export function reduce(state: GameState, action: Action): Step {
       const mission = openMissions(state).find((m) => m.id === action.mission);
       if (!mission) return fail('error.noMission');
       return {
-        state: { ...state, missionId: mission.id, scanned: false },
+        state: { ...state, missionId: mission.id, scanned: false, fails: 0, hints: [] },
         events: [good('event.accepted', { host: mission.host })],
       };
     }
@@ -387,6 +409,8 @@ export function reduce(state: GameState, action: Action): Step {
   if (!mission) return fail('error.noMission');
 
   switch (action.type) {
+    case 'hint':
+      return { state, events: state.hints.length ? state.hints : [info('event.noHint')] };
     case 'scan':
       return {
         state: { ...state, scanned: true },
@@ -434,16 +458,23 @@ export function reduce(state: GameState, action: Action): Step {
     case 'list':
       return {
         state,
-        events: mission.files.map((f) => info('event.row.file', { file: f.name, size: f.sizeMb })),
+        events: mission.files.map((f) =>
+          f.name === mission.trapFile && state.running.includes('dedektor')
+            ? bad('event.row.trap', { file: f.name })
+            : info('event.row.file', { file: f.name, size: f.sizeMb }),
+        ),
       };
     case 'read': {
       const file = mission.files.find((f) => f.name === action.file);
-      return file ? { state, events: [info(file.text)] } : fail('error.noFile', { file: action.file });
+      if (!file) return fail('error.noFile', { file: action.file });
+      if (file.name === mission.trapFile) return spring(state, session, file.name);
+      return { state, events: [info(file.text, file.params)] };
     }
     case 'download': {
       const file = mission.files.find((f) => f.name === action.file);
       if (!file) return fail('error.noFile', { file: action.file });
       if (session.task) return fail('error.busy');
+      if (file.name === mission.trapFile) return spring(state, session, file.name);
       return {
         state: { ...state, session: startDownload(session, file.name, file.sizeMb) },
         events: [info('event.downloading', { file: file.name, mbps: session.mbps })],
@@ -453,13 +484,13 @@ export function reduce(state: GameState, action: Action): Step {
 }
 
 export type NextStep =
-  | 'mail' | 'scan' | 'connect' | 'wait' | 'pass' | 'memory' | 'search' | 'leave' | 'done'
+  | 'mail' | 'scan' | 'connect' | 'wait' | 'pass' | 'memory' | 'search' | 'leave'
   | 'develop' | 'missing' | 'tracked';
 
 /** Ekrandaki "sıradaki iş" satırı. Çözümü değil, yapılacak işin türünü söyler. */
 export function nextStep(state: GameState): NextStep {
   const { session: s } = state;
-  if (!state.missionId) return state.completed.length === missions.length ? 'done' : 'mail';
+  if (!state.missionId) return 'mail';
   if (!s) {
     if (!state.scanned) return 'scan';
     const lacks = currentMission(state)?.layers.some((l) => state.apps[appFor(l.type)] === 0);

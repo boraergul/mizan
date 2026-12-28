@@ -122,7 +122,31 @@ test('klavyeyle: dört seviyeyi de bitirir', async ({ page }) => {
   await type(page, 'indir esitleme-14.log');
   await wait(page, 40);
   await type(page, 'cikis');
-  await expect(page.getByRole('dialog')).toContainText('Görev tamam');
+  await expect(page.getByRole('dialog')).toContainText('Yeni savunma: Honeypot');
+  await press(page, 'Raporu kapat');
+
+  // 5. seviye: üretilen ilk iş. Dedektör honeypot'u işaretler; sayfa yenilenince kayıt sürer.
+  await page.reload();
+  await expect(log(page)).toContainText('Kaydın yüklendi. Seviye 5.');
+  await type(page, 'gelistir dedektor', 'kapat susturucu', 'kapat gozcu', 'dedektor');
+  await accept(page);
+  await type(page, 'tara', 'baglan', 'tunel');
+  await wait(page, 17);
+  await type(page, 'kirici');
+  await wait(page, 17);
+  await type(page, 'temizleyici');
+  await wait(page, 17);
+  await type(page, 'ls');
+  await expect(log(page)).toContainText('Honeypot, dokunma');
+});
+
+test('baştan başlamak iki kez sorar', async ({ page }) => {
+  await type(page, 'yukselt bellek');
+  await expect(page.getByTestId('credits')).toHaveText('80 ₵');
+  await press(page, 'Baştan başla');
+  await expect(page.getByTestId('credits')).toHaveText('80 ₵');
+  await press(page, 'Emin misin?');
+  await expect(page.getByTestId('credits')).toHaveText('200 ₵');
 });
 
 test('yakalanır, cezasını öder, yeniden dener', async ({ page }) => {
@@ -133,8 +157,11 @@ test('yakalanır, cezasını öder, yeniden dener', async ({ page }) => {
   await expect(log(page)).toContainText('Onu Tünel geçer');
   await page.clock.fastForward(701_000);
   await expect(page.getByRole('dialog')).toContainText('Yakalandın');
+  await expect(page.getByRole('dialog')).toContainText('Bir daha yakalanırsan yeni bir tüyo açılır');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('credits')).toHaveText('175 ₵');
+  await type(page, 'tuyo');
+  await expect(log(page)).toContainText('içeride geçen süreden');
   await type(page, 'baglan');
   await expect(page.getByRole('meter')).toHaveText('0 / 35');
 });

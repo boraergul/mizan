@@ -12,6 +12,7 @@ const source: Record<AppId, string> = {
   susturucu: 'on("paket", p => {\n  p.gecikme = rastgele(20, 90)\n  p.gurultu *= 0.6\n})\nacikKal()',
   kilif: 'on("ajan", a => {\n  a.goster("yazici-hizmeti")\n})\nacikKal()',
   gozcu: 'let yol = zincir.dinle()\nwhile (yol.sessiz) bekle(1)\nuyar(yol.kalanSure)',
+  dedektor: 'for (let dosya of hedef.liste()) {\n  if (dosya.sahibi == "guvenlik") isaretle(dosya)\n}\nacikKal()',
   zincir: 'let yol = [sen]\nfor (let proxy of secilenler) {\n  yol.push(proxy.ac())\n}\nyol.push(hedef)',
   radyo: 'let yayin = ac("korfez-fm")\nhoparlor.cal(yayin)\nacikKal()',
 };

@@ -6,7 +6,7 @@ import missionsJson from '../data/missions.json';
 import proxiesJson from '../data/proxies.json';
 
 const layerType = z.enum(['kimlik', 'duvar', 'kayit']);
-const appId = z.enum(['tunel', 'kirici', 'temizleyici', 'susturucu', 'kilif', 'gozcu', 'zincir', 'radyo']);
+const appId = z.enum(['tunel', 'kirici', 'temizleyici', 'susturucu', 'kilif', 'gozcu', 'zincir', 'dedektor', 'radyo']);
 const price = z.number().int().min(0);
 
 const balanceSchema = z.object({
@@ -20,6 +20,8 @@ const balanceSchema = z.object({
   caughtPenaltyRate: z.number().min(0).max(1),
   repeatRewardRate: z.number().min(0).max(1),
   edrTrace: z.number().positive(),
+  /** Honeypot'a dokunmanın izi. */
+  trapTrace: z.number().positive(),
   homeTrackSeconds: z.number().positive(),
   /** Zincire eklenen her sunucu bağlantı hızını bununla çarpar. */
   hopSpeed: z.number().gt(0).max(1),
@@ -52,9 +54,18 @@ const point = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max
 /** `seconds`: takibin bu sunucuyu aşma süresi. */
 const proxySchema = point.extend({ id: z.string(), name: z.string(), seconds: z.number().positive() });
 
-const missionSchema = z
+const textParams = z.record(z.string(), z.union([z.string(), z.number()]));
+
+export const missionSchema = z
   .object({
     id: z.string(),
+    /** Posta ve olay metinlerinin anahtarı; üretilen işler ortak metin kullanır. */
+    textId: z.string(),
+    params: textParams,
+    /** Honeypot: açan ya da indiren büyük iz bırakır. */
+    trapFile: z.string().nullable(),
+    /** Doğru dosyayı anlatan belge; tüyolarda geçer. */
+    clueFile: z.string(),
     chapter: z.number().int(),
     // Yalnızca belgelendirme için ayrılmış adresler: oyun gerçek bir sistemi işaret edemez.
     host: z.string().regex(/\.example$/),
@@ -67,10 +78,13 @@ const missionSchema = z
     alarmAt: z.number().positive().nullable(),
     traceLimit: z.number().positive(),
     layers: z.array(z.object({ type: layerType, level: z.number().int().min(1), port: z.number().int() })).min(1),
-    files: z.array(z.object({ name: z.string(), text: z.string(), sizeMb: z.number().positive() })),
+    files: z.array(z.object({ name: z.string(), text: z.string(), params: textParams.optional(), sizeMb: z.number().positive() })),
     objectiveFile: z.string(),
   })
-  .refine((m) => m.files.some((f) => f.name === m.objectiveFile), 'objectiveFile, files içinde yok');
+  .refine(
+    (m) => [m.objectiveFile, m.clueFile, m.trapFile].every((n) => n === null || m.files.some((f) => f.name === n)),
+    'objectiveFile, clueFile veya trapFile, files içinde yok',
+  );
 
 export type LayerType = z.infer<typeof layerType>;
 export type AppId = z.infer<typeof appId>;
