@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { appDefs, type AppId } from '../core/content';
+import { appRam, nextVersion, powerAt } from '../core/rules';
+import { useGame } from './context';
+
+/** Süs değil: ileride oyuncunun düzenleyeceği kodun ilk hâli. */
+const source: Record<AppId, string> = {
+  tunel: 'let kapi = hedef.port("duvar")\nwhile (kapi.kapali) {\n  paket.gonder(kapi, { guc })\n}\nacikKal()',
+  kirici: 'for (let parola of sozluk) {\n  if (hedef.dene(parola, { guc })) {\n    return parola\n  }\n}',
+  temizleyici: 'let kayitlar = hedef.oku("giris.log")\nfor (let satir of kayitlar) {\n  if (satir.kim == ben) sil(satir)\n}',
+  susturucu: 'on("paket", p => {\n  p.gecikme = rastgele(20, 90)\n  p.gurultu *= 0.6\n})\nacikKal()',
+  radyo: 'let yayin = ac("korfez-fm")\nhoparlor.cal(yayin)\nacikKal()',
+};
+
+export function AppsView() {
+  const { game, t, act } = useGame();
+  const [chosen, setChosen] = useState<AppId>('tunel');
+  const level = game.apps[chosen];
+  const offer = nextVersion(game.apps, chosen);
+  const missing = offer ? offer.price - game.credits : 0;
+
+  return (
+    <div className="apps">
+      <ul>
+        {appDefs.map(({ id }) => (
+          <li key={id}>
+            <button type="button" aria-current={id === chosen ? 'true' : undefined} onClick={() => setChosen(id)}>
+              <i className={`tile c-${id}`} aria-hidden="true">
+                {t(`app.${id}`).slice(0, 2)}
+              </i>
+              <strong>{t(`app.${id}`)}</strong>
+              <small>{game.apps[id] ? t('apps.version', { version: `${game.apps[id]}.0` }) : t('apps.absent')}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <article>
+        <h3>{t(`app.${chosen}`)}</h3>
+        <p>{t(`apps.about.${chosen}`)}</p>
+        <p className="quiet">{t('apps.ram', { ram: { gb: appRam(chosen, level) } })}</p>
+        <h4>{t('apps.source')}</h4>
+        <pre>
+          {`guc = ${powerAt(Math.max(1, level)).toFixed(0)}\n\n`}
+          {source[chosen]}
+        </pre>
+        {offer ? (
+          <div className="offer">
+            {level > 0 && (
+              <p>{t('apps.change', { faster: powerAt(offer.level) / powerAt(level), ram: { gb: offer.ramMb } })}</p>
+            )}
+            <button
+              type="button"
+              className="main"
+              disabled={missing > 0 || game.session !== null || game.paused}
+              onClick={() => act({ type: 'develop', app: chosen })}
+            >
+              {t('apps.develop', { version: `${offer.level}.0`, price: offer.price })}
+            </button>
+            {game.session ? (
+              <p className="quiet">{t('machine.locked')}</p>
+            ) : (
+              missing > 0 && <p className="quiet">{t('machine.short', { missing })}</p>
+            )}
+          </div>
+        ) : (
+          <p className="quiet">{t('apps.latest')}</p>
+        )}
+      </article>
+    </div>
+  );
+}

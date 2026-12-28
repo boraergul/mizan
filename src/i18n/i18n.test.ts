@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { mission } from '../core/content';
+import { appDefs, missions } from '../core/content';
 import en from './en.json';
 import { translate } from './index';
 import tr from './tr.json';
@@ -14,16 +14,25 @@ describe('metinler', () => {
       expect(holes((en as Record<string, string>)[key] ?? ''), key).toEqual(holes(text));
     }
   });
-  it('kurallarda geçen her olay ve hata metni tanımlı', () => {
+  it('kurallarda ve verilerde geçen her metin tanımlı', () => {
     const source = ['game', 'commands'].map((f) => readFileSync(`src/core/${f}.ts`, 'utf8')).join('\n');
-    const used = [...source.matchAll(/'((?:event|error)\.\w+)'/g)].map((m) => m[1]!);
-    expect(used.length).toBeGreaterThan(20);
-    for (const key of [...used, ...mission.files.map((f) => f.text)]) expect(tr).toHaveProperty([key]);
+    const used = [...source.matchAll(/'((?:event|error)\.[\w.]+)'/g)].map((m) => m[1]!);
+    expect(used.length).toBeGreaterThan(40);
+    for (const a of appDefs) used.push(`app.${a.id}`, `apps.about.${a.id}`, `event.started.${a.id}`);
+    for (const m of missions) {
+      used.push(`event.success.${m.id}`, `event.wrongFile.${m.id}`, ...m.files.map((f) => f.text));
+      used.push(`mail.${m.id}.from`, `mail.${m.id}.subject`, `mail.${m.id}.body`);
+    }
+    for (const key of used) expect(tr).toHaveProperty([key]);
   });
-  it('modül adını seçili dile çevirir', () => {
-    expect(translate('en', 'event.running', { module: { key: 'module.tunel' } })).toBe('Tunnel running…');
+  it('adları ve sayıları seçili dilde yazar', () => {
+    const params = { app: { key: 'app.tunel' }, ram: { gb: 1600 } };
+    expect(translate('en', 'event.killed', params)).toBe('Tunnel closed. 1.6 GB of memory freed.');
+    expect(translate('tr', 'event.killed', params)).toBe('Tünel kapandı. 1,6 GB bellek boşaldı.');
   });
   it('posta 80 kelimeyi aşmaz', () => {
-    for (const d of [tr, en]) expect(d['mail.body'].split(/\s+/).length).toBeLessThanOrEqual(80);
+    for (const d of [tr, en] as Record<string, string>[]) {
+      for (const m of missions) expect(d[`mail.${m.id}.body`]!.split(/\s+/).length).toBeLessThanOrEqual(80);
+    }
   });
 });

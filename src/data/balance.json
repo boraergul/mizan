@@ -1,14 +1,15 @@
 {
-  "modulePowerBase": 10,
-  "modulePowerGrowth": 1.6,
+  "appPowerBase": 10,
+  "appPowerGrowth": 1.6,
   "passSeconds": 10,
   "silencerNoise": 0.6,
+  "downloadNoise": 0.5,
   "passiveTracePerSecond": 0.05,
   "traceMax": 100,
   "caughtPenaltyRate": 0.25,
+  "repeatRewardRate": 0.2,
   "startingCredits": 200,
-  "startingSlots": 2,
-  "downloadSeconds": 8,
+  "systemRamMb": 600,
   "chapters": {
     "1": { "monitoring": 1.0, "baseReward": 100 },
     "2": { "monitoring": 1.1, "baseReward": 180 }

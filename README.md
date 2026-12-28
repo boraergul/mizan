@@ -2,7 +2,7 @@
 
 Tarayıcıda oynanan, tek oyunculu, hikâyeli bir hacking oyunu. Oyundaki bütün şirketler, kişiler, adresler ve açıklar kurgusaldır; oyun hiçbir gerçek sisteme bağlanmaz.
 
-Şu an yalnızca tek görevlik prototip var: hedefi tara, modüllerden aracını kur, bağlan, iz dolmadan doğru yedeği alıp çık.
+Şu an iki görevlik prototip var: işi postadan al, shell'den hedefe bağlan, uygulamalarını belleğe sığdır, iz dolmadan doğru dosyayı indirip çık. Kazandığın parayla bilgisayarının parçalarını ve uygulamalarını yükselt.
 
 ## Kurulum
 
@@ -22,8 +22,15 @@ npm run dev
 | `npm test` | Oyun kurallarının birim testleri |
 | `npm run e2e` | Oyunu tarayıcıda oynayan testler. İlk seferde `npx playwright install chromium` gerekir |
 
-## Görevi değiştirmek
+## Veriler
 
-Görev `src/data/mission.json` içindedir: katmanlar, iz sınırı, oyuncunun modülleri, dosyalar ve aranan dosya. Metinler `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı anahtarlarla durur. Denge sayıları `src/data/balance.json` içindedir. Veriler açılışta şemayla doğrulanır.
+| Dosya | İçerik |
+| --- | --- |
+| `src/data/missions.json` | Görevler: katmanlar, iz sınırı, dosyalar ve aranan dosya |
+| `src/data/hardware.json` | Anakart, işlemci, bellek ve ethernet kartı seviyeleri, fiyatları |
+| `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
+| `src/data/balance.json` | Diğer denge sayıları |
+
+Metinler `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı anahtarlarla durur. Veriler açılışta şemayla doğrulanır.
 
 Kod yapısı ve prototipte yapılan varsayımlar: [docs/PLAN.md](docs/PLAN.md)

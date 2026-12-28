@@ -1,35 +1,50 @@
-import { mission, type ModuleId } from './content';
-import type { Action, GameState } from './game';
+import { appDefs, partIds, type AppId, type PartId } from './content';
+import { currentMission, type Action, type GameState } from './game';
 import { isInside } from './session';
 
-type Name = Exclude<Action['type'], 'tick' | 'reset' | 'closeReport' | 'addModule' | 'removeModule'> | 'help' | 'clear';
-
-type Spec = { name: Name; tr: string; en: string; arg: 'none' | 'module' | 'modules' | 'file' };
+export type View = 'shell' | 'mail' | 'machine' | 'apps';
+type Simple = 'scan' | 'connect' | 'processes' | 'machine' | 'list' | 'disconnect' | 'togglePause';
+type Name = Simple | 'run' | 'kill' | 'upgrade' | 'develop' | 'read' | 'download' | 'help' | 'mail' | 'clear';
+type Spec = { name: Name; tr: string; en: string; also: string[]; arg: 'none' | 'app' | 'part' | 'file' };
 
 export const commands: readonly Spec[] = [
-  { name: 'help', tr: 'yardim', en: 'help', arg: 'none' },
-  { name: 'scan', tr: 'tara', en: 'scan', arg: 'none' },
-  { name: 'setTool', tr: 'kur', en: 'build', arg: 'modules' },
-  { name: 'connect', tr: 'baglan', en: 'connect', arg: 'none' },
-  { name: 'run', tr: 'calistir', en: 'run', arg: 'module' },
-  { name: 'list', tr: 'dosyalar', en: 'files', arg: 'none' },
-  { name: 'read', tr: 'oku', en: 'read', arg: 'file' },
-  { name: 'download', tr: 'indir', en: 'download', arg: 'file' },
-  { name: 'disconnect', tr: 'cik', en: 'exit', arg: 'none' },
-  { name: 'togglePause', tr: 'duraklat', en: 'pause', arg: 'none' },
-  { name: 'clear', tr: 'temizle', en: 'clear', arg: 'none' },
+  { name: 'help', tr: 'yardim', en: 'help', also: ['man'], arg: 'none' },
+  { name: 'mail', tr: 'posta', en: 'mail', also: [], arg: 'none' },
+  { name: 'scan', tr: 'tara', en: 'scan', also: ['nmap'], arg: 'none' },
+  { name: 'connect', tr: 'baglan', en: 'connect', also: ['ssh'], arg: 'none' },
+  { name: 'run', tr: 'calistir', en: 'run', also: ['start'], arg: 'app' },
+  { name: 'kill', tr: 'kapat', en: 'kill', also: ['pkill'], arg: 'app' },
+  { name: 'processes', tr: 'ps', en: 'ps', also: ['top', 'htop', 'free'], arg: 'none' },
+  { name: 'list', tr: 'ls', en: 'ls', also: ['dir', 'dosyalar', 'files'], arg: 'none' },
+  { name: 'read', tr: 'cat', en: 'cat', also: ['oku', 'read', 'less'], arg: 'file' },
+  { name: 'download', tr: 'indir', en: 'get', also: ['download', 'scp'], arg: 'file' },
+  { name: 'disconnect', tr: 'cikis', en: 'exit', also: ['cik', 'logout'], arg: 'none' },
+  { name: 'machine', tr: 'donanim', en: 'hardware', also: ['neofetch', 'lshw'], arg: 'none' },
+  { name: 'upgrade', tr: 'yukselt', en: 'upgrade', also: [], arg: 'part' },
+  { name: 'develop', tr: 'gelistir', en: 'develop', also: ['make'], arg: 'app' },
+  { name: 'togglePause', tr: 'duraklat', en: 'pause', also: [], arg: 'none' },
+  { name: 'clear', tr: 'temizle', en: 'clear', also: ['cls'], arg: 'none' },
 ];
 
-const moduleWords: Record<ModuleId, { tr: string; en: string }> = {
-  kirici: { tr: 'kirici', en: 'cracker' },
+type Words = { tr: string; en: string };
+const appWords: Record<AppId, Words> = {
   tunel: { tr: 'tunel', en: 'tunnel' },
+  kirici: { tr: 'kirici', en: 'cracker' },
   temizleyici: { tr: 'temizleyici', en: 'cleaner' },
   susturucu: { tr: 'susturucu', en: 'silencer' },
+  radyo: { tr: 'radyo', en: 'radio' },
+};
+const partWords: Record<PartId, Words> = {
+  anakart: { tr: 'anakart', en: 'board' },
+  islemci: { tr: 'islemci', en: 'cpu' },
+  bellek: { tr: 'bellek', en: 'ram' },
+  ethernet: { tr: 'ethernet', en: 'network' },
 };
 
 export type Locale = 'tr' | 'en';
 export type Parsed =
   | { kind: 'action'; action: Action }
+  | { kind: 'view'; view: View }
   | { kind: 'help' }
   | { kind: 'clear' }
   | { kind: 'error'; key: string; params?: Record<string, string> };
@@ -63,50 +78,52 @@ function closest(word: string, options: string[]): string | null {
   return best && best.d <= Math.max(1, Math.floor(best.o.length / 3)) ? best.o : null;
 }
 
-function findModule(word: string): ModuleId | null {
-  const hit = Object.entries(moduleWords).find(([, w]) => w.tr === word || w.en === word);
-  return hit ? (hit[0] as ModuleId) : null;
-}
+const findWord = <Id extends string>(words: Record<Id, Words>, word: string): Id | null =>
+  (Object.keys(words) as Id[]).find((id) => words[id].tr === word || words[id].en === word) ?? null;
+
+const findCommand = (word: string) => commands.find((c) => c.tr === word || c.en === word || c.also.includes(word));
 
 export const commandWord = (name: Name, locale: Locale): string =>
   commands.find((c) => c.name === name)?.[locale] ?? name;
-export const moduleWord = (id: ModuleId, locale: Locale): string => moduleWords[id][locale];
+export const appWord = (id: AppId, locale: Locale): string => appWords[id][locale];
+export const partWord = (id: PartId, locale: Locale): string => partWords[id][locale];
 
-function badWord(word: string, options: string[], unknown: string, suggest: string): Parsed {
+function badWord(word: string, options: string[], unknown: string): Parsed {
   const near = closest(word, options);
   return near
-    ? { kind: 'error', key: suggest, params: { word, near } }
+    ? { kind: 'error', key: 'error.didYouMean', params: { word, near } }
     : { kind: 'error', key: unknown, params: { word } };
 }
 
 /** Her iki dilin komutları her zaman çalışır; öneriler seçili dilde verilir. */
 export function parse(input: string, locale: Locale): Parsed | null {
-  const [head, ...args] = normalize(input).split(/[\s,+]+/).filter(Boolean);
+  const [head, first] = normalize(input).split(/[\s,+]+/).filter(Boolean);
   if (!head) return null;
-  const spec = commands.find((c) => c.tr === head || c.en === head);
-  if (!spec) return badWord(head, commands.map((c) => c[locale]), 'error.unknownCommand', 'error.didYouMean');
+  const spec = findCommand(head);
+  if (!spec) {
+    // Gerçek bir kabukta olduğu gibi uygulamanın adını yazmak onu çalıştırır.
+    const app = findWord(appWords, head);
+    if (app) return { kind: 'action', action: { type: 'run', app } };
+    const apps = appDefs.map((a) => appWord(a.id, locale));
+    return badWord(head, [...commands.map((c) => c[locale]), ...apps], 'error.unknownCommand');
+  }
 
+  if (spec.name === 'mail') return { kind: 'view', view: 'mail' };
   if (spec.name === 'help' || spec.name === 'clear') return { kind: spec.name };
-  if (spec.arg === 'none') return { kind: 'action', action: { type: spec.name } as Action };
-  const first = args[0];
+  if (spec.arg === 'none') return { kind: 'action', action: { type: spec.name as Simple } };
   if (!first) return { kind: 'error', key: `error.needs.${spec.arg}`, params: { command: spec[locale] } };
 
   if (spec.arg === 'file') {
     return { kind: 'action', action: { type: spec.name as 'read' | 'download', file: first } };
   }
-  const modules: ModuleId[] = [];
-  for (const word of spec.arg === 'module' ? [first] : args) {
-    const id = findModule(word);
-    if (!id) {
-      const words = Object.values(moduleWords).map((w) => w[locale]);
-      return badWord(word, words, 'error.unknownModule', 'error.didYouMean');
-    }
-    modules.push(id);
+  if (spec.arg === 'part') {
+    const part = findWord(partWords, first);
+    if (part) return { kind: 'action', action: { type: 'upgrade', part } };
+    return badWord(first, partIds.map((p) => partWord(p, locale)), 'error.unknownPart');
   }
-  const [only] = modules;
-  return spec.name === 'run' && only
-    ? { kind: 'action', action: { type: 'run', module: only } }
-    : { kind: 'action', action: { type: 'setTool', modules } };
+  const app = findWord(appWords, first);
+  if (app) return { kind: 'action', action: { type: spec.name as 'run' | 'kill' | 'develop', app } };
+  return badWord(first, appDefs.map((a) => appWord(a.id, locale)), 'error.unknownApp');
 }
 
 /** Sekme tuşu: tek aday varsa tamamlar, birden çok aday varsa listeler. */
@@ -114,15 +131,20 @@ export function complete(input: string, locale: Locale, state: GameState): { tex
   const words = normalize(input).split(/\s+/);
   const last = /\s$/.test(input) ? '' : (words.pop() ?? '');
   const before = words.filter(Boolean);
-  const spec = commands.find((c) => c.tr === before[0] || c.en === before[0]);
+  const spec = before[0] ? findCommand(before[0]) : undefined;
+  const installed = appDefs.filter((a) => state.apps[a.id] > 0).map((a) => a.id);
 
   let pool: string[] = [];
-  if (before.length === 0) pool = commands.map((c) => c[locale]);
-  else if (spec?.arg === 'file' && state.session && isInside(state.session)) pool = mission.files.map((f) => f.name);
-  else if (spec?.arg === 'module') pool = state.tool.map((id) => moduleWord(id, locale));
-  else if (spec?.arg === 'modules') pool = mission.ownedModules.map((m) => moduleWord(m.id, locale));
+  if (before.length === 0) pool = [...commands.map((c) => c[locale]), ...installed.map((id) => appWord(id, locale))];
+  else if (before.length > 1) pool = [];
+  else if (spec?.arg === 'part') pool = partIds.map((p) => partWord(p, locale));
+  else if (spec?.arg === 'file' && state.session && isInside(state.session)) {
+    pool = currentMission(state)?.files.map((f) => f.name) ?? [];
+  } else if (spec?.name === 'kill') pool = state.running.map((id) => appWord(id, locale));
+  else if (spec?.name === 'run') pool = installed.map((id) => appWord(id, locale));
+  else if (spec?.name === 'develop') pool = appDefs.map((a) => appWord(a.id, locale));
 
-  const options = pool.filter((w) => w.startsWith(last) && !before.includes(w));
+  const options = pool.filter((w) => w.startsWith(last));
   const only = options.length === 1 ? options[0] : undefined;
   return only ? { text: [...before, only].join(' ') + ' ', options: [] } : { text: input, options };
 }

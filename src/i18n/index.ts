@@ -5,11 +5,16 @@ import tr from './tr.json';
 
 const dictionaries: Record<Locale, Record<string, string>> = { tr, en };
 
+export const formatNumber = (locale: Locale, n: number): string =>
+  n.toLocaleString(locale, { maximumFractionDigits: 1 });
+
 export function translate(locale: Locale, key: string, params: Record<string, Param> = {}): string {
   const text = dictionaries[locale][key] ?? key;
   return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
     const value = params[name];
     if (value === undefined) return whole;
-    return typeof value === 'object' ? translate(locale, value.key) : String(value);
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number') return formatNumber(locale, value);
+    return 'gb' in value ? `${formatNumber(locale, value.gb / 1000)} GB` : translate(locale, value.key);
   });
 }

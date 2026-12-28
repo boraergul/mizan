@@ -1,59 +1,101 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).click();
-const type = async (page: Page, command: string) => {
-  await page.getByLabel('Komut satırı').fill(command);
-  await page.keyboard.press('Enter');
+const open = (page: Page, view: string) =>
+  page.getByRole('navigation').getByRole('button', { name: view }).click();
+const type = async (page: Page, ...lines: string[]) => {
+  for (const line of lines) {
+    await page.getByLabel('Komut satırı').fill(line);
+    await page.keyboard.press('Enter');
+  }
 };
+const accept = async (page: Page) => {
+  await open(page, 'Posta');
+  await press(page, 'İşi kabul et');
+};
+const wait = (page: Page, seconds: number) => page.clock.fastForward(seconds * 1000);
+const log = (page: Page) => page.getByRole('log');
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
 });
 
-test('fareyle: tara, araç kur, bağlan, yedeği al, çık', async ({ page }) => {
-  await press(page, 'Tara');
-  await press(page, 'Tünel modülünü ekle');
-  await press(page, 'Kırıcı modülünü ekle');
-  await press(page, 'Bağlan');
-  await press(page, 'Tünel çalıştır');
-  await page.clock.runFor(11_000);
-  await press(page, 'Kırıcı çalıştır');
-  await page.clock.runFor(11_000);
-  await press(page, 'Oku: notlar.txt');
-  await expect(page.getByRole('log')).toContainText('bütün borçlar sıfır');
-  await press(page, 'İndir: yedek-14-kasim.csv');
-  await page.clock.runFor(9_000);
-  await expect(page.getByRole('log')).toContainText('son yedek bu değil');
-  await press(page, 'İndir: yedek-13-kasim.csv');
-  await page.clock.runFor(9_000);
-  await press(page, 'Çık');
+test('fareyle: işi al, bellekte yer aç, yedeği indir, çık', async ({ page }) => {
+  await accept(page);
+  await press(page, 'tara');
+  await press(page, 'baglan');
+  await press(page, 'Tünel uygulamasını çalıştır');
+  await wait(page, 11);
+  await press(page, 'Kırıcı uygulamasını çalıştır');
+  await expect(log(page)).toContainText('Bellek yetmiyor: Kırıcı 1,6 GB istiyor, 1,2 GB boş');
+  await press(page, 'Radyo uygulamasını kapat');
+  await press(page, 'Kırıcı uygulamasını çalıştır');
+  await wait(page, 11);
+  await press(page, 'ls');
+  await press(page, 'cat notlar.txt');
+  await expect(log(page)).toContainText('bütün borçlar sıfır');
+  await press(page, 'indir yedek-14-kasim.csv');
+  await wait(page, 9);
+  await expect(log(page)).toContainText('son yedek bu değil');
+  await press(page, 'indir yedek-13-kasim.csv');
+  await wait(page, 9);
+  await press(page, 'cikis');
   await expect(page.getByRole('dialog')).toContainText('Görev tamam');
   await press(page, 'Raporu kapat');
   await expect(page.getByTestId('credits')).toHaveText('300 ₵');
 });
 
-test('klavyeyle: eksik araçla takılır, yakalanır, yeniden dener', async ({ page }) => {
-  await type(page, 'tara');
-  await type(page, 'kur kırıcı');
+test('klavyeyle: iki işi de bitirir, arada bilgisayarını yükseltir', async ({ page }) => {
+  await accept(page);
+  await type(page, 'tara', 'baglan', 'kapat radyo', 'tunel');
+  await wait(page, 11);
+  await type(page, 'kirici');
+  await wait(page, 11);
+  await type(page, 'indir yedek-13-kasim.csv');
+  await wait(page, 9);
+  await type(page, 'cikis');
+  await press(page, 'Raporu kapat');
+
+  await open(page, 'Bilgisayar');
+  await press(page, /^Bellek/);
+  await press(page, 'Yükselt: 120 ₵');
+  await expect(page.getByRole('main')).toContainText('Yonga 2×4');
+  await open(page, 'Uygulamalar');
+  await press(page, /^Su Susturucu|^Susturucu/);
+  await press(page, '1.0 sürümünü yaz: 120 ₵');
+  await expect(page.getByTestId('credits')).toHaveText('60 ₵');
+
+  await accept(page);
+  await type(page, 'susturucu', 'tara', 'baglan', 'tunel');
+  await wait(page, 11);
+  await type(page, 'kirici');
+  await wait(page, 17);
+  await type(page, 'temizleyici');
+  await wait(page, 11);
+  await type(page, 'cat sef-notu.txt', 'indir kapi-b.log');
+  await wait(page, 16);
+  await type(page, 'cikis');
+  await expect(page.getByRole('dialog')).toContainText('Kazanç: 180 ₵');
+});
+
+test('yakalanır, cezasını öder, yeniden dener', async ({ page }) => {
+  await accept(page);
   await type(page, 'balgan');
-  await expect(page.getByRole('log')).toContainText('Bunu mu demek istedin: baglan');
-  await type(page, 'baglan');
-  await type(page, 'calistir kirici');
-  await expect(page.getByRole('log')).toContainText('Araçta onu geçen Tünel yok');
+  await expect(log(page)).toContainText('Bunu mu demek istedin: baglan');
+  await type(page, 'tara', 'baglan', 'kirici');
+  await expect(log(page)).toContainText('Onu Tünel geçer');
   await page.clock.fastForward(701_000);
   await expect(page.getByRole('dialog')).toContainText('Yakalandın');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('credits')).toHaveText('175 ₵');
-  await type(page, 'kur tunel kirici');
   await type(page, 'baglan');
   await expect(page.getByRole('meter')).toHaveText('0 / 35');
 });
 
 test('duraklatınca iz artmaz', async ({ page }) => {
-  await type(page, 'tara');
-  await type(page, 'kur tunel kirici');
-  await type(page, 'baglan');
+  await accept(page);
+  await type(page, 'tara', 'baglan');
   await page.clock.fastForward(60_000);
   await expect(page.getByRole('meter')).toHaveText('3 / 35');
   await press(page, 'Duraklat');
@@ -62,24 +104,19 @@ test('duraklatınca iz artmaz', async ({ page }) => {
 });
 
 test('İngilizceye geçince ekranda Türkçe arayüz metni kalmaz', async ({ page }) => {
+  await accept(page);
   await type(page, 'tara');
   await press(page, 'English');
-  await expect(page.getByRole('log')).toContainText('Layers, outermost first');
-  await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeVisible();
-  await expect(page.getByText('Araç atölyesi')).toHaveCount(0);
+  await expect(log(page)).toContainText('Layers, outermost first');
+  await expect(page.getByRole('button', { name: 'connect', exact: true })).toBeVisible();
+  for (const text of ['Bilgisayar', 'Kapalı uygulamalar', 'Sıradaki iş']) await expect(page.getByText(text)).toHaveCount(0);
 });
 
-test('1024 x 768 ekranda taşma yok', async ({ page }) => {
+test('1024 x 768 ekranda taşma yok, komut satırı hep görünür', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
-  await type(page, 'tara');
+  await accept(page);
+  await type(page, 'yardim', 'tara', 'baglan');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  // Dosya listesi uzasa da komut satırı ekranda kalır.
-  await type(page, 'kur tunel kirici');
-  await type(page, 'baglan');
-  await type(page, 'calistir tunel');
-  await page.clock.runFor(11_000);
-  await type(page, 'calistir kirici');
-  await page.clock.runFor(11_000);
   await expect(page.getByLabel('Komut satırı')).toBeInViewport({ ratio: 1 });
 });
