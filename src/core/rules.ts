@@ -29,7 +29,7 @@ export const ramTotal = (m: Machine): number => partAt('bellek', m.bellek).value
 export const netMbps = (m: Machine): number => partAt('ethernet', m.ethernet).value;
 
 export function appFor(type: LayerType): AppId {
-  const def = appDefs.find((a) => a.passes === type);
+  const def = appDefs.find((a) => a.passes.includes(type) && !a.faction);
   if (!def) throw new Error(`Bu katmanı geçen uygulama yok: ${type}`);
   return def.id;
 }

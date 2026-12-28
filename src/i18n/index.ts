@@ -1,9 +1,13 @@
 import type { Locale } from '../core/commands';
 import type { Param } from '../core/game';
+import { texts } from '../story';
 import en from './en.json';
 import tr from './tr.json';
 
-const dictionaries: Record<Locale, Record<string, string>> = { tr, en };
+const dictionaries: Record<Locale, Record<string, string>> = {
+  tr: { ...tr, ...texts.tr },
+  en: { ...en, ...texts.en },
+};
 
 export const formatNumber = (locale: Locale, n: number): string =>
   n.toLocaleString(locale, { maximumFractionDigits: 1 });

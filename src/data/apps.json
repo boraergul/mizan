@@ -1,11 +1,19 @@
 [
-  {"id": "tunel", "passes": "duvar", "stays": true, "installed": true, "level": 1, "versions": [{"ramMb": 1000, "price": 0}, {"ramMb": 1200, "price": 180}, {"ramMb": 1400, "price": 330}, {"ramMb": 1600, "price": 520}, {"ramMb": 1800, "price": 1050}, {"ramMb": 2000, "price": 1700}]},
-  {"id": "kirici", "passes": "kimlik", "stays": false, "installed": true, "level": 1, "versions": [{"ramMb": 1600, "price": 0}, {"ramMb": 2000, "price": 180}, {"ramMb": 2400, "price": 330}, {"ramMb": 2800, "price": 520}, {"ramMb": 3200, "price": 1050}, {"ramMb": 3600, "price": 1700}]},
-  {"id": "temizleyici", "passes": "kayit", "stays": false, "installed": false, "level": 2, "versions": [{"ramMb": 1400, "price": 60}, {"ramMb": 1700, "price": 180}, {"ramMb": 2000, "price": 330}, {"ramMb": 2300, "price": 520}, {"ramMb": 2600, "price": 1050}, {"ramMb": 2900, "price": 1700}]},
-  {"id": "susturucu", "passes": null, "stays": true, "installed": false, "level": 2, "versions": [{"ramMb": 1000, "price": 120}]},
-  {"id": "kilif", "passes": null, "stays": true, "installed": false, "level": 3, "versions": [{"ramMb": 1200, "price": 100}]},
-  {"id": "gozcu", "passes": null, "stays": true, "installed": false, "level": 4, "versions": [{"ramMb": 500, "price": 60}]},
-  {"id": "zincir", "passes": null, "stays": true, "installed": false, "level": 4, "versions": [{"ramMb": 300, "price": 80}]},
-  {"id": "dedektor", "passes": null, "stays": true, "installed": false, "level": 5, "versions": [{"ramMb": 600, "price": 120}]},
-  {"id": "radyo", "passes": null, "stays": true, "installed": true, "level": 1, "versions": [{"ramMb": 1200, "price": 0}]}
+  {"id": "tunel", "passes": ["duvar"], "stays": true, "installed": true, "level": 1, "versions": [{"ramMb": 1000, "price": 0}, {"ramMb": 1200, "price": 180}, {"ramMb": 1400, "price": 330}, {"ramMb": 1600, "price": 520}, {"ramMb": 1800, "price": 1050}, {"ramMb": 2000, "price": 1700}]},
+  {"id": "kirici", "passes": ["kimlik"], "stays": false, "installed": true, "level": 1, "versions": [{"ramMb": 1600, "price": 0}, {"ramMb": 2000, "price": 180}, {"ramMb": 2400, "price": 330}, {"ramMb": 2800, "price": 520}, {"ramMb": 3200, "price": 1050}, {"ramMb": 3600, "price": 1700}]},
+  {"id": "temizleyici", "passes": ["kayit"], "stays": false, "installed": false, "level": 3, "versions": [{"ramMb": 1400, "price": 60}, {"ramMb": 1700, "price": 180}, {"ramMb": 2000, "price": 330}, {"ramMb": 2300, "price": 520}, {"ramMb": 2600, "price": 1050}, {"ramMb": 2900, "price": 1700}]},
+  {"id": "cozucu", "passes": ["sifre"], "stays": false, "installed": false, "level": 13, "versions": [{"ramMb": 1400, "price": 0}, {"ramMb": 1700, "price": 180}, {"ramMb": 2000, "price": 330}, {"ramMb": 2300, "price": 520}, {"ramMb": 2600, "price": 1050}, {"ramMb": 2900, "price": 1700}], "gift": 2},
+  {"id": "taklitci", "passes": ["cihaz"], "stays": false, "installed": false, "level": 20, "versions": [{"ramMb": 1400, "price": 0}, {"ramMb": 1700, "price": 180}, {"ramMb": 2000, "price": 330}, {"ramMb": 2300, "price": 520}, {"ramMb": 2600, "price": 1050}, {"ramMb": 2900, "price": 1700}], "gift": 3},
+  {"id": "susturucu", "passes": [], "stays": true, "installed": false, "level": 4, "versions": [{"ramMb": 1000, "price": 120}]},
+  {"id": "kilif", "passes": [], "stays": true, "installed": false, "level": 6, "versions": [{"ramMb": 1200, "price": 100}]},
+  {"id": "gozcu", "passes": [], "stays": true, "installed": false, "level": 8, "versions": [{"ramMb": 500, "price": 60}]},
+  {"id": "zincir", "passes": [], "stays": true, "installed": false, "level": 8, "versions": [{"ramMb": 300, "price": 80}]},
+  {"id": "dedektor", "passes": [], "stays": true, "installed": false, "level": 10, "versions": [{"ramMb": 600, "price": 120}]},
+  {"id": "cevirici", "passes": [], "stays": true, "installed": false, "level": 15, "versions": [{"ramMb": 700, "price": 200}]},
+  {"id": "geciktirici", "passes": [], "stays": true, "installed": false, "level": 22, "versions": [{"ramMb": 600, "price": 300}]},
+  {"id": "oyalayici", "passes": [], "stays": true, "installed": false, "level": 29, "versions": [{"ramMb": 800, "price": 500}]},
+  {"id": "sessizkirici", "passes": ["kimlik"], "stays": false, "installed": false, "level": 1, "versions": [{"ramMb": 1600, "price": 0}, {"ramMb": 2000, "price": 180}, {"ramMb": 2400, "price": 330}, {"ramMb": 2800, "price": 520}, {"ramMb": 3200, "price": 1050}, {"ramMb": 3600, "price": 1700}], "faction": "acikkapi", "noise": 0.6},
+  {"id": "ikili", "passes": ["duvar", "kimlik"], "stays": true, "installed": false, "level": 1, "versions": [{"ramMb": 1500, "price": 0}, {"ramMb": 1850, "price": 180}, {"ramMb": 2200, "price": 330}, {"ramMb": 2550, "price": 520}, {"ramMb": 2900, "price": 1050}, {"ramMb": 3250, "price": 1700}], "faction": "golgepazar", "behind": 1},
+  {"id": "fisilti", "passes": [], "stays": true, "installed": false, "level": 1, "versions": [{"ramMb": 400, "price": 0}], "faction": "sessizhat"},
+  {"id": "radyo", "passes": [], "stays": true, "installed": true, "level": 1, "versions": [{"ramMb": 1200, "price": 0}]}
 ]

@@ -20,18 +20,27 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
   };
   const total = traceOf(session);
   const { trace } = session;
-  const active = total - (trace.time ?? 0) - (trace.trap ?? 0) - (trace.edr ?? 0);
+  const events = (['time', 'trap', 'edr', 'siem', 'waf', 'hop'] as const).reduce((sum, k) => sum + (trace[k] ?? 0), 0);
+  const active = total - events;
 
   if (session.caught === 'track') {
     if (!has('zincir')) add('chainWrite');
     else if (state.route.length < 3) add('chainLonger', { count: state.route.length });
     use('gozcu', 'watcher');
   }
+  if (session.caught === 'soar') {
+    add('soar', { limit: session.soarAt ?? 0 });
+    use('oyalayici', 'staller');
+  }
+  if (trace.waf && mission.waf) add('waf', { format: { key: `format.${mission.waf}` }, how: { key: has('cevirici') ? 'hint.how.run' : 'hint.how.write' } });
+  if (trace.siem) add('siem', { seconds: session.siemSeconds ?? 0 });
+  if (trace.hop) add('hop', { file: mission.pivot?.clueFile ?? '' });
   if (trace.trap) {
     add('trap', { file: mission.trapFile ?? '' });
     use('dedektor', 'detector');
   }
   if (trace.edr) use('kilif', 'cloak');
+  if (session.known.some((id) => trace[id])) add('bekci', { max: balance.renewals });
   if (active > total * 0.4) {
     use('susturucu', 'silencer');
     for (const layer of mission.layers) {
@@ -51,7 +60,7 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
   const shown = found.slice(0, fails);
   if (fails >= 3) {
     shown.push({
-      key: mission.layers.length > 2 ? 'hint.path3' : 'hint.path2',
+      key: `hint.path${mission.layers.length}`,
       tone: 'info',
       params: {
         ...Object.fromEntries(mission.layers.map((l, i) => [`app${i + 1}`, name(appFor(l.type))])),

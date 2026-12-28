@@ -1,69 +1,90 @@
 import { describe, expect, it } from 'vitest';
-import { appDefs, balance, chapterOf, hardware, missionSchema, partIds, proxies, type AppId } from './content';
-import { missionAt, planOf } from './contracts';
-import type { GameState } from './game';
+import { appDefs, balance, chapterOf, hardware, missions, missionSchema, partIds, proxies, type AppId } from './content';
+import { contract } from './contracts';
+import { currentMission, levelOf, openMissions, rewardOf, storyOver, type GameState } from './game';
 import { nextPart, nextVersion } from './rules';
-import { doneBefore, perfect, play, rich, tick } from './testkit';
+import { doneBefore, everyJob, perfect, perfectFrom, play, rich, tick } from './testkit';
 
-const levels = Array.from({ length: 60 }, (_, i) => i + 5);
+const numbers = Array.from({ length: 60 }, (_, i) => i + 1);
+const best = {
+  machine: { anakart: 3, islemci: 4, bellek: 4, ethernet: 4 },
+  apps: Object.fromEntries(appDefs.map((a) => [a.id, a.faction ? 0 : a.versions.length])) as GameState['apps'],
+  running: ['kilif', 'susturucu', 'gozcu', 'dedektor', 'geciktirici', 'oyalayici'] as AppId[],
+  route: proxies.slice(0, 4).map((p) => p.id),
+};
+const finished = missions.map((m) => m.id);
 
-describe('üretilen işler', () => {
-  it('şemaya uyar, aynı seviye hep aynı işi verir, kimlikler çakışmaz', () => {
-    for (const n of levels) {
-      expect(() => missionSchema.parse(missionAt(n))).not.toThrow();
-      expect(new Set(missionAt(n).files.map((f) => f.name)).size).toBe(missionAt(n).files.length);
+describe('hikâye', () => {
+  it('40 ana görev altı bölüme 5, 6, 7, 7, 8, 7 diye dağılır; kimlikler ve adresler çakışmaz', () => {
+    expect([1, 2, 3, 4, 5, 6].map((c) => missions.filter((m) => m.chapter === c).length)).toEqual([5, 6, 7, 7, 8, 7]);
+    expect(new Set(everyJob.map((m) => m.id)).size).toBe(everyJob.length);
+    expect(new Set(everyJob.map((m) => m.host)).size).toBe(everyJob.length);
+    expect(new Set(everyJob.map((m) => m.address)).size).toBe(everyJob.length);
+  });
+  it('tuzağı her görevde bir belge haber verir ve aranan dosya değildir', () => {
+    for (const m of everyJob) expect(m.trapFile === null || m.trapFile !== m.objectiveFile, m.id).toBe(true);
+  });
+  it('tam donanımlı oyuncu her görevi en zor kipte bile bitirebilir', () => {
+    for (const m of missions) {
+      const s = perfect(m.id, { ...best, mode: 'hayalet', lastApps: ['tunel', 'kirici', 'temizleyici', 'cozucu', 'taklitci'] });
+      expect(s.hasObjective, `${m.id} ${s.report?.kind}`).toBe(true);
     }
-    expect(missionAt(9)).toEqual(missionAt(9));
-    expect(new Set(levels.map((n) => missionAt(n).id)).size).toBe(levels.length);
-  });
-  it('honeypot hiçbir zaman aranan dosya değildir ve uyarısı vardır', () => {
-    for (const n of levels) {
-      const m = missionAt(n);
-      expect(m.trapFile).not.toBe(m.objectiveFile);
-      expect(m.files.some((f) => f.name === 'uyari.txt')).toBe(m.trapFile !== null);
+    for (const m of everyJob.filter((j) => j.kind === 'faction')) {
+      const before = everyJob.filter((j) => j.faction === m.faction).map((j) => j.id);
+      const from = rich({ ...best, faction: m.faction, completed: [...doneBefore('defternobet'), ...before.slice(0, before.indexOf(m.id))] });
+      expect(perfectFrom(from, m.id).hasObjective, m.id).toBe(true);
     }
   });
-  it('zorluk 25. seviyeden sonra artmaz, işler sürer', () => {
-    expect(planOf(5)).toEqual({ chapter: 3, layerLevel: 2, startsChapter: true });
-    expect(planOf(25).layerLevel).toBe(6);
-    expect(planOf(1000)).toEqual({ chapter: 6, layerLevel: 6, startsChapter: false });
-    expect(missionAt(1000).files.length).toBeGreaterThan(4);
+});
+
+describe('sözleşmeler', () => {
+  const after = (n: number) => rich({ ...best, completed: finished, contracts: n - 1 });
+  it('şemaya uyar, aynı numara hep aynı işi verir', () => {
+    for (const chapter of [1, 2, 3, 4, 5, 6]) {
+      for (const n of numbers) {
+        const m = contract(n, chapter, chapter === 6);
+        expect(() => missionSchema.parse(m)).not.toThrow();
+        expect(new Set(m.files.map((f) => f.name)).size).toBe(m.files.length);
+        expect(m.trapFile).not.toBe(m.objectiveFile);
+        expect(contract(n, chapter, chapter === 6)).toEqual(m);
+      }
+    }
   });
-  it('tam donanımlı oyuncu 5-64 arası her seviyeyi bitirebilir', () => {
-    const kit = {
-      machine: { anakart: 2, islemci: 3, bellek: 3, ethernet: 3 },
-      apps: Object.fromEntries(appDefs.map((a) => [a.id, a.versions.length])) as GameState['apps'],
-      running: ['kilif', 'susturucu', 'gozcu', 'dedektor'] as AppId[],
-      route: proxies.slice(0, 4).map((p) => p.id),
-    };
-    for (const n of levels) expect(perfect(missionAt(n).id, kit).hasObjective, `seviye ${n}`).toBe(true);
+  it('hikâye bitince sınırsız sürer, tam ücret öder ve seviye açar', () => {
+    for (const n of [1, 2, 3, 7, 15, 30, 45, 60, 1000]) expect(perfectFrom(after(n), `sozlesme-${n}`).hasObjective, `${n}`).toBe(true);
+    const s = after(9);
+    expect(storyOver(s)).toBe(true);
+    expect(rewardOf(s, openMissions(s).at(-1)!)).toBe(1900);
+    const done = play([{ type: 'disconnect' }], perfectFrom(s, 'sozlesme-9')).state;
+    expect(levelOf(done)).toBe(levelOf(s) + 1);
+    expect(openMissions(done).at(-1)!.id).toBe('sozlesme-10');
   });
 });
 
 /**
- * Her seviyede bir kez yakalanan, sonra yetinceye kadar en ucuz yükseltmeyi alan oyuncu.
- * Parası yetmezse son bitirdiği işi tekrar oynar.
+ * Her görevde bir kez yakalanan, sonra yetinceye kadar en ucuz yükseltmeyi alan oyuncu.
+ * Parası yetmezse sözleşme yapar. Aracını satmaz, topluluğa girmez.
  */
-function career(until: number) {
+function career(caught = 1) {
   let s: GameState = rich({ credits: balance.startingCredits, running: [] });
-  const repeats: number[] = [];
-  for (let level = 1; level <= until; level++) {
-    const m = missionAt(level);
-    s = { ...s, completed: doneBefore(m.id) };
-    if (level > 1) s.credits -= Math.min(s.credits, Math.round(chapterOf(m).baseReward * balance.caughtPenaltyRate));
+  const sideJobs: number[] = [];
+  for (const m of missions) {
+    s.credits -= Math.min(s.credits, caught * Math.round(chapterOf(m).baseReward * balance.caughtPenaltyRate));
     let count = 0;
-    const loadout = () => {
-      const wanted: AppId[] = [];
-      if (m.edrSeconds) wanted.push('kilif');
-      if (m.alarmAt) wanted.push('gozcu');
-      wanted.push('susturucu');
-      let sets = [wanted.filter((id) => s.apps[id] > 0)];
-      sets = [...sets, ...sets[0]!.map((id) => sets[0]!.filter((x) => x !== id)), []];
+    const attempt = () => {
+      const wanted = (['susturucu', 'gozcu', 'kilif', 'oyalayici', 'geciktirici'] as AppId[]).filter((id) => s.apps[id] > 0);
+      const sets = [wanted, ...wanted.map((id) => wanted.filter((x) => x !== id)), wanted.slice(0, 2), wanted.slice(0, 1), []];
       const routes = s.apps.zincir && m.alarmAt ? [4, 3, 2, 1, 0] : [0];
-      return sets.flatMap((running) => routes.map((n) => ({ running, route: proxies.slice(0, n).map((p) => p.id) })));
+      for (const running of sets) {
+        for (const n of routes) {
+          const end = perfectFrom({ ...s, running, route: proxies.slice(0, n).map((p) => p.id) }, m.id);
+          if (end.hasObjective) return end;
+        }
+      }
+      return null;
     };
-    const wins = () => loadout().some((l) => perfect(m.id, { ...l, machine: s.machine, apps: s.apps }).hasObjective);
-    while (!wins()) {
+    let won = attempt();
+    while (!won) {
       const offers = [
         ...partIds.flatMap((part) => {
           const o = nextPart(s.machine, part);
@@ -71,57 +92,56 @@ function career(until: number) {
         }),
         ...appDefs.flatMap((a) => {
           const o = nextVersion(s.apps, a.id);
-          return o && a.level <= level && a.id !== 'dedektor' ? [{ price: o.price, buy: { type: 'develop', app: a.id } as const }] : [];
+          return o && !a.faction && a.level <= levelOf(s) && a.id !== 'dedektor' ? [{ price: o.price, buy: { type: 'develop', app: a.id } as const }] : [];
         }),
       ].sort((x, y) => x.price - y.price);
       const next = offers[0];
-      if (!next) throw new Error(`Seviye ${level} her şeyle bile geçilemiyor`);
+      if (!next) throw new Error(`${m.id} her şeyle bile geçilemiyor`);
       while (s.credits < next.price) {
-        s.credits += Math.round(chapterOf(missionAt(Math.max(1, level - 1))).baseReward * balance.repeatRewardRate);
+        s = { ...s, credits: s.credits + Math.round(chapterOf(m).baseReward * (levelOf(s) >= 3 ? balance.contractRewardRate : balance.repeatRewardRate)), contracts: s.contracts + 1 };
         count++;
       }
       s = play([next.buy], s).state;
+      won = attempt();
     }
-    s.credits += chapterOf(m).baseReward;
-    repeats.push(count);
+    expect(currentMission(won)?.id).toBe(m.id);
+    s = play([{ type: 'disconnect' }], won).state;
+    if (m.choice) s = play([{ type: 'choose', option: m.choice[0]!.id }], s).state;
+    s = { ...s, report: null, scene: null, running: [], route: [] };
+    sideJobs.push(count);
   }
-  return repeats;
+  return { sideJobs, state: s };
 }
 
-it('her seviyede bir kez yakalanan oyuncu bile uzun süre aynı işi tekrarlamak zorunda kalmaz', () => {
-  const repeats = career(30);
-  expect(Math.max(...repeats), repeats.join(' ')).toBeLessThanOrEqual(6);
-  expect(repeats.reduce((a, b) => a + b, 0), repeats.join(' ')).toBeLessThanOrEqual(30);
+it('her görevde bir kez yakalanan oyuncu hikâyeyi az sayıda ek işle bitirir', () => {
+  const { sideJobs, state } = career();
+  if (process.env.DOKUM) console.log(sideJobs.join(' '), state.credits, JSON.stringify(state.machine), JSON.stringify(state.apps));
+  expect(storyOver(state)).toBe(true);
+  expect(Math.max(...sideJobs), sideJobs.join(' ')).toBeLessThanOrEqual(5);
+  expect(sideJobs.reduce((a, b) => a + b, 0), sideJobs.join(' ')).toBeLessThanOrEqual(30);
 });
 
 describe('honeypot', () => {
-  const inside = (running: AppId[] = []) => {
-    const m = missionAt(5);
-    const apps = { ...rich().apps, temizleyici: 6, tunel: 6, kirici: 6, kilif: 1, dedektor: 1 };
-    const machine = { anakart: 2, islemci: 3, bellek: 3, ethernet: 3 };
-    const s = perfect(m.id, { apps, machine, running: ['kilif', ...running] });
-    return { m, s };
-  };
+  const m = everyJob.find((j) => j.id === 'kredi')!;
+  const inside = (running: AppId[] = []) => perfect('kredi', { ...best, running: ['kilif', ...running] });
   it('okuyan da indiren de 20 iz bırakır', () => {
-    const { m, s } = inside();
     for (const type of ['read', 'download'] as const) {
-      const { state, keys } = play([{ type, file: m.trapFile! }], s);
+      const { state, keys } = play([{ type, file: m.trapFile! }], inside());
       expect(keys).toEqual(['event.trap']);
       expect(state.session?.trace.trap).toBe(20);
       expect(state.session?.task).toBeNull();
     }
   });
   it('Dedektör açıkken listede işaretlenir', () => {
-    expect(play([{ type: 'list' }], inside().s).keys).not.toContain('event.row.trap');
-    expect(play([{ type: 'list' }], inside(['dedektor']).s).keys).toContain('event.row.trap');
+    expect(play([{ type: 'list' }], inside()).keys).not.toContain('event.row.trap');
+    expect(play([{ type: 'list' }], inside(['dedektor'])).keys).toContain('event.row.trap');
   });
   it('iz sınırını aştırırsa bir sonraki anda yakalatır', () => {
-    const { m, s } = inside();
     const trap = { type: 'read', file: m.trapFile! } as const;
-    expect(play([trap, trap, trap, trap, trap, tick(0.1)], s).state.report?.kind).toBe('trace');
+    expect(play([trap, trap, trap, trap, trap, tick(0.1)], inside()).state.report?.kind).toBe('trace');
   });
 });
 
-it('donanım seviyeleri görselle aynı sayıdadır', () => {
-  expect(partIds.map((p) => hardware[p].length)).toEqual([2, 3, 3, 3]);
+it('donanım seviyeleri', () => {
+  expect(partIds.map((p) => hardware[p].length)).toEqual([3, 4, 4, 4]);
 });

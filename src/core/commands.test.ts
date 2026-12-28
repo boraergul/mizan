@@ -25,6 +25,12 @@ describe('komut okuma', () => {
     expect(parse('cat', 'tr')).toMatchObject({ key: 'error.needs.file' });
     expect(parse('   ', 'tr')).toBeNull();
   });
+  it('biçim, imza ve atlama komutlarını okur', () => {
+    expect(parse('biçim parçalı', 'tr')).toEqual({ kind: 'action', action: { type: 'format', format: 'parcali' } });
+    expect(parse('imza kırıcı', 'tr')).toEqual({ kind: 'action', action: { type: 'renew', app: 'kirici' } });
+    expect(parse('atla ic-yazici', 'tr')).toEqual({ kind: 'action', action: { type: 'jump', host: 'ic-yazici' } });
+    expect(parse('jump', 'en')).toMatchObject({ key: 'error.needs.host' });
+  });
   it('aynı kelime iki komuta bağlı değildir', () => {
     const words = commands.flatMap((c) => [...new Set([c.tr, c.en, ...c.also])]);
     expect(new Set(words).size).toBe(words.length);
@@ -34,7 +40,7 @@ describe('komut okuma', () => {
 describe('sekme ile tamamlama', () => {
   it('tek adayı tamamlar, birden çoğunu listeler', () => {
     expect(complete('bag', 'tr', newGame()).text).toBe('baglan ');
-    expect(complete('gelistir t', 'tr', newGame()).options).toEqual(['tunel', 'temizleyici']);
+    expect(complete('gelistir t', 'tr', newGame()).options).toEqual(['tunel', 'temizleyici', 'taklitci']);
     expect(complete('kapat ', 'tr', newGame()).text).toBe('kapat radyo ');
   });
   it('dosya adlarını içeri girmeden sızdırmaz', () => {

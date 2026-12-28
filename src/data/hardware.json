@@ -1,21 +1,85 @@
 {
   "anakart": [
-    { "name": "Kavak B1", "price": 0, "value": 2 },
-    { "name": "Kavak B2", "price": 180, "value": 3 }
+    {
+      "name": "Kavak B1",
+      "price": 0,
+      "value": 2
+    },
+    {
+      "name": "Kavak B2",
+      "price": 180,
+      "value": 3
+    },
+    {
+      "name": "Çınar B3",
+      "price": 800,
+      "value": 4
+    }
   ],
   "islemci": [
-    { "name": "Serçe 20", "price": 0, "value": 2.0 },
-    { "name": "Serçe 26", "price": 120, "value": 2.6 },
-    { "name": "Atmaca 34", "price": 240, "value": 3.4 }
+    {
+      "name": "Serçe 20",
+      "price": 0,
+      "value": 2.0
+    },
+    {
+      "name": "Serçe 26",
+      "price": 120,
+      "value": 2.6
+    },
+    {
+      "name": "Atmaca 34",
+      "price": 240,
+      "value": 3.4
+    },
+    {
+      "name": "Şahin 46",
+      "price": 900,
+      "value": 4.6
+    }
   ],
   "bellek": [
-    { "name": "Yonga 4", "price": 0, "value": 4000 },
-    { "name": "Yonga 2×4", "price": 120, "value": 8000 },
-    { "name": "Yonga 4×4", "price": 240, "value": 16000 }
+    {
+      "name": "Yonga 4",
+      "price": 0,
+      "value": 4000
+    },
+    {
+      "name": "Yonga 2×4",
+      "price": 120,
+      "value": 8000
+    },
+    {
+      "name": "Yonga 4×4",
+      "price": 240,
+      "value": 16000
+    },
+    {
+      "name": "Yonga 4×8",
+      "price": 1100,
+      "value": 32000
+    }
   ],
   "ethernet": [
-    { "name": "Hat 10", "price": 0, "value": 10 },
-    { "name": "Hat 25", "price": 80, "value": 25 },
-    { "name": "Hat 100", "price": 200, "value": 100 }
+    {
+      "name": "Hat 10",
+      "price": 0,
+      "value": 10
+    },
+    {
+      "name": "Hat 25",
+      "price": 80,
+      "value": 25
+    },
+    {
+      "name": "Hat 100",
+      "price": 200,
+      "value": 100
+    },
+    {
+      "name": "Hat 250",
+      "price": 600,
+      "value": 250
+    }
   ]
 }
