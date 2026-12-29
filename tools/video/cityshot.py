@@ -94,7 +94,7 @@ def lights(img):
 
 def dark(img):
     lit, _ = lights(img)
-    return np.minimum(img, 62) * (1 - 0.55 * lit) * np.array([0.62, 0.46, 0.36], np.float32)
+    return np.minimum(img, 62) * (1 - 0.55 * lit) * np.array([0.80, 0.60, 0.46], np.float32)
 
 
 def cold(img):
@@ -131,9 +131,13 @@ class CityShot:
 
     # Kuleden yayılan dalga: ulaştığı mahalleler değişir.
     def wave(self, world, d, front, soft=26, origin=(0, 610)):
-        away = np.hypot(world[..., 0] - origin[0], world[..., 1] - origin[1]) + block(world) * 130
-        away[d > FAR * 0.9] = 520
-        return cv2.GaussianBlur(np.clip((front - away) / soft, 0, 1).astype(np.float32), (0, 0), 0.8)[..., None]
+        away = np.minimum(np.hypot(world[..., 0] - origin[0], world[..., 1] - origin[1]), 720)
+        away[d > FAR * 0.9] = 560
+        # Binalar blok blok, yol ve sis yumuşakça değişir.
+        ground = (world[..., 2] < 6) | (d > FAR * 0.9)
+        away = np.where(ground, np.minimum(away, 600) + 65, away + block(world) * 130)
+        m = np.clip((front - away) / np.where(ground, 200, soft) + np.where(ground, 0.5, 0), 0, 1)
+        return cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8)[..., None]
 
     @staticmethod
     def tower(world):
@@ -147,13 +151,13 @@ class CityShot:
         return ((x > -60) & (x < -18) & (y > 88) & (y < 108) & (z > 41) & (z < 93)).astype(np.float32)[..., None]
 
     def a1(self, img, world, d, t):
-        m = self.wave(world, d, 1050 * float(ease((t - 0.22) / 0.66)))
+        m = self.wave(world, d, 980 * float(np.clip((t - 0.2) / 0.66, 0, 1)))
         return img * (1 - m) + dark(img) * m
 
     def a4(self, img, world, d, t):
         # Önce kule yanar, sonra soğuk ışık mahalle mahalle geri gelir, en son pano.
         up = float(ease((t - 0.08) / 0.1)) * (0.75 + 0.25 * math.cos(t * 260) if t < 0.2 else 1)
-        m = self.wave(world, d, 1050 * float(ease((t - 0.2) / 0.62)))
+        m = self.wave(world, d, 980 * float(np.clip((t - 0.15) / 0.62, 0, 1)))
         m = np.maximum(m * (1 - self.tower(world)), self.tower(world) * up)
         board = self.board(world)
         m = m * (1 - board) + board * float(ease((t - 0.8) / 0.05))
@@ -165,7 +169,7 @@ class CityShot:
     e1 = d2
 
     def f2(self, img, world, d, t):
-        m = self.wave(world, d, 1100 * float(ease((t - 0.06) / 0.66)), origin=(0, -60))
+        m = self.wave(world, d, 980 * float(np.clip((t - 0.06) / 0.62, 0, 1)), origin=(0, -60))
         out = (img * 0.15 + cold(img) * 0.85) * (1 - m) + img * m
         gone = (self.tower(world) + self.board(world)) * float(ease((t - 0.62) / 0.05)) * (1 if t > 0.7 or math.sin(t * 700) > -0.2 else 0.3)
         return out * (1 - gone) + dark(img) * gone
@@ -191,7 +195,7 @@ class CityShot:
                 return
             wide = size * view.f / far[0]
             fade = min(1.0, wide / 1.0 + 0.25) * math.exp(-far[0] / 600)
-            cv2.line(layer, (int(u[0] * 8), int(v[0] * 8)), (int(u[1] * 8), int(v[1] * 8)), [c * fade for c in color], max(1, round(wide)), cv2.LINE_AA, 3)
+            cv2.line(layer, (int(u[0] * 8), int(v[0] * 8)), (int(u[1] * 8), int(v[1] * 8)), [float(c * fade) for c in color], max(1, round(wide)), cv2.LINE_AA, 3)
         for x, y, speed in self.cars:
             y = (y + 120 + speed * seconds) % 1020 - 120
             white = speed < 0
