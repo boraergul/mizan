@@ -8,6 +8,7 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 - Güvenlik duvarı, kimlik, kayıt, şifreleme ve NAC katmanları; EDR, takip, honeypot, WAF, SIEM, SOAR ve Bekçi
 - Üç boyutlu, yükseltilebilen bir bilgisayar; 17 uygulama; araç pazarı ve siparişler
 - 12 hikâye seçimi, üç topluluk, iki final, üç zorluk
+- Neon cam arabirimi: arkada iz arttıkça soğuk ışığa dönen yağmurlu şehir
 - Sekiz video, Türkçe ve İngilizce konuşmalar
 - Üç istasyon ve 11 parçalı radyo, ayrıntılı ses ayarları
 
@@ -49,4 +50,4 @@ Arayüz metinleri `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı a
 
 Kod yapısı, kurallar ve varsayımlar: [docs/PLAN.md](docs/PLAN.md)
 
-Videoların ve seslerin nasıl üretildiği: [tools/README.md](tools/README.md)
+Videoların, şehrin ve seslerin nasıl üretildiği: [tools/README.md](tools/README.md)

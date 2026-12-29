@@ -86,14 +86,29 @@ def boom(seconds=5.0):
 
 
 def rain(seconds, level=1.0):
+    """Pencereden duyulan yağmur: tek tek damlalar. Sürekli gürültü tabanı yoktur, yoksa hışırtı gibi duyulur."""
     n = int(seconds * SR)
-    out = np.stack([band(rng.standard_normal(n), 500, 5200) for _ in range(2)], 1) * 0.16
-    out += np.stack([band(rng.standard_normal(n), 60, 380)] * 2, 1) * 0.12
-    for _ in range(int(seconds * 14)):
-        at, f = rng.integers(0, max(1, n - 900)), rng.uniform(1400, 4200)
-        drop = np.sin(2 * np.pi * f * times(0.02)) * np.exp(-times(0.02) * 260) * rng.uniform(0.02, 0.1)
-        out[at:at + len(drop), rng.integers(0, 2)] += drop
-    return out * level
+    out = np.zeros((n + SR, 2))
+
+    def fall(count, low, high, decay, gain, body=0.0):
+        """Rastgele tonda, hızla sönen damla vuruşları; `body` vuruşun ardından gelen su sesidir."""
+        for _ in range(int(count * seconds)):
+            f, d = np.exp(rng.uniform(np.log(low), np.log(high))), decay * rng.uniform(0.6, 1.6)
+            t = times(min(0.25, 6 / d))
+            x = np.sin(2 * np.pi * f * t * (1 + body * t * 6) + rng.random() * 6.28) * np.exp(-t * d) * np.minimum(1, t / 0.0012)
+            loud_, pan, at = gain * rng.random() ** 2.2, rng.uniform(0.15, 0.85), rng.integers(0, n)
+            out[at:at + len(t), 0] += x * loud_ * np.sqrt(1 - pan)
+            out[at:at + len(t), 1] += x * loud_ * np.sqrt(pan)
+
+    fall(420, 260, 1500, 95, 0.10)            # uzak çatılar: alçak, kalabalık
+    fall(60, 700, 2600, 150, 0.20)            # cam ve pervaz
+    fall(3.2, 420, 980, 34, 0.55, 1.0)        # saçaktan düşen iri damlalar
+    # Uzaktaki şehrin alçak uğultusu; yavaşça kabarır, tizi yoktur.
+    t = np.arange(n + SR) / SR
+    swell = 0.7 + 0.3 * np.sin(2 * np.pi * t / 9 + 1) * np.sin(2 * np.pi * t / 13)
+    out += np.stack([band(rng.standard_normal(n + SR), 70, 260) for _ in range(2)], 1) * swell[:, None] * 0.05
+    out = np.stack([band(out[:, c], 60, 3200) for c in (0, 1)], 1)
+    return out[:n] * level
 
 
 def hum(seconds, f=50):

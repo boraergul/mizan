@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Mode } from '../core/content';
 import { useGame } from './context';
+import { media } from './media';
 
 const modes: readonly Mode[] = ['hikaye', 'operator', 'hayalet'];
 
@@ -11,7 +12,7 @@ export function Login({ onEnter }: { onEnter: () => void }) {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<Mode>(game.mode);
   return (
-    <main className="login">
+    <main className="login" style={{ backgroundImage: `linear-gradient(rgb(4 9 15 / 0.62), rgb(4 9 15 / 0.82)), url(${media('city/sicak.webp')})` }}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
