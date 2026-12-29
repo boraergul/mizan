@@ -1,5 +1,6 @@
 import { endings } from '../story/endings';
 import { useGame } from './context';
+import { media } from './media';
 
 /** Final videosundan sonra: seçilen sonun ve topluluğun şehirde bıraktığı iz. */
 export function Epilogue({ onDone }: { onDone: () => void }) {
@@ -9,7 +10,7 @@ export function Epilogue({ onDone }: { onDone: () => void }) {
   const ending = endings[kind];
   const minutes = Math.round(game.clock / 60);
   return (
-    <main className="epilogue" style={{ backgroundImage: `url(./video/final${kind}.jpg)` }}>
+    <main className="epilogue" style={{ backgroundImage: `url(${media(`video/final${kind}.jpg`)})` }}>
       <article>
         <h1>{ending.title[at]}</h1>
         <p>{ending.body[at]}</p>

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Locale } from '../core/commands';
 import { stations, type Ident, type Station, type Track } from '../story/radio';
+import { media } from './media';
 
 /** Yayın: istasyonun parçaları sırayla döner, iki parçada bir sunucu araya girer. */
 export type Playing = { station: Station; track: Track; ident: Ident | null };
@@ -25,7 +26,7 @@ function load(next: Playing): void {
     audio.addEventListener('error', () => (retry = setTimeout(skip, 4000)));
   }
   const playing = !audio.paused || audio.ended;
-  audio.src = next.ident ? `./voice/${locale}/${next.ident.id}.mp3` : `./sound/radio/${next.track.id}.mp3`;
+  audio.src = next.ident ? media(`voice/${locale}/${next.ident.id}.mp3`) : media(`sound/radio/${next.track.id}.mp3`);
   if (playing) audio.play().catch(() => {});
   for (const f of listeners) f();
 }

@@ -189,3 +189,14 @@ test('radyo: parça gerçekten çalar, bitince sunucu konuşur, ardından sırad
   await finish();
   await expect(playing).toHaveText('Islak Kaldırım');
 });
+
+test('ses, müzik ve videolar sürümlü adresle istenir, eskisi önbellekten çalınmaz', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (/\.(mp3|webm|jpg)/.test(r.url())) asked.push(r.url());
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Yeni oyun' }).click();
+  await expect.poll(() => asked.filter((u) => u.includes('/voice/')).length, { timeout: 30_000 }).toBeGreaterThan(0);
+  expect(asked.filter((u) => !/\?v=[0-9a-f]{10}$/.test(u))).toEqual([]);
+});

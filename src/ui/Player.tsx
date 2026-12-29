@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { videos, type Cue } from '../story/videos';
 import { useGame } from './context';
+import { media } from './media';
 
 const TYPE_SPEED = 28;
 
@@ -51,7 +52,7 @@ export function Player({ id, onDone }: { id: string; onDone: () => void }) {
   useEffect(() => {
     const audio = voice.current;
     if (!audio || !line) return;
-    audio.src = `./voice/${locale}/${line}.mp3`;
+    audio.src = media(`voice/${locale}/${line}.mp3`);
     audio.play().catch(() => {});
     // Dil video sırasında değişirse söz baştan başlamaz; sıradaki sözden itibaren değişir.
   }, [line]);
@@ -82,7 +83,7 @@ export function Player({ id, onDone }: { id: string; onDone: () => void }) {
       <div className="frame">
         <video
           ref={video}
-          src={`./video/${id}.webm`}
+          src={media(`video/${id}.webm`)}
           muted={!settings.sound}
           playsInline
           preload="auto"

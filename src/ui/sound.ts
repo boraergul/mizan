@@ -3,6 +3,7 @@ import type { GameState } from '../core/game';
 import { traceOf } from '../core/session';
 import { driveRadio, stopRadio } from './broadcast';
 import type { Settings } from './settings';
+import { media } from './media';
 
 /** Döngüler dosyadan, kısa sesler tarayıcının kendi ses üretecinden gelir. */
 const loops = ['yagmur', 'gerilim', 'tema'] as const;
@@ -14,7 +15,7 @@ let enabled = false;
 function player(name: Loop): HTMLAudioElement {
   let audio = players.get(name);
   if (!audio) {
-    audio = new Audio(`./sound/${name}.mp3`);
+    audio = new Audio(media(`sound/${name}.mp3`));
     audio.loop = true;
     audio.volume = 0;
     players.set(name, audio);
