@@ -106,8 +106,16 @@ def cold(img):
 
 def block(world):
     """Mahallelerin sırası: aynı blok birlikte söner ve yanar."""
-    x, y = np.floor(world[..., 0] / 38 + 0.5), np.floor(world[..., 1] / 40 + 0.5)
-    return np.modf(np.abs(np.sin(x * 12.9898 + y * 78.233) * 43758.5453))[0].astype(np.float32)
+    x, y, z = world[..., 0], world[..., 1], world[..., 2]
+    # Cadde tabelaları iki mahalleye bölünmesin.
+    x = np.where((np.abs(x) > 14) & (np.abs(x) < 19), np.sign(x) * 20, x)
+    i, j = np.floor(x / 38 + 0.5), np.floor(y / 40 + 0.5)
+    order = np.modf(np.abs(np.sin(i * 12.9898 + j * 78.233) * 43758.5453))[0].astype(np.float32)
+    # Dev panolar tek parça yanar ve söner.
+    front = (y > 86) & (y < 110) & (z > 26) & (z < 96)
+    for a, b, at in ((-64, -16, 0.92), (17, 52, 0.55), (52, 104, 0.78)):
+        order[front & (x > a) & (x < b)] = at
+    return order
 
 
 class CityShot:
@@ -176,7 +184,7 @@ class CityShot:
 
     def f4(self, img, world, d, t):
         lit, _ = lights(img)
-        lit = lit * (d < FAR * 0.9)[..., None] * (block(world)[..., None] < 0.25 + 0.75 * t)
+        lit = lit * (d < FAR * 0.9)[..., None] * np.where(world[..., 2] < 6, 0.25 + 0.75 * t, block(world) < 0.25 + 0.75 * t)[..., None]
         glow = np.array([0.94, 1.02, 1.12], np.float32) * (0.82 + 0.4 * float(ease(t)))
         return img * (1 - 0.68 * lit) * glow
 

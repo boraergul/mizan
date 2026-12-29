@@ -1,8 +1,8 @@
 """Blender karelerinden video: ara kareleri üretir, ekranlara yazıyı yazar, ışıma, yağmur ve gren ekler, sesi bindirir.
 python compose.py <kare klasörü> <derinlik klasörü> <public/video> <video adı...>
 
-Derinliği çizilmiş çekimlerde ara kare geometriyle kurulur: her nokta iki komşu kareye izdüşürülür, görüntü bükülmez.
-Derinliği olmayan çekimler (şehir, sokak) optik akışa düşer."""
+Ara kare geometriyle kurulur: her nokta iki komşu kareye izdüşürülür, görüntü bükülmez.
+Şehir ve sokak çekimlerini cityshot.py kurar."""
 import json
 import os
 import subprocess
@@ -26,20 +26,11 @@ OUTDOOR = {'a1', 'a4', 'd1', 'd2', 'e1', 'f2', 'f3'}
 ROOMS = {'a5', 'a6', 'd3', 's2', 'i1', 'i2', 'g1', 'g4'}
 POSTER = {'acilis': 5, 'imza': 20, 'dun': 9, 'satilik': 7, 'emir': 12, 'bekci': 27, 'finalsehir': 22, 'finaldeniz': 27}
 grid = np.stack(np.meshgrid(np.arange(960), np.arange(540)), 2).astype(np.float32)
-flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 rng = np.random.default_rng(7)
 grain = [rng.normal(0, 2.6, (H, W, 1)).astype(np.float32) for _ in range(6)]
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 vignette = (1 - 0.42 * np.clip(((x / W - 0.5) ** 2 * 1.5 + (y / H - 0.5) ** 2 * 1.7) * 1.6, 0, 1))[..., None]
 drops = [(rng.uniform(0, W * 1.1), rng.uniform(0, H), rng.uniform(0.6, 1.4)) for _ in range(150)]
-
-
-def between(a, b, ab, ba, t):
-    if t == 0:
-        return a
-    left = cv2.remap(a, grid - ab * t, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    right = cv2.remap(b, grid - ba * (1 - t), None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return cv2.addWeighted(left, 1 - t, right, t, 0)
 
 
 class Space:
@@ -160,46 +151,37 @@ def large(img):
 
 
 def shot(folder, depth, name, only=None):
-    seconds, fps = SECONDS[name], FPS[name]
+    seconds = SECONDS[name]
     if os.path.exists(f'{folder}/{name}/sehir.json'):
         city, total = CityShot(folder, name), seconds * OUT
         for k in only or range(total):
             yield finish(city.frame(k), k, name in OUTDOOR, min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5)))
         return
+    fps = FPS[name]
     frames = [cv2.imread(f'{folder}/{name}/{k:04d}.png') for k in range(seconds * fps + 1)]
-    if os.path.exists(f'{depth}/{name}/bilgi.json'):
-        space, cache = Space(f'{depth}/{name}', seconds), {}
-        window = None
-        if name in ROOMS:
-            window = cv2.imread(f"{folder}/{'pencere-gun' if name == 'g4' else 'pencere'}.png").astype(np.float32)
-            bright = np.clip(window - 130, 0, 255) * 1.7
-            window = cv2.GaussianBlur(window, (0, 0), 5 * window.shape[1] / 1920) * 0.7 + cv2.GaussianBlur(bright, (0, 0), 6 * window.shape[1] / 1920)
+    space, cache = Space(f'{depth}/{name}', seconds), {}
+    window = None
+    if name in ROOMS:
+        window = cv2.imread(f"{folder}/{'pencere-gun' if name == 'g4' else 'pencere'}.png").astype(np.float32)
+        bright = np.clip(window - 130, 0, 255) * 1.7
+        window = cv2.GaussianBlur(window, (0, 0), 5 * window.shape[1] / 1920) * 0.7 + cv2.GaussianBlur(bright, (0, 0), 6 * window.shape[1] / 1920)
 
-        def depths(j):
-            if j not in cache:
-                cache.clear() if len(cache) > 3 else None
-                cache[j] = space.depth(f'k{j:04d}')
-            return cache[j]
-        total = seconds * OUT
-        for k in only or range(total):
-            p = k / OUT * fps
-            i = min(int(p), len(frames) - 2)
-            img, world, d, m = space.view(k, i, p - i, frames, depths)
-            if window is not None:
-                img = space.outside(img, world, m, window)
-            edge = min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5))
-            yield finish(space.write(large(img), k, world, d, m), k, name in OUTDOOR, edge)
-        return
-    gray = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY) for f in frames]
-    total, at, pair = seconds * OUT, -1, None
-    for k in range(total):
+    def depths(j):
+        if j not in cache:
+            cache.clear() if len(cache) > 3 else None
+            cache[j] = space.depth(f'k{j:04d}')
+        return cache[j]
+    total = seconds * OUT
+    for k in only or range(total):
         p = k / OUT * fps
         i = min(int(p), len(frames) - 2)
-        if i != at:
-            at, pair = i, (flow.calc(gray[i], gray[i + 1], None), flow.calc(gray[i + 1], gray[i], None))
-        # Her çekim kısa bir kararma ile açılır ve kapanır.
+        img, world, d, m = space.view(k, i, p - i, frames, depths)
+        if window is not None:
+            # Son sahnede oda gün doğumuna açılır: dışarısı kızıl bir pusla aydınlanır.
+            t = min(1, k / total * 1.3) if name == 'g4' else 0
+            img = space.outside(img, world, m, window * (1 - 0.45 * t) + np.array([52, 84, 168], np.float32) * 0.62 * t)
         edge = min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5))
-        yield finish(large(between(frames[i], frames[i + 1], *pair, p - i)), k, name in OUTDOOR, edge)
+        yield finish(space.write(large(img), k, world, d, m), k, name in OUTDOOR, edge)
 
 
 if __name__ == '__main__':
