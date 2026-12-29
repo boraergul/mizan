@@ -19,6 +19,7 @@ import { Market } from './Market';
 import { Monitor } from './Monitor';
 import { Options } from './Options';
 import { Player } from './Player';
+import { Radio } from './Radio';
 import { Report } from './Report';
 import { Shell } from './Shell';
 import { useSettings } from './settings';
@@ -52,7 +53,7 @@ export function App() {
   const started = game.name !== '' || game.completed.length > 0;
   const epilogue = phase === 'game' && game.scene === 'son' && !game.report && !game.asking;
   const video = phase === 'intro' ? 'acilis' : phase !== 'game' ? null : (replay ?? (game.report || game.asking || epilogue ? null : game.scene));
-  useSound(video ? 'video' : phase === 'intro' ? 'video' : phase, game, settings.sound);
+  useSound(video ? 'video' : phase === 'intro' ? 'video' : phase, game, settings);
 
   const t = useCallback((key: string, params?: Record<string, Param>) => translate(locale, key, params), [locale]);
   const submit = useCallback((text: string) => dispatch({ type: 'submit', text, locale }), [locale]);
@@ -221,6 +222,7 @@ export function App() {
         <main className="window">
           <div className="titlebar">
             <h2>{view === 'shell' ? promptOf(game).split(':')[0] : t(`view.${view}`)}</h2>
+            <Radio />
           </div>
           {view === 'shell' && (
             <Shell lines={store.lines} onOptions={(options) => dispatch({ type: 'options', options })} />

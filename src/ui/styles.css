@@ -77,11 +77,21 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .window, .monitor { border: 1px solid var(--line); border-radius: 6px; background: var(--window); box-shadow: 0 18px 50px rgb(0 0 0 / 0.5); overflow: hidden; }
 .window { grid-area: window; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.titlebar { padding: 9px 16px; background: var(--raised); border-bottom: 1px solid var(--line); }
+.titlebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 42px; padding: 4px 8px 4px 16px; background: var(--raised); border-bottom: 1px solid var(--line); }
 .online .window { border-color: var(--cold); }
 .online .titlebar { background: var(--cold); color: var(--night); }
 .danger .window { border-color: var(--danger); }
 .danger .titlebar { background: var(--danger); }
+
+/* Radyo, pencere başlığında durur; bağlantıda başlık parlasa da kendi koyu zemini kalır. */
+.titlebar h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio { display: flex; align-items: center; gap: 6px; padding: 2px 8px 2px 4px; border-radius: 4px; background: #05080f; color: var(--text); flex: 0 1 auto; }
+.radio button { display: grid; place-items: center; min-height: 28px; width: 30px; padding: 0; }
+.radio svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+.radio [aria-pressed='true'] { color: var(--amber); }
+.radio select { min-height: 28px; max-width: 150px; padding: 1px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); }
+.radio .playing { width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--amber); }
+.radio input { width: 74px; accent-color: var(--amber); }
 
 /* Kabuk */
 .shell { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; background: #05080f; font: 15px/1.55 var(--mono); }

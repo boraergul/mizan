@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { missions } from '../core/content';
 import { endings } from './endings';
 import { news } from './news';
+import { stations } from './radio';
 import { videos } from './videos';
 
 const both = (text: readonly [string, string]) => text.every((x) => x.trim().length > 0);
@@ -39,4 +40,13 @@ it.runIf(existsSync('public/video'))('her videonun görüntüsü, kapağı ve se
       if (c.voice) for (const l of ['tr', 'en']) expect(existsSync(`public/voice/${l}/${c.voice}.mp3`), c.voice).toBe(true);
     }
   }
+});
+
+it('radyoda her istasyonun parçası ve anonsu vardır, dosyaları yerindedir', () => {
+  const tracks = stations.flatMap((s) => s.tracks);
+  const idents = stations.flatMap((s) => s.idents);
+  expect(new Set([...tracks, ...idents].map((x) => x.id)).size).toBe(tracks.length + idents.length);
+  expect([...stations.flatMap((s) => [s.name, s.mood]), ...tracks.map((x) => x.title), ...idents.map((x) => x.text)].every(both)).toBe(true);
+  for (const x of tracks) expect(existsSync(`public/sound/radio/${x.id}.mp3`), x.id).toBe(true);
+  for (const x of idents) for (const l of ['tr', 'en']) expect(existsSync(`public/voice/${l}/${x.id}.mp3`), x.id).toBe(true);
 });

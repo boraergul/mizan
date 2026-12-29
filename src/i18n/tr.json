@@ -103,7 +103,7 @@
   "event.started.kirici": "Kırıcı parolaları deniyor. {ram} bellek kullanıyor.",
   "event.started.temizleyici": "Temizleyici giriş kayıtlarını siliyor. {ram} bellek kullanıyor.",
   "event.started.susturucu": "Susturucu açık. Çalışan işler daha az iz bırakır. {ram} bellek kullanıyor.",
-  "event.started.radyo": "Radyo açık: Körfez FM. {ram} bellek kullanıyor.",
+  "event.started.radyo": "Radyo hoparlörde. {ram} bellek kullanıyor.",
   "event.killed": "{app} kapandı. {ram} bellek boşaldı.",
   "event.passedStays": "{app} açıldı. Katman geçildi.",
   "event.passedClosed": "{app} işini bitirdi ve kapandı. Katman geçildi.",
@@ -164,7 +164,7 @@
   "apps.about.kirici": "Kimlik katmanını geçer. İşi bitince kapanır.",
   "apps.about.temizleyici": "Kayıt katmanını geçer. İşi bitince kapanır.",
   "apps.about.susturucu": "Açıkken çalışan işler %40 daha az iz bırakır.",
-  "apps.about.radyo": "Körfez FM. İşe yaramaz ama geceyi güzelleştirir.",
+  "apps.about.radyo": "Yayını hoparlörden çalar. Kapatırsan cep radyosu daha kısık sürdürür.",
   "apps.ram": "{ram} bellek",
   "apps.develop": "{version} sürümünü yaz: {price} ₵",
   "apps.change": "{faster} kat güçlü, {ram} bellek",
@@ -514,5 +514,11 @@
   "level.29": "Yeni savunma: SOAR. Artık Oyalayıcı’yı yazabilirsin.",
   "level.34": "6. bölüm: Sıfır Noktası. Bekçi artık senin tarafında.",
   "level.41": "Hikâye burada bitiyor, şehir bitmiyor. Sözleşmeler sınırsız.",
-  "level.more": "Yeni bir iş geldi."
+  "level.more": "Yeni bir iş geldi.",
+  "radio.title": "Radyo",
+  "radio.power": "Radyoyu aç veya kapat",
+  "radio.station": "İstasyon",
+  "radio.next": "Sıradaki parça",
+  "radio.volume": "Radyonun sesi",
+  "radio.host": "Sunucu konuşuyor"
 }

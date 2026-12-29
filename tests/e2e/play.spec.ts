@@ -146,3 +146,46 @@ test('1024 x 768 ekranda taşma yok, komut satırı hep görünür', async ({ pa
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.getByLabel('Komut satırı')).toBeInViewport({ ratio: 1 });
 });
+
+test('radyo: parça geçer, istasyon değişir, bellek için kapatılınca da çalar; seçim sayfa yenilenince sürer', async ({ page }) => {
+  await resume(page, { completed: doneBefore('klinik') });
+  const radio = page.getByRole('group', { name: 'Radyo' });
+  await wait(page, 1);
+  await expect(radio).toContainText('Son Vapur');
+  await press(page, 'Sıradaki parça');
+  await expect(radio).toContainText('Islak Kaldırım');
+  await press(page, 'Radyo uygulamasını kapat');
+  await wait(page, 1);
+  await expect(radio).toContainText('Islak Kaldırım');
+  await radio.getByLabel('İstasyon').selectOption({ label: '101.0 Sıfır Gün' });
+  await wait(page, 1);
+  await expect(radio.locator('.playing')).toHaveText('Açık Port');
+  await page.reload();
+  await press(page, /^Devam et/);
+  await press(page, 'Oturumu aç');
+  await wait(page, 1);
+  await expect(radio.locator('.playing')).toHaveText('Açık Port');
+  await press(page, 'Radyoyu aç veya kapat');
+  await expect(radio.locator('.playing')).toHaveText('kapalı');
+});
+
+test('radyo: parça gerçekten çalar, bitince sunucu konuşur, ardından sıradaki parça gelir', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.Audio;
+    const made: HTMLAudioElement[] = [];
+    Object.assign(window, { made, Audio: function (src?: string) { const a = new Real(src); made.push(a); return a; } });
+  });
+  await resume(page, { completed: doneBefore('klinik') });
+  const playing = page.getByRole('group', { name: 'Radyo' }).locator('.playing');
+  const finish = () => page.evaluate(async () => {
+    const radio = (window as unknown as { made: HTMLAudioElement[] }).made.find((a) => /radio|voice/.test(a.src))!;
+    while (!(radio.currentTime > 0 && !radio.paused)) await new Promise(requestAnimationFrame);
+    radio.currentTime = radio.duration - 0.2;
+  });
+  await wait(page, 1);
+  await expect(playing).toHaveText('Son Vapur');
+  await finish();
+  await expect(playing).toHaveText('Sunucu konuşuyor');
+  await finish();
+  await expect(playing).toHaveText('Islak Kaldırım');
+});
