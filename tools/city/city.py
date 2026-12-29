@@ -141,8 +141,9 @@ def mizan(b,x,y,h):
             b.box('beyaz',x+s*(w/2+2),y,z+h*p,w*.95,l*.95,.7); z+=h*p
     b.box('beyaz',x,y,0,1.8,14,h*.99); b.box('anit',x,y+10,0,10,16,h*1.06); b.box('metal',x,y+10,h*1.06,1.2,1.2,h*.16); b.box('kirmizi',x,y+10,h*1.22,2,2,2)
 
-def aerial(samples):
-    s=reset(samples,(1600,900)); r=random.Random(21); near=400; b=Batch(); world((.008,.026,.040),(.17,.075,.060))
+def aerial(samples,era='mizan',dawn=False,cars=True):
+    """era: once (Mizan'dan önce), mizan, bitti (kule sönük). cars=False: araçları compose.py hareketli çizer."""
+    s=reset(samples,(1600,900)); r=random.Random(21); near=400; b=Batch(); world(*(((.10,.115,.16),(.95,.42,.26),1.0) if dawn else ((.008,.026,.040),(.17,.075,.060))))
     # Kamera güneyden, bir ana cadde boyunca kuleye bakar.
     for i in range(-13,14):
         for j in range(0,26):
@@ -154,30 +155,35 @@ def aerial(samples):
             if j==3 and d<3: H=r.uniform(92,120)
             tower(b,r,x+r.uniform(-3,3),y+r.uniform(-3,3),r.uniform(22,31),r.uniform(22,32),H,detail=2 if j<9 else (1 if j<16 else 0))
             if r.random()<.5: tower(b,r,x+r.uniform(-14,14),y+r.uniform(-14,14),r.uniform(9,15),r.uniform(9,15),H*r.uniform(.5,1.25),detail=1 if j<12 else 0)
-    mizan(b,0,610,265)
+    if era!='once': mizan(b,0,610,265)
     # Uzaktaki basamaklı dev yapılar.
     for x,y,w,h in ((-330,900,230,170),(360,980,260,200)):
         for k in range(9): b.box('cephe',x,y,k*h/9,w*(1-k*.092),w*(1-k*.092),h/9,.3+k*.01,.0,extra=.55)
     # Cadde: ışıklı araç akışı, üst geçitler.
-    for k in range(230):
+    for k in range(230 if cars else 0):
         y=r.uniform(-40,560); lane=r.choice([-7,-4,4,7]); b.box('sari' if lane>0 else 'kirmizi',lane,y,.5,1.3,r.uniform(1.5,5),.5)
     for y,z in ((95,17),(255,24),(400,20)):
         b.box('beton',0,y,z,560,6,1.6); b.box('sari',0,y-3.1,z+1.7,560,.12,.22)
         for q in range(-9,10): b.box('beton',q*30+15,y,0,2.4,2.4,z)
         b.box('metal',r.uniform(-60,60),y,z+1.7,46,3.4,3.6); b.box('beyaz',r.uniform(-30,30),y-1.8,z+3.2,44,.1,1.0)
     # Uçan araçlar.
-    for k in range(26):
+    for k in range(26 if cars else 0):
         x,y,z=r.uniform(-90,90),r.uniform(60,560),r.uniform(48,150); b.box('metal',x,y,z,2,4.4,1); b.box('beyaz' if k%2 else 'kirmizi',x,y-2.3,z+.3,1.8,.3,.35)
-    M=mats(near); M['cephe']=facade(near,.82); M['anit']=plain('anit',(.022,.025,.032),near*1.35,.28,.55); b.build(M)
+    M=mats(near); M['cephe']=facade(near,.82); M['anit']=plain('anit',(.022,.025,.032),near*1.35,.28,.55)
+    if era=='bitti': M['beyaz']=plain('beyaz',(.08,.08,.09),near)
+    b.build(M)
     g=Mat('yer'); n=g.n('TexNoise',{'Scale':.12,'Detail':5.0}).outputs[0]; ground=haze(g,g.pbr((.012,.012,.014),g.math('MULTIPLY_ADD',n,.6,-.1)),near); box('yer',(0,400,-1),(3000,3000,1),ground)
     # Tabelalar cadde cephelerinde.
     names=['v_otel','v_cay','v_tamir','v_eczane','v_balik','v_devre','v_hamam','v_liman']
     for k in range(34):
         side=r.choice([-1,1]); y=30+k*13+r.uniform(-4,4); sign(names[k%8],(side*r.uniform(19.5,22),y,r.uniform(12,40)),r.uniform(12,20),near,2.6,(0,-1),.8)
-    sign('b_goz',(-39,101,44),46,near,2.6,(.22,-1),2); sign('b_corba',(35,101,46),30,near,1.6,(-.2,-1),2); sign('b_fm',(72,99,56),17,near,2.4,(-.3,-1),2); sign('h_mizan',(0,578,206),13,near*2,3.0)
+    sign('b_goz' if era=='mizan' else 'b_vapur',(-39,101,44),46,near,2.6,(.22,-1),2); sign('b_corba',(35,101,46),30,near,1.6,(-.2,-1),2); sign('b_fm',(72,99,56),17,near,2.4,(-.3,-1),2); 
+    if era=='mizan': sign('h_mizan',(0,578,206),13,near*2,3.0)
     # Cadde ışığı.
-    for k,(x,y,z,c,p) in enumerate([(0,60,9,(1,.4,.12),40000),(0,170,9,(1,.42,.14),30000),(0,300,10,(1,.42,.14),36000),(-20,140,50,(.4,.8,1),16000),(28,110,40,(1,.2,.08),15000),(0,560,70,COLD,90000)]): light('POINT',(x,y,z),c,p,6)
-    light('AREA',(-60,-60,150),(.35,.65,1),60000,90,aim=(0,60,20)); cam=camera(31); cam.location=(7,-84,64); look(cam,(-2,300,86)); return s
+    for k,(x,y,z,c,p) in enumerate([(0,60,9,(1,.4,.12),40000),(0,170,9,(1,.42,.14),30000),(0,300,10,(1,.42,.14),36000),(-20,140,50,(.4,.8,1),16000),(28,110,40,(1,.2,.08),15000),(0,560,70,COLD,90000 if era=='mizan' else 1)]): light('POINT',(x,y,z),c,p,6)
+    light('AREA',(-60,-60,150),(.35,.65,1),60000,90,aim=(0,60,20))
+    if dawn: light('SUN',(300,900,200),(1,.55,.30),2.2,.05,aim=(0,0,0))
+    cam=camera(31); cam.location=(7,-84,64); look(cam,(-2,300,86)); return s
 
 def game(samples):
     """Masaüstünün arkası: iki çatı ilanı, üst banttaki boşluğa, kulenin iki yanına denk gelir."""
@@ -189,7 +195,9 @@ def game(samples):
     sign('h_vapur',(-31,302,155),15,near*2,2.8,(0,-1),1.2); sign('h_muze',(37,166,124.5),10,near*2,2.8,(0,-1),1)
     return s
 
-def street(samples):
+def street(samples,people=True,shut_all=None,era='mizan'):
+    """shut_all: None rastgele, False bütün dükkânlar açık, True hepsi kapalı ve tabelalar sönük."""
+    global SHOPS; SHOPS=[]
     s=reset(samples,(1600,900)); r=random.Random(8); near=48; global TOP, WARMFOG; TOP=13.0; WARMFOG=(.24,.10,.085); b=Batch(); world((.006,.020,.030),(.09,.045,.045),.9)
     M=mats(near); M['cephe']=facade(near,.95); M['lastik']=plain('lastik',(.02,.02,.022),near,.7); M['branda1']=plain('branda',(.22,.03,.02),near,.7); M['branda2']=plain('branda2',(.02,.09,.10),near,.7); M['anit']=plain('anit',(.02,.023,.03),near*7,.3,.5)
     colors=['h_kirtasiye','h_kablo','h_plak','h_lokanta','h_firin','h_kasa','h_acik','h_kablo','h_lokanta']
@@ -204,7 +212,7 @@ def street(samples):
             col=r.choice(['v1','v2','v3','v4']); b.box(col,face+side*2.2,y+w/2,.0,.1,w-.6,3.1); b.box('beton',face+side*.5,y+w/2,0,.5,w-.6,.75)
             for q in range(7): b.box('metal',face+side*r.uniform(.7,1.8),y+.6+r.random()*(w-1.2),.6,.35,.35,r.uniform(.3,1.5))
             for q in range(4): b.box('beton',face+side*.55,y+.5+q*(w-1)/3,.75,.08,.08,2.4)
-            shut=r.choice([0,0,.6,1.3,2.5]); 
+            shut=r.choice([0,0,.6,1.3,2.5]); shut=shut if shut_all is None else (2.95 if shut_all else 0); SHOPS.append((side,y,y+w))
             for q in range(int(shut/.11)): b.box('metal',face+side*.45,y+w/2,3.2-q*.11,.07,w-.7,.09)
             if k%2==0 or r.random()<.3:
                 for q in range(8): b.box(('branda1','branda2')[(k+q%2)%2] if q%2 else 'beton',face-side*.75,y+w/2+(q-3.5)*w/9,2.95-0*.1,1.6,w/9.2,.05)
@@ -223,7 +231,8 @@ def street(samples):
             t=(i+.5)/n; b.box('lastik',-4.3+8.6*t,y+(y2-y)*t,z-sag*4*t*(1-t),8.6/n*1.03,.035,.035,turn=math.atan2(y2-y,8.6))
     for k in range(16): # kaldırım eşyası
         side=r.choice([-1,1]); yy=r.uniform(7,48); b.box(r.choice(['metal','branda1','branda2','beton']),side*r.uniform(3.2,3.9),yy,0,r.uniform(.4,.8),r.uniform(.4,.9),r.uniform(.4,1.1),turn=r.random())
-    mizan(b,2,330,150)
+    if era=='mizan': mizan(b,2,330,150)
+    dim=.06 if shut_all else 1
     for i,c in enumerate([(1,.45,.14),(1,.62,.30),(.15,.75,.80),(1,.16,.30)]): M[f'v{i+1}']=shop(f'v{i+1}',c,near)
     b.build(M)
     # Islak yol: taş döşeme ve su birikintisi.
@@ -232,16 +241,16 @@ def street(samples):
     p=g.n('BsdfPrincipled',{'Base Color':(.022,.022,.026),'Roughness':g.math('MULTIPLY_ADD',pud.outputs[0],.30,.03),'Normal':bump.outputs[0]}); box('yol',(0,40,-.1),(9.2,140,.1),haze(g,p.outputs[0],near))
     for side in (-1,1): box('kaldirim',(side*3.75,40,0),(1.2,140,.13),plain('kald',(.04,.04,.045),near,.25))
     names=['v_otel','v_cay','v_tamir','v_eczane','v_balik','v_devre','v_hamam','v_liman']
-    for k in range(15): side=-1 if k%2 else 1; sign(names[(k*3)%8],(side*r.uniform(3.0,3.6),5+k*3.1,r.uniform(3.9,7.5)),r.uniform(2.2,3.6),near,3.4,(0,-1),.7)
-    for k in range(9): side=1 if k%2 else -1; sign(colors[k],(side*2.95,4.6+k*4.2,3.35),.85 if k!=5 else 1.15,near,3.0,(-side*.75,-1),.5)
-    sign('b_goz',(-3.1,31,9.5),9,near*1.5,2.6,(.42,-1),.8); sign('b_fm',(3.0,24,11),3.0,near*1.5,2.4,(-.4,-1),.8)
+    for k in range(15): side=-1 if k%2 else 1; sign(names[(k*3)%8],(side*r.uniform(3.0,3.6),5+k*3.1,r.uniform(3.9,7.5)),r.uniform(2.2,3.6),near,3.4*dim,(0,-1),.7)
+    for k in range(9): side=1 if k%2 else -1; sign(colors[k],(side*2.95,4.6+k*4.2,3.35),.85 if k!=5 else 1.15,near,3.0*dim,(-side*.75,-1),.5)
+    sign('b_goz' if era=='mizan' else 'b_vapur',(-3.1,31,9.5),9,near*1.5,2.6,(.42,-1),.8); sign('b_fm',(3.0,24,11),3.0,near*1.5,2.4,(-.4,-1),.8)
     black=plain('kisi',(.014,.014,.018),near,.45)
     def walker(x,y,umb,turn=0):
         tube('b1',(x-.1,y,.42),.075,.84,black,.09); tube('b2',(x+.1,y+.14,.42),.075,.84,black,.09); tube('m',(x,y+.05,1.08),.27,.95,black,.17); ball('omuz',(x,y+.05,1.45),(.24,.14,.12),black); ball('bas',(x,y+.05,1.70),(.1,.115,.135),black)
         if umb:
             tube('sap',(x+.16,y,1.75),.012,.85,black); tube('semsiye',(x+.1,y,2.12),.62,.26,umb,.04,sides=8)
-    clear=plain('semsiye',(.10,.012,.03),near,.25); walker(-.75,8.6,clear); walker(1.35,12.5,plain('s2',(.01,.05,.06),near,.25)); walker(.4,19,None); walker(-1.7,24,black); walker(1.9,29,black)
-    for x,y,z,c,pw in [(-2.6,6,3.0,(1,.3,.1),120),(2.6,9,3.2,(.1,.85,.8),110),(-2.4,16,3.4,(1,.08,.35),170),(2.4,21,3.4,(1,.45,.12),190),(0,34,6,(1,.4,.15),700),(-1.5,30,12,(.45,.75,1),500)]: light('POINT',(x,y,z),c,pw*2.6,.35)
+    if people: clear=plain('semsiye',(.10,.012,.03),near,.25); walker(-.75,8.6,clear); walker(1.35,12.5,plain('s2',(.01,.05,.06),near,.25)); walker(.4,19,None); walker(-1.7,24,black); walker(1.9,29,black)
+    for x,y,z,c,pw in [(-2.6,6,3.0,(1,.3,.1),120),(2.6,9,3.2,(.1,.85,.8),110),(-2.4,16,3.4,(1,.08,.35),170),(2.4,21,3.4,(1,.45,.12),190),(0,34,6,(1,.4,.15),700),(-1.5,30,12,(.45,.75,1),500)]: light('POINT',(x,y,z),c,pw*2.6*(.12 if shut_all and y<30 else 1),.35)
     cam=camera(27); cam.location=(.35,-2.6,1.5); look(cam,(-.05,20,4.1)); return s
 
 if __name__=='__main__':
