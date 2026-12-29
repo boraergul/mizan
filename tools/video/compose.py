@@ -23,6 +23,7 @@ VIDEOS = {
     'bekci': 'b1 b2 b3', 'finalsehir': 'f1 f2 f3 f4', 'finaldeniz': 'g1 g2 g3 g4',
 }
 OUTDOOR = {'a1', 'a4', 'd1', 'd2', 'e1', 'f2', 'f3'}
+ROOMS = {'a5', 'a6', 'd3', 's2', 'i1', 'i2', 'g1', 'g4'}
 POSTER = {'acilis': 5, 'imza': 20, 'dun': 9, 'satilik': 7, 'emir': 12, 'bekci': 27, 'finalsehir': 22, 'finaldeniz': 27}
 grid = np.stack(np.meshgrid(np.arange(960), np.arange(540)), 2).astype(np.float32)
 flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
@@ -83,6 +84,17 @@ class Space:
             weights.append(cv2.GaussianBlur(same, (0, 0), 1.2) * part + 0.002 * part + 1e-6)
         total = weights[0] + weights[1]
         return (colors[0] * weights[0][..., None] + colors[1] * weights[1][..., None]) / total[..., None], world, d, m
+
+    def outside(self, img, world, m, view):
+        """Odanın penceresinden görünen şehir: sonsuz uzakta sayılır, odak dışı olduğu için yumuşaktır."""
+        go = world - m[:3, 3]
+        ahead = np.maximum(go[..., 1], 1e-3)
+        f = view.shape[1] * 31 / 36 * 0.82
+        u = view.shape[1] / 2 + f * (go[..., 0] / ahead + 0.02)
+        v = view.shape[0] / 2 - f * (go[..., 2] / ahead - 0.13)
+        seen = cv2.remap(view, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        mask = cv2.GaussianBlur((world[..., 1] > 3).astype(np.float32), (0, 0), 0.8)[..., None]
+        return img * (1 - mask) + seen * mask
 
     def write(self, img, k, world, d, m):
         """Ekran yüzeylerine okunan yazıyı koyar; önünden geçen eşya yazıyı örter."""
@@ -147,16 +159,21 @@ def large(img):
     return cv2.resize(img, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)
 
 
-def shot(folder, depth, name):
+def shot(folder, depth, name, only=None):
     seconds, fps = SECONDS[name], FPS[name]
     if os.path.exists(f'{folder}/{name}/sehir.json'):
         city, total = CityShot(folder, name), seconds * OUT
-        for k in range(total):
+        for k in only or range(total):
             yield finish(city.frame(k), k, name in OUTDOOR, min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5)))
         return
     frames = [cv2.imread(f'{folder}/{name}/{k:04d}.png') for k in range(seconds * fps + 1)]
     if os.path.exists(f'{depth}/{name}/bilgi.json'):
         space, cache = Space(f'{depth}/{name}', seconds), {}
+        window = None
+        if name in ROOMS:
+            window = cv2.imread(f"{folder}/{'pencere-gun' if name == 'g4' else 'pencere'}.png").astype(np.float32)
+            bright = np.clip(window - 130, 0, 255) * 1.7
+            window = cv2.GaussianBlur(window, (0, 0), 5 * window.shape[1] / 1920) * 0.7 + cv2.GaussianBlur(bright, (0, 0), 6 * window.shape[1] / 1920)
 
         def depths(j):
             if j not in cache:
@@ -164,10 +181,12 @@ def shot(folder, depth, name):
                 cache[j] = space.depth(f'k{j:04d}')
             return cache[j]
         total = seconds * OUT
-        for k in range(total):
+        for k in only or range(total):
             p = k / OUT * fps
             i = min(int(p), len(frames) - 2)
             img, world, d, m = space.view(k, i, p - i, frames, depths)
+            if window is not None:
+                img = space.outside(img, world, m, window)
             edge = min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5))
             yield finish(space.write(large(img), k, world, d, m), k, name in OUTDOOR, edge)
         return
