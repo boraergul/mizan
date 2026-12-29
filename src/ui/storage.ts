@@ -1,18 +1,21 @@
 const KEY = 'kod-adi';
 
 /** Tarayıcı depolamayı kapatmış olabilir; oyun o zaman kayıtsız sürer. */
-export function readSave(): string | null {
+export function readItem(key: string): string | null {
   try {
-    return localStorage.getItem(KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-export function writeSave(text: string): void {
+export function writeItem(key: string, text: string): void {
   try {
-    localStorage.setItem(KEY, text);
+    localStorage.setItem(key, text);
   } catch {
     // Kayıt yapılamadı; oyunun akışını bozmaz.
   }
 }
+
+export const readSave = () => readItem(KEY);
+export const writeSave = (text: string) => writeItem(KEY, text);

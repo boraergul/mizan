@@ -1,8 +1,8 @@
-import { missions, type Mission } from './content';
+import type { Format, Mission } from './content';
 
 /**
- * Hikâye görevlerinden sonra gelen işler. Sayıları sınırsızdır: her seviye, numarasından üretilir
- * ve aynı numara her zaman aynı işi verir. Kurallar rastgelelik kullanmaz.
+ * Hikâye görevlerinin arasında ve sonrasında gelen işler. Sayıları sınırsızdır: her sözleşme,
+ * numarasından üretilir ve aynı numara aynı bölümde hep aynı işi verir. Kurallar rastgelelik kullanmaz.
  */
 
 const people = ['Hülya Er', 'Orhan Bulut', 'Seda Koç', 'Nuri Tan', 'Derya Aslan', 'Kemal Uçar', 'Aylin Taş', 'Rıza Demir', 'Meral Gün', 'Tarık Sezer', 'Pınar Ay'];
@@ -18,32 +18,16 @@ const companies = [
 const traps = ['parolalar.txt', 'maaslar-gizli.csv', 'yonetim-ozel.txt', 'kasa-sifresi.txt', 'yedek-anahtar.pem'];
 const spots = [{ x: 82, y: 52 }, { x: 74, y: 20 }, { x: 90, y: 82 }, { x: 80, y: 66 }, { x: 58, y: 90 }];
 
-const FIRST_CHAPTER = 3;
-const LAST_CHAPTER = 6;
-const LEVELS_PER_CHAPTER = 6;
-
-export type LevelPlan = { chapter: number; layerLevel: number; startsChapter: boolean };
-
-/** Bölümün ilk iki işi bir önceki bölümün gücündedir; oyuncu yükseltme parasını orada kazanır. */
-export function planOf(level: number): LevelPlan {
-  const step = level - missions.length - 1;
-  const raw = FIRST_CHAPTER + Math.floor(step / LEVELS_PER_CHAPTER);
-  const chapter = Math.min(LAST_CHAPTER, raw);
-  const within = step % LEVELS_PER_CHAPTER;
-  const easing = raw <= LAST_CHAPTER && within < 2;
-  return { chapter, layerLevel: easing ? chapter - 1 : chapter, startsChapter: raw <= LAST_CHAPTER && within === 0 };
-}
-
 const pick = <T>(list: readonly T[], n: number): T => list[n % list.length]!;
 
 type Puzzle = Pick<Mission, 'textId' | 'files' | 'objectiveFile' | 'clueFile'> & { params: Record<string, string | number> };
 
-/** Üç bulmaca kalıbı sırayla gelir; doğru dosya her seferinde bir belgeden çıkarılır. */
+/** Beş bulmaca kalıbı sırayla gelir; doğru dosya her seferinde bir belgeden çıkarılır. */
 function puzzle(level: number, person: string, sizeMb: number): Puzzle {
   const answer = (level * 7) % 4;
   const small = 0.1;
   const slots = [0, 1, 2, 3];
-  if (level % 3 === 0) {
+  if (level % 5 === 0) {
     const codes = slots.map((i) => 4000 + level * 13 + i * 111);
     const names = slots.map((i) => `defter-${'dbac'[i]}.csv`);
     const index = Object.fromEntries(slots.flatMap((i) => [[`c${i}`, codes[i]!], [`f${i}`, names[i]!]]));
@@ -58,7 +42,7 @@ function puzzle(level: number, person: string, sizeMb: number): Puzzle {
       ],
     };
   }
-  if (level % 3 === 1) {
+  if (level % 5 === 1) {
     const others = slots.map((i) => (i === answer ? person : pick(people.filter((p) => p !== person), level + i * 3)));
     const names = slots.map((i) => `kamera-${i + 1}.log`);
     return {
@@ -69,6 +53,36 @@ function puzzle(level: number, person: string, sizeMb: number): Puzzle {
       files: [
         { name: 'nobet.txt', text: 'file.nobet.liste', params: Object.fromEntries(slots.map((i) => [`p${i}`, others[i]!])), sizeMb: small },
         ...slots.map((i) => ({ name: names[i]!, text: 'file.nobet.kayit', params: { n: i + 1 }, sizeMb })),
+      ],
+    };
+  }
+  if (level % 5 === 2) {
+    const codes = slots.map((i) => 700 + ((level * 17 + i * 23) % 290));
+    const names = slots.map((i) => `depo-${'kgdb'[i]}.csv`);
+    const params = Object.fromEntries(slots.flatMap((i) => [[`c${i}`, codes[i]!], [`f${i}`, names[i]!]]));
+    return {
+      textId: 'kargo',
+      params: { code: codes[answer]! },
+      clueFile: 'raflar.txt',
+      objectiveFile: names[answer]!,
+      files: [
+        { name: 'raflar.txt', text: 'file.kargo.raf', params, sizeMb: small },
+        ...slots.map((i) => ({ name: names[i]!, text: 'file.kargo.kayit', params: { code: codes[i]! }, sizeMb })),
+      ],
+    };
+  }
+  if (level % 5 === 3) {
+    // Şikâyet edilen sayaç, okuması en yüksek olandır.
+    const names = slots.map((i) => `sayac-${i + 1}.log`);
+    const values = slots.map((i) => (i === answer ? 900 + (level % 90) : 110 + ((level * 31 + i * 57) % 480)));
+    return {
+      textId: 'sayac',
+      params: {},
+      clueFile: 'okumalar.txt',
+      objectiveFile: names[answer]!,
+      files: [
+        { name: 'okumalar.txt', text: 'file.sayac.liste', params: Object.fromEntries(slots.map((i) => [`v${i}`, values[i]!])), sizeMb: small },
+        ...slots.map((i) => ({ name: names[i]!, text: 'file.sayac.kayit', params: { n: i + 1, v: values[i]! }, sizeMb })),
       ],
     };
   }
@@ -88,14 +102,24 @@ function puzzle(level: number, person: string, sizeMb: number): Puzzle {
   };
 }
 
-function contract(level: number): Mission {
-  const { chapter, layerLevel } = planOf(level);
-  const person = pick(people, level * 3);
-  const [company, host] = pick(companies, level);
-  const sizeMb = 16 + chapter * 4;
-  const { params, files, ...rest } = puzzle(level, person, sizeMb);
-  // Honeypot her tek seviyede, EDR üç işin ikisinde, takip dört işin üçünde vardır.
-  const trapFile = level % 2 === 1 ? pick(traps, level) : null;
+const kinds = ['duvar', 'kimlik', 'kayit', 'sifre', 'cihaz'] as const;
+const ports = [443, 22, 514, 990, 802];
+/** Bölümün hedeflerindeki katman sayısı ve EDR'nin sabrı. */
+const depth = [0, 3, 3, 4, 5, 5, 5];
+const patience = [0, null, 8, 6, 5, 4, 3];
+const encodings: Format[] = ['hex', 'base64', 'parcali'];
+
+/**
+ * `over`: hikâye bitti. Hikâye sürerken sözleşmeler bir önceki bölümün gücündedir ve yalnızca
+ * oyuncunun daha önce gördüğü savunmaları kullanır; bittikten sonra hepsi birlikte gelebilir.
+ */
+function build(n: number, chapter: number, over: boolean): Mission {
+  const layerLevel = over ? 6 : Math.max(1, chapter - 1);
+  const known = over ? 7 : chapter;
+  const person = pick(people, n * 3);
+  const [company, host] = pick(companies, n);
+  const { params, files, ...rest } = puzzle(n, person, 6 + chapter * 9);
+  const trapFile = known > 2 && n % 2 === 1 ? pick(traps, n) : null;
   if (trapFile) {
     files.push(
       { name: 'uyari.txt', text: 'file.uyari', params: { trap: trapFile }, sizeMb: 0.1 },
@@ -104,32 +128,35 @@ function contract(level: number): Mission {
   }
   return {
     ...rest,
-    id: `sozlesme-${level}`,
+    id: `sozlesme-${n}`,
+    kind: 'contract',
+    faction: null,
     chapter,
     params: { ...params, person, company },
     host: `${host}.example`,
-    address: `198.51.100.${(level * 37) % 250}`,
-    map: pick(spots, level),
+    address: `198.51.100.${(n * 37) % 250}`,
+    map: pick(spots, n),
     traceLimit: 100,
-    edrSeconds: level % 3 === 2 ? null : 8,
-    alarmAt: level % 4 === 1 ? null : 30,
+    edrSeconds: n % 3 === 2 ? null : patience[chapter]!,
+    alarmAt: known > 2 && n % 4 !== 1 ? 30 : null,
+    waf: known > 3 && n % 3 === 0 ? pick(encodings, n) : null,
+    siemSeconds: known > 4 && n % 2 === 0 ? 12 : null,
+    soarAt: known > 5 && n % 5 < 2 ? 46 : null,
+    bekci: false,
+    pivot: null,
     trapFile,
-    layers: [
-      { type: 'duvar', level: layerLevel, port: 443 },
-      { type: 'kimlik', level: layerLevel, port: 22 },
-      { type: 'kayit', level: layerLevel, port: 514 },
-    ],
+    layers: kinds.slice(0, depth[chapter]).map((type, i) => ({ type, level: layerLevel, port: ports[i]! })),
     files: files.sort((a, b) => a.name.localeCompare(b.name, 'en')),
+    choice: null,
+    video: null,
   };
 }
 
-const made = new Map<number, Mission>();
+const made = new Map<string, Mission>();
 
-/** Seviye 1'den başlar. */
-export function missionAt(level: number): Mission {
-  const story = missions[level - 1];
-  if (story) return story;
-  const known = made.get(level) ?? contract(level);
-  made.set(level, known);
+export function contract(n: number, chapter: number, over: boolean): Mission {
+  const key = `${n}/${chapter}/${over}`;
+  const known = made.get(key) ?? build(n, chapter, over);
+  made.set(key, known);
   return known;
 }

@@ -1,0 +1,67 @@
+[
+  {
+    "chapter": 2,
+    "needs": [
+      {
+        "app": "kirici",
+        "version": 2
+      },
+      {
+        "app": "susturucu",
+        "version": 1
+      }
+    ]
+  },
+  {
+    "chapter": 3,
+    "needs": [
+      {
+        "app": "tunel",
+        "version": 3
+      },
+      {
+        "app": "cozucu",
+        "version": 3
+      }
+    ]
+  },
+  {
+    "chapter": 4,
+    "needs": [
+      {
+        "app": "temizleyici",
+        "version": 4
+      },
+      {
+        "app": "taklitci",
+        "version": 4
+      }
+    ]
+  },
+  {
+    "chapter": 5,
+    "needs": [
+      {
+        "app": "kirici",
+        "version": 5
+      },
+      {
+        "app": "cozucu",
+        "version": 5
+      }
+    ]
+  },
+  {
+    "chapter": 6,
+    "needs": [
+      {
+        "app": "tunel",
+        "version": 6
+      },
+      {
+        "app": "taklitci",
+        "version": 6
+      }
+    ]
+  }
+]

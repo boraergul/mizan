@@ -61,7 +61,7 @@ function seeded(seed: number) {
 function boardTexture(name: string, level: number) {
   return paint(2048, (c) => {
     const rnd = seeded(77 + level);
-    c.fillStyle = level > 1 ? '#12151c' : '#0f3a33';
+    c.fillStyle = level > 2 ? '#1c1022' : level > 1 ? '#12151c' : '#0f3a33';
     c.fillRect(0, 0, 2048, 2048);
     c.lineCap = 'round';
     for (let bundle = 0; bundle < 60; bundle++) {
@@ -72,7 +72,7 @@ function boardTexture(name: string, level: number) {
       const a = 120 + rnd() * 420;
       const b = 60 + rnd() * 200;
       const turn = rnd() < 0.5 ? 1 : -1;
-      c.strokeStyle = level > 1 ? 'rgb(150 128 88 / 0.34)' : 'rgb(120 205 170 / 0.3)';
+      c.strokeStyle = level > 2 ? 'rgb(214 150 190 / 0.36)' : level > 1 ? 'rgb(150 128 88 / 0.34)' : 'rgb(120 205 170 / 0.3)';
       c.lineWidth = 4;
       for (let i = 0; i < lines; i++) {
         c.beginPath();
@@ -270,13 +270,13 @@ function buildRam(level: number): THREE.Group {
 function buildNet(level: number): THREE.Group {
   const g = new THREE.Group();
   g.position.set(0, 0.3, 2.75);
-  const length = [2.6, 3.4, 4.4][level - 1]!;
+  const length = [2.6, 3.4, 4.4][Math.min(level, 3) - 1]!;
   const board = new THREE.MeshStandardMaterial({ color: level === 1 ? 0x1b5a45 : 0x10192e, roughness: 0.5 });
   const left = -4.75;
   g.add(box([length, 1.7, 0.09], [left + length / 2, 1.05, 0], board));
   g.add(box([1.9, 0.2, 0.08], [left + 1.9, 0.12, 0], gold));
   g.add(box([0.06, 2.5, 1.15], [left - 0.05, 1.2, 0], steel));
-  const ports = level === 3 ? 2 : 1;
+  const ports = level > 2 ? 2 : 1;
   const led = new THREE.MeshStandardMaterial({ color: 0x0b2413, emissive: 0x7dffb0, emissiveIntensity: 2 });
   for (let i = 0; i < ports; i++) {
     const y = 0.75 + i * 0.8;
@@ -293,7 +293,7 @@ function buildNet(level: number): THREE.Group {
     for (let i = 0; i < (level === 2 ? 8 : 15); i++) {
       g.add(box([0.06, 1.1, 0.42], [left + 1.35 + i * 0.19, 1.15, 0.26], level === 2 ? gunmetal : copper));
     }
-    if (level === 3) g.add(box([length - 0.2, 0.06, 0.12], [left + length / 2, 1.93, 0], lamp));
+    if (level > 2) g.add(box([length - 0.2, 0.06, 0.12], [left + length / 2, 1.93, 0], lamp));
   }
   const wire = new THREE.CatmullRomCurve3(
     [[-4.9, 0.75, 0.38], [-6, 0.7, 0.5], [-6.9, -0.1, 1.2], [-8, -0.42, 2.8], [-10.5, -0.42, 4]].map(

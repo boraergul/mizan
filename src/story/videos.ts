@@ -1,0 +1,92 @@
+import type { L } from './job';
+
+/**
+ * Videoların altyazıları ve ekrandaki yazıları. Görüntü iki dilde ortaktır; yazılar üstüne çizilir,
+ * konuşmalar `voice` ile ayrı ses dosyasından gelir. Süreler `tools/video` içindeki kurguyla aynıdır.
+ */
+export type Speaker = 'deniz' | 'mizan';
+export type Cue = {
+  from: number;
+  to: number;
+  /** `title`: ortada büyük yazı. `say`: altyazılı konuşma. `screen`: bir ekranda beliren metin. */
+  kind: 'title' | 'say' | 'screen';
+  text: L;
+  who?: Speaker;
+  voice?: string;
+  cold?: boolean;
+};
+export type Video = { id: string; seconds: number; title: L; cues: readonly Cue[] };
+
+export const videos: readonly Video[] = [
+  {
+    id: 'acilis', seconds: 75, title: ['Uzun Kesinti', 'The Long Outage'],
+    cues: [
+      { from: 1.5, to: 6, kind: 'title', text: ['Dokuz yıl önce', 'Nine years ago'] },
+      { from: 11, to: 14, kind: 'title', text: ['1. gün', 'Day 1'] },
+      { from: 14.3, to: 16.5, kind: 'title', text: ['7. gün', 'Day 7'] },
+      { from: 16.8, to: 19, kind: 'title', text: ['11. gün', 'Day 11'] },
+      { from: 19.5, to: 24.5, kind: 'say', who: 'deniz', voice: 'acilis-1', text: ['Sen doğu hattına bak. Ben çekirdeğe iniyorum.', 'You take the east line. I’m going down to the core.'] },
+      { from: 28, to: 33.5, kind: 'say', who: 'deniz', voice: 'acilis-2', text: ['Bir şey buldum. Kimseye söyleme.', 'I found something. Don’t tell anyone.'] },
+      { from: 41, to: 50, kind: 'say', who: 'mizan', voice: 'acilis-3', cold: true, text: ['Düzen geri döndü. Defter sizi hatırlar.', 'Order has returned. The Ledger remembers you.'] },
+      { from: 52.5, to: 55, kind: 'title', text: ['Bugün', 'Today'] },
+      { from: 56, to: 64.5, kind: 'screen', cold: true, text: ['DEFTER > ara: Deniz\n\nBöyle bir kişi yaşamadı.', 'LEDGER > search: Deniz\n\nNo such person has ever lived.'] },
+      { from: 68.5, to: 74.5, kind: 'screen', text: ['cihaz açılıyor…\nson kullanıcı: D.\nyeni kullanıcı: _', 'device starting…\nlast user: D.\nnew user: _'] },
+    ],
+  },
+  {
+    id: 'imza', seconds: 25, title: ['İmza', 'The signature'],
+    cues: [
+      { from: 1.5, to: 8, kind: 'title', text: ['Aracın içinde bir satır daha var', 'There is one more line inside the tool'] },
+      { from: 11, to: 24, kind: 'screen', text: ['// bunu bulduysan araç çalışıyor demektir.\n// doğu hattı nasıldı?\n//\n// — D.', '// if you found this, the tool works.\n// how was the east line?\n//\n// — D.'] },
+    ],
+  },
+  {
+    id: 'dun', seconds: 40, title: ['Dünkü tarih', 'Yesterday’s date'],
+    cues: [
+      { from: 3, to: 12.5, kind: 'say', who: 'mizan', voice: 'dun-1', cold: true, text: ['Çarşımız kayıt bütünlüğü için kapatılmıştır. İyi akşamlar.', 'The market is closed for record integrity. Good evening.'] },
+      { from: 21, to: 26.5, kind: 'title', text: ['mizan-07, dün gece', 'mizan-07, last night'] },
+      { from: 29.5, to: 39.5, kind: 'screen', cold: true, text: ['27 Ara 03:14  elle düzeltme, 1 satır\n27 Ara 03:15  oturum kapandı\n\n— D.', '27 Dec 03:14  manual correction, 1 row\n27 Dec 03:15  session closed\n\n— D.'] },
+    ],
+  },
+  {
+    id: 'satilik', seconds: 30, title: ['Satılık kayıt', 'Record for sale'],
+    cues: [
+      { from: 3, to: 9.5, kind: 'title', text: ['Hiç yaşamamış biri için fazla uzun bir kayıt', 'A long record for someone who never lived'] },
+      { from: 16, to: 29.5, kind: 'screen', text: ['ad: Deniz\nmeslek: ağ teknisyeni, çekirdek\nkardeş: 1\n\ndurum: SİLİNDİ\nemir: kurumsal ağ, 4. kat', 'name: Deniz\nwork: network technician, core\nsiblings: 1\n\nstatus: DELETED\norder: corporate network, 4th floor'] },
+    ],
+  },
+  {
+    id: 'emir', seconds: 35, title: ['Emir', 'The order'],
+    cues: [
+      { from: 2, to: 11, kind: 'say', who: 'mizan', voice: 'emir-1', cold: true, text: ['Defter yanılmaz. Yanılan, kayıttan çıkarılır.', 'The Ledger is never wrong. Those who are wrong are removed.'] },
+      { from: 17, to: 34.5, kind: 'screen', cold: true, text: ['EMİR 0032\n1 kişi: Deniz\nişlem: tam silme\nkardeşinin kaydına dokunulmayacak\n\nimza: BEKÇİ', 'ORDER 0032\n1 person: Deniz\naction: full deletion\nthe sibling’s record is not to be touched\n\nsigned: THE KEEPER'] },
+    ],
+  },
+  {
+    id: 'bekci', seconds: 45, title: ['Karşı taraf', 'The other side'],
+    cues: [
+      { from: 4, to: 9, kind: 'say', who: 'deniz', voice: 'bekci-1', cold: true, text: ['Dokuz yıldır bu ekranlara bakıyorum.', 'I have been watching these screens for nine years.'] },
+      { from: 10.5, to: 18, kind: 'say', who: 'deniz', voice: 'bekci-2', cold: true, text: ['Aracını tanıdım, çünkü onu ben yazdım.', 'I knew your tool, because I wrote it.'] },
+      { from: 22, to: 30.5, kind: 'say', who: 'deniz', voice: 'bekci-3', text: ['Adımı onlar silmedi. Ben sildim. Seni aramasınlar diye.', 'They did not delete my name. I did. So they would not look for you.'] },
+      { from: 34, to: 43.5, kind: 'say', who: 'deniz', voice: 'bekci-4', text: ['Çay hâlâ sıcak. Gel, şunu bitirelim.', 'The tea is still warm. Come on, let’s finish this.'] },
+    ],
+  },
+  {
+    id: 'finalsehir', seconds: 60, title: ['Final: Şehir', 'Ending: The city'],
+    cues: [
+      { from: 1.5, to: 8, kind: 'say', who: 'mizan', voice: 'sehir-1', cold: true, text: ['Defter sizi… Defter sizi… hatırla…', 'The Ledger remem… the Ledger remem…'] },
+      { from: 14, to: 24, kind: 'say', who: 'deniz', voice: 'sehir-2', text: ['Pencerelere bak. Herkes kendi adını okuyor.', 'Look at the windows. Everyone is reading their own name.'] },
+      { from: 34, to: 42, kind: 'title', text: ['Kepenkler bu kez içeriden açıldı', 'This time the shutters opened from inside'] },
+      { from: 49, to: 58.5, kind: 'title', text: ['Şehir hatırladı', 'The city remembered'] },
+    ],
+  },
+  {
+    id: 'finaldeniz', seconds: 60, title: ['Final: Deniz', 'Ending: Deniz'],
+    cues: [
+      { from: 2, to: 13.5, kind: 'screen', text: ['DEFTER > ara: Deniz\n\n1 kişi bulundu.\nkardeş: 1', 'LEDGER > search: Deniz\n\n1 person found.\nsiblings: 1'] },
+      { from: 18, to: 26, kind: 'say', who: 'deniz', voice: 'deniz-1', text: ['Adımı dokuz yıldır kimse yüksek sesle söylemedi.', 'Nobody has said my name out loud in nine years.'] },
+      { from: 38, to: 47, kind: 'title', text: ['Şehir hiçbir şey fark etmeden uyandı', 'The city woke up without noticing'] },
+      { from: 51, to: 59, kind: 'say', who: 'deniz', voice: 'deniz-2', text: ['Kapıyı aç. Ekmek aldım.', 'Open the door. I brought bread.'] },
+    ],
+  },
+];

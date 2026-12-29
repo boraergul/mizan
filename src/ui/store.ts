@@ -1,4 +1,4 @@
-import { parse, type Locale, type View } from '../core/commands';
+import { normalize, parse, type Locale, type View } from '../core/commands';
 import { currentMission, levelOf, machineEvents, newGame, reduce, type Action, type GameEvent, type GameState } from '../core/game';
 import { restore } from '../core/save';
 import { isInside } from '../core/session';
@@ -30,7 +30,7 @@ const event = (e: GameEvent): NewLine => ({ kind: 'event', event: e });
 /** Kabuk istemi: nerede olduğunu ve yetkini söyler. */
 export function promptOf(game: GameState): string {
   const host = currentMission(game)?.host.split('.')[0];
-  if (!game.session || !host) return 'sen@oda:~$';
+  if (!game.session || !host) return `${normalize(game.name).replace(/[^a-z0-9_-]+/g, '-') || 'sen'}@oda:~$`;
   return isInside(game.session) ? `root@${host}:/#` : `?@${host}:/$`;
 }
 

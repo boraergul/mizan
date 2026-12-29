@@ -1,9 +1,13 @@
 import type { Locale } from '../core/commands';
 import type { Param } from '../core/game';
-import en from './en.json';
-import tr from './tr.json';
+import { texts } from '../story';
+import en from './en.json' with { type: 'json' };
+import tr from './tr.json' with { type: 'json' };
 
-const dictionaries: Record<Locale, Record<string, string>> = { tr, en };
+const dictionaries: Record<Locale, Record<string, string>> = {
+  tr: { ...tr, ...texts.tr },
+  en: { ...en, ...texts.en },
+};
 
 export const formatNumber = (locale: Locale, n: number): string =>
   n.toLocaleString(locale, { maximumFractionDigits: 1 });
@@ -18,3 +22,5 @@ export function translate(locale: Locale, key: string, params: Record<string, Pa
     return 'gb' in value ? `${formatNumber(locale, value.gb / 1000)} GB` : translate(locale, value.key);
   });
 }
+
+export const hasText = (key: string): boolean => key in dictionaries.tr;

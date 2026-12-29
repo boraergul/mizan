@@ -9,7 +9,7 @@ const layers: Layer[] = [
   { type: 'kimlik', level: 2, port: 22 },
   { type: 'kayit', level: 2, port: 514 },
 ];
-const open = (traceLimit = 100, speed = 1, over: Partial<Setup> = {}) => openSession({ layers, monitoring: 1.1, traceLimit, speed, mbps: 10, edrSeconds: null, alarmAt: null, trackSeconds: 10, ...over });
+const open = (traceLimit = 100, speed = 1, over: Partial<Setup> = {}) => openSession({ layers, monitoring: 1.1, traceLimit, speed, mbps: 10, edrSeconds: null, alarmAt: null, siemSeconds: null, soarAt: null, pivotAt: null, known: [], trackSeconds: 10, ...over });
 const machine: Machine = { anakart: 1, islemci: 1, bellek: 1, ethernet: 1 };
 
 /** Bütün katmanları 2. sürüm uygulamalarla geçer, sonra toplam süre dolana kadar bağlı kalır. */
@@ -49,7 +49,7 @@ describe('donanım', () => {
     expect(nextPart(machine, 'bellek')).toMatchObject({ level: 2, blockedBy: null });
     expect(nextPart({ ...machine, bellek: 2 }, 'bellek')).toMatchObject({ level: 3, blockedBy: 'board' });
     expect(nextPart({ ...machine, bellek: 2, anakart: 2 }, 'bellek')).toMatchObject({ blockedBy: null });
-    expect(nextPart({ ...machine, bellek: 3 }, 'bellek')).toBeNull();
+    expect(nextPart({ ...machine, bellek: 4 }, 'bellek')).toBeNull();
   });
 });
 
@@ -115,5 +115,24 @@ describe('takip', () => {
     for (let i = 0; i < 2300; i++) many = advance(many, 0.1).session;
     expect(many.caught).toBe('track');
     expect(many.elapsed).toBeCloseTo(226, 4);
+  });
+});
+
+describe('SOAR, Fısıltı ve Bekçi', () => {
+  it('SOAR iz eşiğinde geri sayar, süre dolunca keser; Oyalayıcı uzatır', () => {
+    const s = open(100, 1, { soarAt: 11 });
+    expect(advance(s, 1000).session).toMatchObject({ caught: 'soar' });
+    expect(advance(s, 1000).session.elapsed).toBeCloseTo(215);
+    expect(advance(s, 1000, { stalling: true }).session.elapsed).toBeCloseTo(245);
+    expect(advance(s, 201).happened).toEqual([{ kind: 'soar' }]);
+  });
+  it('Fısıltı geçen sürenin izini yarıya indirir', () => {
+    expect(traceOf(advance(open(), 100, { whispering: true }).session)).toBeCloseTo(traceOf(advance(open(), 100).session) / 2);
+  });
+  it('tanınan uygulama 1,5 kat, Sessiz Kırıcı 0,6 kat iz bırakır', () => {
+    const run = (app: 'kirici' | 'sessizkirici', known: ('kirici' | 'sessizkirici')[] = []) =>
+      advance(startPass({ ...open(100, 1, { known }), passed: 1 }, app, 2), 5).session.trace[app]!;
+    expect(run('kirici', ['kirici'])).toBeCloseTo(run('kirici') * 1.5);
+    expect(run('sessizkirici')).toBeCloseTo(run('kirici') * 0.6);
   });
 });

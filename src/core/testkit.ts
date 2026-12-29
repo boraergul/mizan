@@ -1,6 +1,7 @@
-import { missionAt } from './contracts';
-import { newGame, reduce, type Action, type GameState } from './game';
-import { appFor } from './rules';
+import { appDefs, balance, chapterOf, factionMissions, missions, partIds, proxies, type AppId, type FactionId, type Mission } from './content';
+import { currentMission, isInvited, levelOf, newGame, openMissions, orderOf, reduce, type Action, type GameState } from './game';
+import { appFor, nextPart, nextVersion } from './rules';
+import { atPivot, isInside, siemLeft } from './session';
 
 /** Testlerin ortak yardımcıları; oyunun kendisi kullanmaz. */
 
@@ -18,23 +19,137 @@ export function play(actions: Action[], from: GameState = newGame()) {
 export const tick = (seconds: number): Action => ({ type: 'tick', seconds });
 export const rich = (over: Partial<GameState> = {}): GameState => ({ ...newGame(), credits: 5000, ...over });
 
+/** Bu hikâye görevinden önce bitmiş olması gerekenler. */
 export function doneBefore(missionId: string): string[] {
-  const done: string[] = [];
-  for (let level = 1; missionAt(level).id !== missionId; level++) done.push(missionAt(level).id);
-  return done;
+  return missions.slice(0, missions.findIndex((m) => m.id === missionId)).map((m) => m.id);
+}
+export const everyJob: Mission[] = [...missions, ...factionMissions];
+
+/**
+ * Açık işi hatasız oynar; `reading` saniye dosya okumaya ayrılır. SIEM varsa bekler ya da Geciktirici'ye
+ * güvenir, ara makinede doğru makineye atlar.
+ */
+export function perfectFrom(from: GameState, missionId: string, reading = 45, log: Action[] = []): GameState {
+  let state = from;
+  const go = (...actions: Action[]) => {
+    log.push(...actions);
+    state = play(actions, state).state;
+  };
+  go({ type: 'accept', mission: missionId }, { type: 'scan' });
+  const mission = openMissions(from).find((m) => m.id === missionId)!;
+  if (mission.waf && state.apps.cevirici) go({ type: 'run', app: 'cevirici' }, { type: 'format', format: mission.waf });
+  if (mission.bekci) go(...state.lastApps.slice(0, balance.renewals).map((app): Action => ({ type: 'renew', app })));
+  go({ type: 'connect' });
+  for (let i = 0; i < 40 && state.session && !isInside(state.session); i++) {
+    const { session } = state;
+    if (session.task) go(tick(session.task.remaining));
+    else if (atPivot(session)) go(tick(15), { type: 'jump', host: mission.pivot!.target });
+    else if (siemLeft(session) > 0 && !state.running.includes('geciktirici')) go(tick(siemLeft(session) + 0.01));
+    else go({ type: 'run', app: appFor(session.layers[session.passed]!.type) });
+  }
+  if (!state.session || !currentMission(state)) return state;
+  go(tick(reading), { type: 'download', file: mission.objectiveFile });
+  go(tick(state.session?.task?.remaining ?? 0));
+  return state;
 }
 
-/** İşi hatasız oynar; 45 saniye dosya okumaya ayrılır. */
-export function perfect(missionId: string, over: Partial<GameState> = {}): GameState {
-  const from = rich({ completed: doneBefore(missionId), running: [], ...over });
-  let { state } = play([{ type: 'accept', mission: missionId }, { type: 'scan' }, { type: 'connect' }], from);
-  const wait = () => (state = play([tick(state.session?.task?.remaining ?? 0)], state).state);
-  const mission = missionAt(from.completed.length + 1);
-  for (const layer of mission.layers) {
-    state = play([{ type: 'run', app: appFor(layer.type) }], state).state;
-    wait();
+export const perfect = (missionId: string, over: Partial<GameState> = {}): GameState =>
+  perfectFrom(rich({ completed: doneBefore(missionId), running: [], ...over }), missionId);
+
+const helpers: readonly AppId[] = ['susturucu', 'gozcu', 'kilif', 'oyalayici', 'geciktirici'];
+
+/** Açık uygulamaları ve zinciri istenen hâle getirir. */
+function setUp(from: GameState, running: readonly AppId[], hops: number): Action[] {
+  return [
+    ...from.route.map((proxy): Action => ({ type: 'toggleHop', proxy })),
+    ...from.running.filter((id) => !running.includes(id)).map((app): Action => ({ type: 'kill', app })),
+    ...running.filter((id) => !from.running.includes(id)).map((app): Action => ({ type: 'run', app })),
+    ...proxies.slice(0, hops).map((p): Action => ({ type: 'toggleHop', proxy: p.id })),
+  ];
+}
+
+/** Eldeki donanımla işi bitiren ilk hazırlığı bulur ve oynar. */
+function attempt(from: GameState, mission: Mission): { state: GameState; log: Action[] } | null {
+  const owned = helpers.filter((id) => from.apps[id] > 0);
+  const sets = [owned, ...owned.map((id) => owned.filter((x) => x !== id)), owned.slice(0, 2), owned.slice(0, 1), []];
+  for (const running of sets) {
+    for (const hops of from.apps.zincir && mission.alarmAt ? [4, 3, 2, 1, 0] : [0]) {
+      const log = setUp(from, running, hops);
+      const state = perfectFrom(play(log, from).state, mission.id, 45, log);
+      if (!state.hasObjective) continue;
+      log.push({ type: 'disconnect' });
+      return { state: play([{ type: 'disconnect' }], state).state, log };
+    }
   }
-  state = play([tick(45), { type: 'download', file: mission.objectiveFile }], state).state;
-  wait();
-  return state;
+  return null;
+}
+
+/**
+ * Hikâyeyi baştan sona oynar: her işe yetinceye kadar en ucuz yükseltmeyi alır, parası yetmezse sözleşme
+ * yapar. `caught` her işte ödenen yakalanma cezası sayısıdır. `faction` verilirse ona yakın seçimleri yapar,
+ * davet gelince katılır, özel görevleri ve siparişleri de tamamlar, aracını pazarda satar.
+ */
+export function career({ caught = 0, faction = null, ending = 'sehir' }: { caught?: number; faction?: FactionId | null; ending?: string } = {}) {
+  let s = newGame();
+  const log: Action[] = [];
+  const sideJobs: number[] = [];
+  const go = (...actions: Action[]) => {
+    log.push(...actions);
+    s = play(actions, s).state;
+  };
+  const adopt = (won: { state: GameState; log: Action[] }) => {
+    log.push(...won.log);
+    s = won.state;
+  };
+  const closeUp = (mission: Mission) => {
+    if (s.asking) {
+      const own = mission.choice!.find((c) => c.faction === faction && faction) ?? mission.choice!.find((c) => c.id === ending) ?? mission.choice![0]!;
+      go({ type: 'choose', option: own.id });
+    }
+    go({ type: 'closeReport' });
+    while (s.scene) go({ type: 'sceneDone' });
+  };
+  const win = (mission: Mission): number => {
+    let count = 0;
+    let won = attempt(s, mission);
+    while (!won) {
+      const offers = [
+        ...partIds.flatMap((part) => {
+          const o = nextPart(s.machine, part);
+          return o && !o.blockedBy ? [{ price: o.price, buy: { type: 'upgrade', part } as const }] : [];
+        }),
+        ...appDefs.flatMap((a) => {
+          const o = nextVersion(s.apps, a.id);
+          return o && !a.faction && a.level <= levelOf(s) && a.id !== 'dedektor' ? [{ price: o.price, buy: { type: 'develop', app: a.id } as const }] : [];
+        }),
+      ].sort((x, y) => x.price - y.price);
+      const next = offers[0];
+      if (!next) throw new Error(`${mission.id} her şeyle bile geçilemiyor`);
+      while (s.credits < next.price) {
+        // Sözleşme henüz zor geliyorsa biten bir işi yeniden oynar.
+        const jobs = openMissions(s).filter((m) => m.kind === 'contract' || s.completed.includes(m.id)).reverse();
+        const extra = jobs.map((m) => ({ job: m, won: attempt(s, m) })).find((x) => x.won);
+        if (!extra) throw new Error(`${mission.id} öncesi ek iş kalmadı`);
+        adopt(extra.won!);
+        closeUp(extra.job);
+        count++;
+      }
+      go(next.buy);
+      won = attempt(s, mission);
+    }
+    adopt(won);
+    closeUp(mission);
+    return count;
+  };
+  for (const mission of missions) {
+    s = { ...s, credits: s.credits - Math.min(s.credits, caught * Math.round(chapterOf(mission).baseReward * balance.caughtPenaltyRate)) };
+    if (faction) {
+      if (!s.faction && isInvited(s, faction)) go({ type: 'join', faction });
+      for (const own of openMissions(s).filter((m) => m.kind === 'faction' && !s.completed.includes(m.id))) win(own);
+      if (orderOf(s)?.needs.every((n) => s.apps[n.app] >= n.version)) go({ type: 'deliver' });
+      if (play([{ type: 'release', name: 'Fener' }], s).keys[0] === 'event.released') go({ type: 'release', name: s.listing ? '' : 'Fener' });
+    }
+    sideJobs.push(win(mission));
+  }
+  return { state: s, log, sideJobs };
 }

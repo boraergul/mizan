@@ -13,6 +13,14 @@ const source: Record<AppId, string> = {
   kilif: 'on("ajan", a => {\n  a.goster("yazici-hizmeti")\n})\nacikKal()',
   gozcu: 'let yol = zincir.dinle()\nwhile (yol.sessiz) bekle(1)\nuyar(yol.kalanSure)',
   dedektor: 'for (let dosya of hedef.liste()) {\n  if (dosya.sahibi == "guvenlik") isaretle(dosya)\n}\nacikKal()',
+  cozucu: 'let blok = kanal.oku(16)\nwhile (!anahtar.uyar(blok)) {\n  anahtar = sonraki(anahtar, { guc })\n}\nkanal.ac(anahtar)',
+  taklitci: 'let cihaz = ag.dinle().ilkTanidik()\nkimlik.kopyala(cihaz.seri, cihaz.surum)\nag.kaydol(kimlik)',
+  cevirici: 'on("deneme", d => {\n  d.govde = bicimle(d.govde, secilen)\n})\nacikKal()',
+  geciktirici: 'on("gecis", g => {\n  g.zamanDamgasi += rastgele(12, 40)\n})\nacikKal()',
+  oyalayici: 'on("plan", p => {\n  for (let adim of p.adimlar) adim.onaySor()\n})\nacikKal()',
+  sessizkirici: '// Açık Kapı: bozma, yalnızca dene.\nfor (let parola of sozluk) {\n  bekle(sessizAn())\n  if (hedef.dene(parola, { guc })) return parola\n}',
+  ikili: '// Gölge Pazar: bir fiyatına iki kapı.\nlet kapi = hedef.port("duvar")\nkapi.ac({ guc: guc - 1 })\nkapi.ardi.dene(sozluk, { guc: guc - 1 })\nacikKal()',
+  fisilti: '// Sessiz Hat\non("an", a => a.iz /= 2)\nacikKal()',
   zincir: 'let yol = [sen]\nfor (let proxy of secilenler) {\n  yol.push(proxy.ac())\n}\nyol.push(hedef)',
   radyo: 'let yayin = ac("korfez-fm")\nhoparlor.cal(yayin)\nacikKal()',
 };
@@ -29,7 +37,7 @@ export function AppsView() {
   return (
     <div className="apps">
       <ul>
-        {appDefs.map(({ id, level }) => (
+        {appDefs.filter((a) => !a.faction || game.apps[a.id] > 0).sort((a, b) => a.level - b.level).map(({ id, level }) => (
           <li key={id}>
             <button type="button" aria-current={id === chosen ? 'true' : undefined} onClick={() => setChosen(id)}>
               <i className={`tile c-${id}`} aria-hidden="true">

@@ -1,0 +1,148 @@
+import { expect, test, type Page } from '@playwright/test';
+import { missions } from '../../src/core/content';
+import { newGame, type GameState } from '../../src/core/game';
+import { serialize } from '../../src/core/save';
+import { doneBefore } from '../../src/core/testkit';
+import { accept, log, open, press, start, type, wait } from './steps';
+
+/** Oyunu hazır bir kayıttan açar. */
+async function resume(page: Page, state: Partial<GameState>) {
+  await page.clock.install();
+  await page.addInitScript((save) => sessionStorage.getItem('kuruldu') || (localStorage.setItem('kod-adi', save), sessionStorage.setItem('kuruldu', '1')), serialize({ ...newGame(), name: 'gece', ...state }));
+  await page.goto('/');
+  await press(page, /^Devam et/);
+  await press(page, 'Oturumu aç');
+}
+
+test('fareyle: işi al, bellekte yer aç, yedeği indir, çık', async ({ page }) => {
+  await start(page);
+  await accept(page);
+  await press(page, 'tara');
+  await press(page, 'baglan');
+  await press(page, 'Tünel uygulamasını çalıştır');
+  await wait(page, 11);
+  await press(page, 'Kırıcı uygulamasını çalıştır');
+  await expect(log(page)).toContainText('Bellek yetmiyor: Kırıcı 1,6 GB istiyor, 1,2 GB boş');
+  await press(page, 'Radyo uygulamasını kapat');
+  await press(page, 'Kırıcı uygulamasını çalıştır');
+  await wait(page, 11);
+  await press(page, 'ls');
+  await press(page, 'cat notlar.txt');
+  await expect(log(page)).toContainText('bütün borçlar sıfır');
+  await press(page, 'indir yedek-14-kasim.csv');
+  await wait(page, 9);
+  await expect(log(page)).toContainText('son yedek bu değil');
+  await press(page, 'indir yedek-13-kasim.csv');
+  await wait(page, 9);
+  await press(page, 'cikis');
+  await expect(page.getByRole('dialog')).toContainText('Görev tamam');
+  await press(page, 'Raporu kapat');
+  await expect(page.getByTestId('credits')).toHaveText('300 ₵');
+});
+
+test('donanım ve uygulama pencereden alınır, para biter', async ({ page }) => {
+  await resume(page, { credits: 300, completed: doneBefore('klinik') });
+  await open(page, 'Bilgisayar');
+  await press(page, /^Bellek/);
+  await press(page, 'Yükselt: 120 ₵');
+  await expect(page.getByRole('main')).toContainText('Yonga 2×4');
+  await open(page, 'Uygulamalar');
+  await press(page, /Susturucu/);
+  await press(page, '1.0 sürümünü yaz: 120 ₵');
+  await press(page, /Temizleyici/);
+  await press(page, '1.0 sürümünü yaz: 60 ₵');
+  await expect(page.getByTestId('credits')).toHaveText('0 ₵');
+});
+
+test('yeni oyun, kayıt varsa iki kez sorar; kayıt sayfa yenilenince sürer', async ({ page }) => {
+  await resume(page, { credits: 80, completed: doneBefore('klinik') });
+  await type(page, 'yukselt bellek');
+  await expect(log(page)).toContainText('Bakiyen yetmiyor');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Devam et/ })).toContainText('gece, seviye 4');
+  await press(page, 'Yeni oyun');
+  await press(page, 'Kaydın silinecek. Emin misin?');
+  await press(page, 'Geç');
+  await page.getByLabel('Kod adın').fill('yeni');
+  await press(page, 'Oturumu aç');
+  await expect(page.getByTestId('credits')).toHaveText('200 ₵');
+});
+
+test('seçim yapılmadan pencere kapanmaz, sayfa yenilenince yine sorulur', async ({ page }) => {
+  await resume(page, { completed: doneBefore('klinik'), asking: 'ambar' });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Bu karar geri alınmaz');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await page.reload();
+  await press(page, /^Devam et/);
+  await press(page, 'Oturumu aç');
+  await dialog.locator('.choice button').first().click();
+  await press(page, 'Devam et');
+  await expect(dialog).toBeHidden();
+  await open(page, 'Arşiv');
+  await expect(page.getByRole('main')).not.toContainText('Henüz bir seçim yapmadın');
+});
+
+test('video izlenmeden sayfa kapanırsa oyun videodan sürer; arşivden yeniden izlenir', async ({ page }) => {
+  await resume(page, { completed: missions.slice(0, 5).map((m) => m.id), scene: 'imza' });
+  const video = page.getByRole('dialog', { name: 'Video: İmza' });
+  await expect(video).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(video).toBeHidden();
+  await open(page, 'Arşiv');
+  await press(page, 'İzle: İmza');
+  await expect(video).toBeVisible();
+  await press(page, 'Geç');
+  await expect(page.getByRole('main')).toContainText('Videolar');
+});
+
+test('yakalanır, cezasını öder, yeniden dener', async ({ page }) => {
+  await start(page);
+  await accept(page);
+  await type(page, 'balgan');
+  await expect(log(page)).toContainText('Bunu mu demek istedin: baglan');
+  await type(page, 'tara', 'baglan', 'kirici');
+  await expect(log(page)).toContainText('Onu Tünel geçer');
+  await page.clock.fastForward(701_000);
+  await expect(page.getByRole('dialog')).toContainText('Yakalandın');
+  await expect(page.getByRole('dialog')).toContainText('Bir daha yakalanırsan yeni bir tüyo açılır');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('credits')).toHaveText('175 ₵');
+  await type(page, 'tuyo');
+  await expect(log(page)).toContainText('içeride geçen süreden');
+  await type(page, 'baglan');
+  await expect(page.getByRole('meter')).toHaveText('0 / 35');
+});
+
+test('duraklatınca iz artmaz', async ({ page }) => {
+  await start(page);
+  await accept(page);
+  await type(page, 'tara', 'baglan');
+  await page.clock.fastForward(60_000);
+  await expect(page.getByRole('meter')).toHaveText('3 / 35');
+  await press(page, 'Duraklat');
+  await page.clock.fastForward(200_000);
+  await expect(page.getByRole('meter')).toHaveText('3 / 35');
+});
+
+test('İngilizceye geçince ekranda Türkçe arayüz metni kalmaz', async ({ page }) => {
+  await start(page);
+  await accept(page);
+  await type(page, 'tara');
+  await press(page, 'English');
+  await expect(log(page)).toContainText('Layers, outermost first');
+  await expect(page.getByRole('button', { name: 'connect', exact: true })).toBeVisible();
+  for (const text of ['Bilgisayar', 'Kapalı uygulamalar', 'Sıradaki iş']) await expect(page.getByText(text)).toHaveCount(0);
+});
+
+test('1024 x 768 ekranda taşma yok, komut satırı hep görünür', async ({ page }) => {
+  await start(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await accept(page);
+  await type(page, 'yardim', 'tara', 'baglan');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByLabel('Komut satırı')).toBeInViewport({ ratio: 1 });
+});

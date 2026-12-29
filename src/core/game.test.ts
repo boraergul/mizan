@@ -53,7 +53,7 @@ describe('görev akışı', () => {
     expect(play([...inside, tick(1000)], done).state.credits).toBe(300);
   });
   it('sıradaki iş gelmeden kabul edilemez', () => {
-    expect(play([{ type: 'accept', mission: 'ambar' }]).keys).toEqual(['error.noMission']);
+    expect(play([{ type: 'accept', mission: 'okul' }]).keys).toEqual(['error.noMission']);
   });
 });
 
@@ -76,7 +76,7 @@ describe('uygulamalar ve bellek', () => {
         { type: 'run', app: 'kirici' },
         tick(10),
       ],
-      rich({ completed: ['kirtasiye'] }),
+      rich({ completed: ['kirtasiye', 'okul', 'ambar'] }),
     );
     expect(state.running).toEqual(['radyo', 'susturucu', 'tunel']);
     expect(state.session?.trace.tunel).toBeCloseTo(6);
@@ -115,10 +115,10 @@ describe('yükseltme', () => {
     expect(play([{ type: 'upgrade', part: 'anakart' }, ...twice], rich()).state.machine.islemci).toBe(3);
     expect(play([...connect, { type: 'upgrade', part: 'bellek' }]).keys).toEqual(['error.whileConnected']);
   });
-  it('Susturucu 2. seviyeden önce yazılamaz, yazılmadan çalışmaz', () => {
+  it('Susturucu 4. seviyeden önce yazılamaz, yazılmadan çalışmaz', () => {
     expect(play([{ type: 'run', app: 'susturucu' }]).keys).toEqual(['error.notInstalled']);
     expect(play([{ type: 'develop', app: 'susturucu' }]).keys).toEqual(['error.level']);
-    const second = rich({ completed: ['kirtasiye'] });
+    const second = rich({ completed: ['kirtasiye', 'okul', 'ambar'] });
     expect(play([{ type: 'develop', app: 'susturucu' }, { type: 'run', app: 'susturucu' }], second).keys).toEqual([
       'event.started.susturucu',
     ]);
@@ -130,8 +130,9 @@ describe('denge', () => {
   const written = { ...apps, temizleyici: 1 };
   const wins = (missionId: string, over: Partial<GameState> = {}) => perfect(missionId, over).hasObjective;
 
-  it('ilk iki iş hiçbir parça yükseltmeden bitirilebilir', () => {
+  it('ilk üç iş hiçbir parça yükseltmeden bitirilebilir', () => {
     expect(wins('kirtasiye')).toBe(true);
+    expect(wins('okul')).toBe(true);
     expect(wins('ambar', { apps: written })).toBe(true);
   });
   it('EDR li iş, ya Kılıf ve 8 GB bellekle ya da hızlı işlemciyle biter', () => {
@@ -164,7 +165,7 @@ describe('denge', () => {
     for (const over of better) expect(traceOf(perfect('ambar', over).session!)).toBeLessThan(base - 3);
   });
   it('zorunlu uygulamalar ve ikinci bellek, işlerin parasıyla alınabilir', () => {
-    const income = balance.startingCredits + 100 + 180 + 180;
+    const income = balance.startingCredits + 5 * 100 + 180 + 180;
     const needed = (['temizleyici', 'susturucu', 'kilif', 'gozcu', 'zincir'] as const).map((id) => appDef(id).versions[0]!.price);
     expect(needed.reduce((a, b) => a + b, hardware.bellek[1]!.price)).toBeLessThanOrEqual(income);
   });

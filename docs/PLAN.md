@@ -1,71 +1,71 @@
-# Prototip planı
+# Kod yapısı ve kurallar
 
-Prototip tek soruyu yanıtlar: oyuncu, uygulamalarını bilgisayarının belleğine kendi başına sığdırıp hedefe girebiliyor mu ve bundan keyif alıyor mu?
-
-**Geçme ölçütü:** 5 test oyuncusundan en az 4'ü yardım almadan ilk hedefin içine girer. Görev raporundaki "Oyuncu testi ölçümü" bölümü, içeri kaçıncı saniyede girildiğini, bağlı kalınan süreyi ve bağlanma sayısını gösterir.
+Hikâye, dünya ve tasarım gerekçeleri tasarım dokümanındadır. Bu dosya kodun nasıl kurulduğunu ve hangi varsayımların yapıldığını anlatır.
 
 ## Yapı
 
 | Klasör | İçerik |
 | --- | --- |
 | `src/core` | Kurallar. Arayüzü, saati ve rastgeleliği bilmez; aynı girdi aynı sonucu verir |
-| `src/data` | Denge sayıları, donanım, uygulamalar ve görevler |
-| `src/i18n` | Türkçe ve İngilizce metinler |
-| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` şehri canvas ile çizer |
-| `tests/e2e` | Oyunu tarayıcıda baştan sona oynayan testler |
+| `src/data` | Denge sayıları, donanım, uygulamalar, proxy'ler, siparişler |
+| `src/story` | Görevler, haberler, son sözler ve video yazıları, iki dilde |
+| `src/i18n` | Arayüz metinleri |
+| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` şehri canvas ile çizer; `Player.tsx` videoları oynatır; `sound.ts` müziği ve kısa sesleri çalar |
+| `tests/e2e` | Oyunu tarayıcıda oynayan testler; `story.spec.ts` ilk ekrandan son söze kadar bütün hikâyeyi bitirir |
 
 Kurallar tek bir fonksiyondan geçer: `reduce(durum, eylem)` yeni durumu ve olayları döndürür. Zaman da bir eylemdir (`tick`). Olaylar metin değil anahtar taşır; bu yüzden dil değişince shell'deki eski satırlar da çevrilir.
 
+## Ekran akışı
+
+Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → masaüstü. Kaydı olan oyuncu "Devam et" ile doğrudan girişe gelir. Görev raporu kapanınca, görevin videosu varsa oynar. Final videosunun ardından son sözler gelir; oyuncu isterse şehre dönüp sözleşmelerle sürdürür.
+
 ## Bilgisayar ve uygulamalar
 
-RAM yuvasına modül dizme kuralı kalktı. Modüller artık oyuncunun bilgisayarında çalışan uygulamalardır.
-
-- **Bellek:** Her uygulama çalıştığı sürece bellek kullanır. Sığmayan uygulama açılmaz; oyuncu bir şeyi kapatır ya da belleği yükseltir.
+- **Bellek:** Her uygulama çalıştığı sürece bellek kullanır. Sığmayan uygulama açılmaz.
 - **İşlemci:** Katman geçme süresini böler. Kısa süre daha az iz demektir.
 - **Ethernet kartı:** İndirme süresini belirler (MB × 8 / Mb/sn).
-- **Anakart:** Takılabilecek en yüksek parça seviyesini belirler. 3. seviye parçalar 2. seviye anakart ister.
-- **Tünel** açık kaldıkça bağlantı sürer. **Kırıcı** ve **Temizleyici** işi bitince kapanır. **Susturucu** açıkken çalışan işler %40 daha az iz bırakır.
+- **Anakart:** Takılabilecek en yüksek parça seviyesini belirler.
+- **Tünel** açık kaldıkça bağlantı sürer; diğer geçiş uygulamaları işi bitince kapanır. Yardımcılar açık kaldıkça çalışır.
 - Bağlıyken parça ve sürüm değiştirilemez.
 
-## Seviyeler
+## Savunmalar
 
-Her iş bir seviye açar. Yeni seviye yeni bir savunma, onu aşan bir uygulama ve daha fazla donanım ihtiyacı getirir.
-
-| Seviye | Yeni savunma | Yeni uygulama | Donanım ihtiyacı |
+| Seviye | Savunma | Kuralı | Karşılığı |
 | --- | --- | --- | --- |
-| 1 | Güvenlik duvarı, Kimlik | Tünel, Kırıcı (hazır gelir) | 4 GB; Radyo kapanmalı |
-| 2 | Kayıt | Temizleyici, Susturucu | 4 GB yeter |
-| 3 | EDR: içeride 8 saniyeden uzun çalışanı kapatır | Kılıf | 8 GB bellek ya da 2,6 GHz işlemci |
-| 4 | Takip: iz 30 olunca başlar, proxy zincirini geriye doğru izler | Zincir, Gözcü | 8 GB bellek |
-| 5 | Honeypot: dokunana 20 iz ekler | Dedektör | 16 GB bellek kolaylaştırır |
-| 6+ | Bu savunmaların birleşimleri, güçlenen katmanlar | Uygulamaların 3-6. sürümleri | 2. seviye anakart ve 3. seviye parçalar |
+| 1 | Güvenlik duvarı, kimlik | Sırayla geçilen katmanlar | Tünel, Kırıcı |
+| 3 | Kayıt | Katman | Temizleyici |
+| 6 | EDR | Uzun çalışan uygulamayı kapatır, 5 iz ekler | Kılıf ya da hızlı işlemci |
+| 8 | Takip | İz eşiğinde başlar, proxy zincirini geriye izler | Zincir, Gözcü |
+| 10 | Honeypot | Dokunana 20 iz | Belgeleri okumak, Dedektör |
+| 13 | Şifreleme | Katman | Çözücü |
+| 15 | WAF | Tanıdığı biçimdeki parola denemesini durdurur, 6 iz | Çevirici ve doğru biçim |
+| 20 | NAC | Katman | Taklitçi |
+| 21 | Ara makine | Doğru makineye atlanmadan sonraki katman geçilmez, yanlışı 10 iz | Belgeleri okumak |
+| 22 | SIEM | 12 saniye içinde geçilen iki katmana 8 iz | Beklemek ya da Geciktirici |
+| 27 | Bekçi | Son işte kullanılan uygulamalar 1,5 kat iz bırakır | İki imza yenileme hakkı |
+| 29 | SOAR | İz eşiğinde 15 saniyede bağlantıyı keser | Az iz bırakmak, Oyalayıcı (45 sn) |
 
-5. seviyeden sonraki işleri `src/core/contracts.ts` seviye numarasından üretir; aynı numara hep aynı işi verir ve işler bitmez. Zorluk 25. seviyeden sonra sabitlenir.
+## Para
 
-- Takip hedeften başlar, her proxy'yi kendi süresinde aşar ve oyuncuya ulaşınca yakalar.
-- Her proxy 0,3 GB bellek kullanır ve indirme hızını 0,85 ile çarpar.
-- Takibi yalnızca açık Gözcü gösterir. Gözcü kapalıysa oyuncu ancak yakalanınca öğrenir.
+- Bölüm ödülleri 100, 180, 320, 580, 1050 ve 1900 ₵. Topluluk görevi %75, sözleşme %40, tekrar oynanan iş %20 öder. Hikâye bitince sözleşmeler tam öder.
+- Yakalanmanın cezası ödülün %25'idir; bakiye sıfırın altına inmez.
+- Pazardaki araç her hikâye işinden sonra ödülün %25'i kadar satar, her satışta %10 değer kaybeder, yeni sürümle toparlar.
+- Her bölümün bir siparişi vardır ve ödülün yarısını öder.
+- `src/core/testkit.ts` içindeki otomatik oyuncu bütün hikâyeyi oynar. Hiç yakalanmayan oyuncunun ek işe ihtiyacı olmaz. Her görevde bir kez yakalanan ve aracını satmayan oyuncu bütün oyunda 6 ek iş yapar, en çok 4'ü arka arkaya gelir.
 
-## Tüyolar
+## Tüyolar ve kayıt
 
-Yakalanan oyuncu raporda nedenini ve çaresini görür. Tüyo, izin nereden geldiğine göre seçilir (`src/core/hints.ts`). Aynı işte her yakalanmada bir tüyo daha açılır, üçüncüde çözüm yolu da yazılır. `tuyo` komutu son tüyoları yeniden gösterir.
+Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Aynı işte her yakalanmada bir tüyo daha açılır, üçüncüde çözüm yolu yazılır. Kazanılanlar tarayıcının `localStorage` alanına yazılır; açık bağlantı kaydedilmez. Prototipin kayıtları yeni hikâyedeki karşılığına taşınır.
 
-## Kayıt
+## Varsayımlar
 
-Kazanılanlar tarayıcının `localStorage` alanına kendiliğinden yazılır. Açık bağlantı kaydedilmez. Tarayıcı depolamaya izin vermiyorsa oyun kayıtsız sürer.
-
-## Prototip için yapılan varsayımlar
-
-- **Fiyatlar geçicidir.** Dört ayrı donanım parçası, tasarımdaki tek kalem donanım yükseltmesinin yerini aldı; bölüm ekonomisi yeniden hesaplanmadı. Simülasyonda her seviyede bir kez yakalanan oyuncu ilk 30 seviyede en çok 6 kez üst üste iş tekrarlar. Testler şunları kanıtlar: ilk iki iş parça yükseltmeden biter, 3. ve 4. seviye gereken donanım ya da uygulama olmadan bitmez, zorunlu uygulamalar ve 8 GB bellek işlerin parasıyla alınabilir.
-- **İz sınırları 35, 62, 70 ve 100.** Tasarımda iz 100'de dolar, ama ilk işlerde oyuncu bu sınırda yakalanma riskini hissetmez.
-- **Radyo açık başlar.** İlk işte belleğin dolmasını sağlar ve kuralı öğretir.
-- **İndirme de iz bırakır**, çalışan bir uygulamanın yarısı kadar.
-- **Katmanlar dıştan içe, sırayla geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
+- **Sınır 100, ilk görevlerde daha düşük.** Oyuncu yakalanma riskini en baştan hisseder.
+- **Radyo açık başlar.** İlk işte belleği doldurur ve kuralı öğretir; açıkken müziği de o çalar.
+- **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
-- **Seviye başına tek iş vardır.** Tasarımdaki bölümlerde her seviye birkaç işten oluşacak.
-- **Biten iş tekrar oynanabilir**, ödülün %20'sini verir ve ceza kesmez.
-- **Sekme gizlenince oyun kendiliğinden duraklar.**
+- **Topluluğa giriş iki yakın seçim ister** ve üyelik ancak bölüm başında değişir.
+- **Sekme gizlenince oyun duraklar.**
 
-## Prototipte olmayanlar
+## Olmayanlar
 
-Araç pazarı, topluluklar, haberler, videolar, ses, kod düzenleme ve diğer görevler. Bunlar prototip onaylandıktan sonra eklenir.
+Oyuncunun kod düzenlemesi, görevlere bağlı yan karakter konuşmaları ve Steam sürümü.

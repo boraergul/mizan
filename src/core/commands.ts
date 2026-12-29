@@ -1,11 +1,11 @@
-import { appDefs, partIds, proxies, type AppId, type PartId } from './content';
+import { appDefs, formats, partIds, proxies, type AppId, type Format, type PartId } from './content';
 import { currentMission, type Action, type GameState } from './game';
-import { isInside } from './session';
+import { atPivot, isInside } from './session';
 
-export type View = 'shell' | 'mail' | 'map' | 'machine' | 'apps';
+export type View = 'shell' | 'mail' | 'map' | 'machine' | 'apps' | 'market' | 'city' | 'archive';
 type Simple = 'hint' | 'scan' | 'connect' | 'processes' | 'machine' | 'list' | 'disconnect' | 'togglePause';
-type Name = Simple | 'run' | 'kill' | 'upgrade' | 'develop' | 'read' | 'download' | 'help' | 'mail' | 'map' | 'route' | 'clear';
-type Spec = { name: Name; tr: string; en: string; also: string[]; arg: 'none' | 'app' | 'part' | 'file' | 'proxy' };
+type Name = Simple | 'run' | 'kill' | 'renew' | 'format' | 'jump' | 'upgrade' | 'develop' | 'read' | 'download' | 'help' | 'mail' | 'map' | 'route' | 'clear';
+type Spec = { name: Name; tr: string; en: string; also: string[]; arg: 'none' | 'app' | 'part' | 'file' | 'proxy' | 'format' | 'host' };
 
 export const commands: readonly Spec[] = [
   { name: 'help', tr: 'yardim', en: 'help', also: ['man'], arg: 'none' },
@@ -16,6 +16,9 @@ export const commands: readonly Spec[] = [
   { name: 'connect', tr: 'baglan', en: 'connect', also: ['ssh'], arg: 'none' },
   { name: 'run', tr: 'calistir', en: 'run', also: ['start'], arg: 'app' },
   { name: 'kill', tr: 'kapat', en: 'kill', also: ['pkill'], arg: 'app' },
+  { name: 'format', tr: 'bicim', en: 'encode', also: ['format'], arg: 'format' },
+  { name: 'renew', tr: 'imza', en: 'sign', also: ['yenile', 'renew'], arg: 'app' },
+  { name: 'jump', tr: 'atla', en: 'jump', also: ['pivot'], arg: 'host' },
   { name: 'processes', tr: 'ps', en: 'ps', also: ['top', 'htop', 'free'], arg: 'none' },
   { name: 'list', tr: 'ls', en: 'ls', also: ['dir', 'dosyalar', 'files'], arg: 'none' },
   { name: 'read', tr: 'cat', en: 'cat', also: ['oku', 'read', 'less'], arg: 'file' },
@@ -38,6 +41,14 @@ const appWords: Record<AppId, Words> = {
   kilif: { tr: 'kilif', en: 'cloak' },
   gozcu: { tr: 'gozcu', en: 'watcher' },
   dedektor: { tr: 'dedektor', en: 'detector' },
+  cozucu: { tr: 'cozucu', en: 'decoder' },
+  taklitci: { tr: 'taklitci', en: 'mimic' },
+  cevirici: { tr: 'cevirici', en: 'encoder' },
+  geciktirici: { tr: 'geciktirici', en: 'delayer' },
+  oyalayici: { tr: 'oyalayici', en: 'staller' },
+  sessizkirici: { tr: 'sessizkirici', en: 'quietcracker' },
+  ikili: { tr: 'ikili', en: 'double' },
+  fisilti: { tr: 'fisilti', en: 'whisper' },
   zincir: { tr: 'zincir', en: 'chain' },
   radyo: { tr: 'radyo', en: 'radio' },
 };
@@ -46,6 +57,13 @@ const partWords: Record<PartId, Words> = {
   islemci: { tr: 'islemci', en: 'cpu' },
   bellek: { tr: 'bellek', en: 'ram' },
   ethernet: { tr: 'ethernet', en: 'network' },
+};
+
+const formatWords: Record<Format, Words> = {
+  duz: { tr: 'duz', en: 'plain' },
+  base64: { tr: 'base64', en: 'base64' },
+  hex: { tr: 'hex', en: 'hex' },
+  parcali: { tr: 'parcali', en: 'chunked' },
 };
 
 export type Locale = 'tr' | 'en';
@@ -93,6 +111,7 @@ const findCommand = (word: string) => commands.find((c) => c.tr === word || c.en
 export const commandWord = (name: Name, locale: Locale): string =>
   commands.find((c) => c.name === name)?.[locale] ?? name;
 export const appWord = (id: AppId, locale: Locale): string => appWords[id][locale];
+export const formatWord = (id: Format, locale: Locale): string => formatWords[id][locale];
 export const partWord = (id: PartId, locale: Locale): string => partWords[id][locale];
 
 function badWord(word: string, options: string[], unknown: string): Parsed {
@@ -133,8 +152,14 @@ export function parse(input: string, locale: Locale): Parsed | null {
     if (part) return { kind: 'action', action: { type: 'upgrade', part } };
     return badWord(first, partIds.map((p) => partWord(p, locale)), 'error.unknownPart');
   }
+  if (spec.arg === 'host') return { kind: 'action', action: { type: 'jump', host: first } };
+  if (spec.arg === 'format') {
+    const format = findWord(formatWords, first);
+    if (format) return { kind: 'action', action: { type: 'format', format } };
+    return badWord(first, formats.map((f) => formatWord(f, locale)), 'error.unknownFormat');
+  }
   const app = findWord(appWords, first);
-  if (app) return { kind: 'action', action: { type: spec.name as 'run' | 'kill' | 'develop', app } };
+  if (app) return { kind: 'action', action: { type: spec.name as 'run' | 'kill' | 'develop' | 'renew', app } };
   return badWord(first, appDefs.map((a) => appWord(a.id, locale)), 'error.unknownApp');
 }
 
@@ -151,9 +176,13 @@ export function complete(input: string, locale: Locale, state: GameState): { tex
   else if (before.length > 1) pool = [];
   else if (spec?.arg === 'proxy') pool = proxies.map((p) => p.id);
   else if (spec?.arg === 'part') pool = partIds.map((p) => partWord(p, locale));
-  else if (spec?.arg === 'file' && state.session && isInside(state.session)) {
-    pool = currentMission(state)?.files.map((f) => f.name) ?? [];
-  } else if (spec?.name === 'kill') pool = state.running.map((id) => appWord(id, locale));
+  else if (spec?.arg === 'format') pool = formats.map((f) => formatWord(f, locale));
+  else if (spec?.arg === 'host') pool = state.session && atPivot(state.session) ? (currentMission(state)?.pivot?.hosts ?? []) : [];
+  else if (spec?.arg === 'file' && state.session && (isInside(state.session) || atPivot(state.session))) {
+    const mission = currentMission(state);
+    pool = ((atPivot(state.session) ? mission?.pivot?.files : mission?.files) ?? []).map((f) => f.name);
+  } else if (spec?.name === 'renew') pool = state.lastApps.map((id) => appWord(id, locale));
+  else if (spec?.name === 'kill') pool = state.running.map((id) => appWord(id, locale));
   else if (spec?.name === 'run') pool = installed.map((id) => appWord(id, locale));
   else if (spec?.name === 'develop') pool = appDefs.map((a) => appWord(a.id, locale));
 

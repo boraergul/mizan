@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { appWord, commands, commandWord, complete, partWord } from '../core/commands';
-import type { GameEvent } from '../core/game';
-import { isInside, type Task } from '../core/session';
+import { appWord, commands, commandWord, complete, formatWord, partWord } from '../core/commands';
+import { appDef, appDefs, formats } from '../core/content';
+import { currentMission, knownApps, type GameEvent } from '../core/game';
+import { atPivot, isInside, type Task } from '../core/session';
 import { useGame } from './context';
+import { play } from './sound';
 import { promptOf, type Line } from './store';
 
 const BAR = 28;
@@ -11,7 +13,8 @@ function Row({ event }: { event: GameEvent }) {
   const { game, locale, t, submit } = useGame();
   const cells = t(event.key, event.params).split('|');
   const file = event.key === 'event.row.file' ? String(event.params?.file) : null;
-  const usable = file && game.session && isInside(game.session) && !game.paused;
+  const front = game.session !== null && atPivot(game.session);
+  const usable = file && game.session && (front || isInside(game.session)) && !game.paused;
   return (
     <p className={`row ${event.tone}`}>
       {cells.map((cell, i) => (
@@ -19,7 +22,7 @@ function Row({ event }: { event: GameEvent }) {
       ))}
       {usable && (
         <span className="row-actions">
-          {(['read', 'download'] as const).map((name) => {
+          {(front ? (['read'] as const) : (['read', 'download'] as const)).map((name) => {
             const command = `${commandWord(name, locale)} ${file}`;
             return (
               <button key={name} type="button" aria-label={command} onClick={() => submit(command)}>
@@ -113,14 +116,24 @@ export function Shell({ lines, onOptions }: { lines: Line[]; onOptions: (options
   };
 
   const word = (name: Parameters<typeof commandWord>[0]) => commandWord(name, locale);
+  const mission = currentMission(game);
   const quick: string[] = [];
   if (!session) {
     if (!game.missionId) quick.push(word('mail'), `${word('upgrade')} ${partWord('bellek', locale)}`);
-    else quick.push(word('scan'), word('connect'));
+    else {
+      quick.push(word('scan'), word('connect'));
+      if (game.scanned) quick.push(...knownApps(game, mission).map((id) => `${word('renew')} ${appWord(id, locale)}`));
+    }
     quick.push(word('processes'), word('machine'));
   } else if (!isInside(session)) {
-    quick.push(...(['tunel', 'kirici', 'temizleyici'] as const).filter((id) => game.apps[id] > 0).map((id) => appWord(id, locale)));
-    quick.push(...game.running.filter((id) => id !== 'tunel').map((id) => `${word('kill')} ${appWord(id, locale)}`));
+    if (atPivot(session)) {
+      quick.push(word('list'), ...(mission?.pivot?.hosts ?? []).map((h) => `${word('jump')} ${h}`));
+    } else {
+      const types = session.layers.slice(session.passed).map((l) => l.type);
+      quick.push(...appDefs.filter((a) => game.apps[a.id] > 0 && a.passes.some((p) => types.includes(p))).map((a) => appWord(a.id, locale)));
+      if (mission?.waf && game.running.includes('cevirici')) quick.push(...formats.map((f) => `${word('format')} ${formatWord(f, locale)}`));
+      quick.push(...game.running.filter((id) => appDef(id).passes.length === 0).map((id) => `${word('kill')} ${appWord(id, locale)}`));
+    }
     quick.push(word('disconnect'));
   } else {
     quick.push(word('list'), word('disconnect'));
@@ -146,7 +159,10 @@ export function Shell({ lines, onOptions }: { lines: Line[]; onOptions: (options
         <input
           ref={input}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            play('key');
+            setText(e.target.value);
+          }}
           onKeyDown={onKeyDown}
           aria-label={t('shell.input')}
           autoComplete="off"
