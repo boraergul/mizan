@@ -177,7 +177,9 @@ def shot(folder, depth, name, only=None):
         i = min(int(p), len(frames) - 2)
         img, world, d, m = space.view(k, i, p - i, frames, depths)
         if window is not None:
-            img = space.outside(img, world, m, window)
+            # Son sahnede oda gün doğumuna açılır: dışarısı kızıl bir pusla aydınlanır.
+            t = min(1, k / total * 1.3) if name == 'g4' else 0
+            img = space.outside(img, world, m, window * (1 - 0.45 * t) + np.array([52, 84, 168], np.float32) * 0.62 * t)
         edge = min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5))
         yield finish(space.write(large(img), k, world, d, m), k, name in OUTDOOR, edge)
 
