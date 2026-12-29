@@ -94,3 +94,9 @@ if __name__ == '__main__':
         with open(f'{folder}/{name}/sehir.json', 'w') as f:
             json.dump({'kind': kind, 'lens': lens, 'seconds': seconds, 'times': keys(name), 'keys': at, 'path': path, 'shops': shops}, f)
         print('bitti', name, flush=True)
+    # Odanın penceresinden görünen şehir: gece ve gün doğumu.
+    for name, dawn in (('pencere', False), ('pencere-gun', True)):
+        if not os.path.exists(f'{folder}/{name}.png'):
+            s = city.aerial(20, dawn=dawn)
+            s.render.filepath = f'{folder}/{name}.png'
+            bpy.ops.render.render(write_still=True)

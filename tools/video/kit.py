@@ -1,6 +1,4 @@
 """Video sahnelerinin ortak parçaları: malzeme, ışık, kamera ve çizim ayarları."""
-import math
-import random
 
 import bpy
 
@@ -156,18 +154,6 @@ def camera(lens=35, focus=None, fstop=2.0):
     bpy.context.collection.objects.link(o)
     bpy.context.scene.camera = o
     return o
-
-
-def sky(color, sun=0.0):
-    """Gökyüzünü ve sisi aynı renge getirir."""
-    bg = bpy.context.scene.world.node_tree.nodes['Background'].inputs
-    bg[0].default_value = (*color, 1)
-    bg[1].default_value = 1.0
-    for m in bpy.data.materials:
-        if m.use_nodes:
-            for n in m.node_tree.nodes:
-                if n.label == 'haze':
-                    n.inputs[0].default_value = (*color, 1)
 
 
 def ease(t):
