@@ -1,6 +1,7 @@
 import { missions } from '../core/content';
 import { videos } from '../story/videos';
 import { useGame } from './context';
+import { media } from './media';
 
 /** İzlenen videolar yeniden oynatılır, verilen kararlar okunur. */
 export function Archive({ onWatch }: { onWatch: (id: string) => void }) {
@@ -21,7 +22,7 @@ export function Archive({ onWatch }: { onWatch: (id: string) => void }) {
             <li key={v.id}>
               {seen(v.id) ? (
                 <button type="button" disabled={game.session !== null} aria-label={t('archive.watch', { title: v.title[at] })} onClick={() => onWatch(v.id)}>
-                  <img src={`./video/${v.id}.jpg`} alt="" />
+                  <img src={media(`video/${v.id}.jpg`)} alt="" />
                   <strong>{v.title[at]}</strong>
                 </button>
               ) : (

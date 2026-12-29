@@ -189,3 +189,37 @@ test('radyo: parça gerçekten çalar, bitince sunucu konuşur, ardından sırad
   await finish();
   await expect(playing).toHaveText('Islak Kaldırım');
 });
+
+test('ses ayarları: kanallar ayrı ayarlanır, listeden parça seçilir, bağlantıda oyun duraklar; ayar kalır', async ({ page }) => {
+  await resume(page, { completed: doneBefore('klinik') });
+  await wait(page, 1);
+  await accept(page);
+  await type(page, 'kapat radyo', 'tara', 'baglan');
+  const pause = page.locator('.pause');
+  await expect(pause).toHaveText('Duraklat');
+  await press(page, 'Ses ayarları');
+  const panel = page.getByRole('dialog', { name: 'Ses ayarları' });
+  await expect(pause).toHaveText('Devam et');
+  for (const name of ['Genel ses', 'Radyo', 'Oyun ve video müziği', 'Video konuşmaları', 'Yağmur', 'Efektler']) await expect(panel.getByLabel(name, { exact: true })).toBeVisible();
+  await panel.getByLabel('Yağmur').fill('20');
+  await panel.getByRole('button', { name: 'Gölge Trafik' }).click();
+  await panel.getByRole('button', { name: 'Tamam' }).click();
+  await expect(pause).toHaveText('Duraklat');
+  await expect(page.getByRole('group', { name: 'Radyo' }).locator('.playing')).toHaveText('Gölge Trafik');
+  await page.reload();
+  await press(page, 'Ses ayarları');
+  await expect(panel.getByLabel('Yağmur')).toHaveValue('20');
+  await panel.getByRole('button', { name: 'Varsayılana dön' }).click();
+  await expect(panel.getByLabel('Yağmur')).toHaveValue('100');
+});
+
+test('ses, müzik ve videolar sürümlü adresle istenir, eskisi önbellekten çalınmaz', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (/\.(mp3|webm|jpg)/.test(r.url())) asked.push(r.url());
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Yeni oyun' }).click();
+  await expect.poll(() => asked.filter((u) => u.includes('/voice/')).length, { timeout: 30_000 }).toBeGreaterThan(0);
+  expect(asked.filter((u) => !/\?v=[0-9a-f]{10}$/.test(u))).toEqual([]);
+});

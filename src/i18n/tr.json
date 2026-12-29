@@ -520,5 +520,17 @@
   "radio.station": "İstasyon",
   "radio.next": "Sıradaki parça",
   "radio.volume": "Radyonun sesi",
-  "radio.host": "Sunucu konuşuyor"
+  "radio.host": "Sunucu konuşuyor",
+  "sound.title": "Ses ayarları",
+  "sound.all": "Bütün sesler",
+  "sound.master": "Genel ses",
+  "sound.volume": "Radyo",
+  "sound.music": "Oyun ve video müziği",
+  "sound.speech": "Video konuşmaları",
+  "sound.ambience": "Yağmur",
+  "sound.effects": "Efektler",
+  "sound.tracks": "Radyo parçaları",
+  "sound.radioLater": "Radyo, oturumunu açınca çalmaya başlar. İstasyon ve parça seçimi oyunun içindedir.",
+  "sound.done": "Tamam",
+  "sound.reset": "Varsayılana dön"
 }
