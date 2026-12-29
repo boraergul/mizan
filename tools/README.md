@@ -16,6 +16,12 @@ python tools/video/depth.py /tmp/derinlik
 # 3. Kurgu, müzik ve kodlama
 python tools/video/compose.py /tmp/kare /tmp/derinlik public/video acilis imza dun satilik emir bekci finalsehir finaldeniz
 
+# 3b. 6, 7 ve 8. bölümlerin videoları: oyunun makine sahneleri, tarayıcıda çizilir (video başına birkaç dakika)
+node tools/machine/film.mjs public/video merkez
+node tools/machine/film.mjs public/video omurga
+node tools/machine/film.mjs public/video ayna
+node tools/machine/film.mjs /tmp/onizleme ayna --kare 6,14   # yalnız bu saniyeler
+
 # 4. Konuşmalar ve radyo anonsları: yazılar src/story/videos.ts ve src/story/radio.ts dosyalarından gelir
 node tools/audio/lines.mjs > /tmp/metinler.json
 python tools/audio/voices.py /tmp/metinler.json public/voice <supertonic klasörü> <whisper klasörü>
@@ -38,6 +44,7 @@ python tools/audio/radio.py public/sound/radio son-vapur  # yalnız bu parça
 | `video/depth.py` | Kameranın her karedeki yeri, uzaklık haritası, ekranların köşeleri |
 | `video/screens.py` | Ekranlarda akan yazılar |
 | `video/compose.py` | Ara kareler, ışıma, yağmur, gren, kapak resmi, kodlama |
+| `machine/film.ts`, `film.mjs` | Makine sahneli üç video: sahne ve kamera, kayıt ve müzik |
 | `city/signs.py`, `city.py`, `grade.py` | Tabelalar, neon şehir ve sokak, oyunun sıcak ve soğuk şehir resimleri |
 | `audio/synth.py`, `score.py` | Ses üretimi ve videoların müziği |
 | `audio/voices.py` | Konuşmalar: kim hangi sesle, nerede konuşur |

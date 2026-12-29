@@ -81,8 +81,10 @@ function attempt(from: GameState, mission: Mission): { state: GameState; log: Ac
   for (const running of sets) {
     for (const hops of from.apps.zincir && mission.alarmAt ? [4, 3, 2, 1, 0] : [0]) {
       const log = setUp(from, running, hops);
-      const state = perfectFrom(play(log, from).state, mission.id, 45, log);
-      if (!state.hasObjective) continue;
+      const ready = play(log, from).state;
+      // Kıl payı geçilen iş sayılmaz: 5 saniye fazla okuyan da çıkabilmeli.
+      if (!perfectFrom(ready, mission.id, 50).hasObjective) continue;
+      const state = perfectFrom(ready, mission.id, 45, log);
       log.push({ type: 'disconnect' });
       return { state: play([{ type: 'disconnect' }], state).state, log };
     }

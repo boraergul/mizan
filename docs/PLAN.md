@@ -10,7 +10,7 @@ Hikâye, dünya ve tasarım gerekçeleri tasarım dokümanındadır. Bu dosya ko
 | `src/data` | Denge sayıları, donanım, uygulamalar, proxy'ler, siparişler |
 | `src/story` | Görevler, haberler, son sözler ve video yazıları, iki dilde |
 | `src/i18n` | Arayüz metinleri |
-| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` arkadaki şehri, `public/city` içindeki iki resimden canvas ile kurar; `Player.tsx` videoları oynatır; `sound.ts` ortam ve kısa sesleri, `broadcast.ts` radyoyu çalar |
+| `src/ui` | React arayüzü. `scene.ts` ile `machine/` bilgisayarı Three.js ile, `City.tsx` arkadaki şehri, `public/city` içindeki iki resimden canvas ile kurar; `Player.tsx` videoları oynatır; `sound.ts` ortam ve kısa sesleri, `broadcast.ts` radyoyu çalar |
 | `tests/e2e` | Oyunu tarayıcıda oynayan testler; `story.spec.ts` ilk ekrandan son söze kadar bütün hikâyeyi bitirir |
 
 Kurallar tek bir fonksiyondan geçer: `reduce(durum, eylem)` yeni durumu ve olayları döndürür. Zaman da bir eylemdir (`tick`). Olaylar metin değil anahtar taşır; bu yüzden dil değişince shell'deki eski satırlar da çevrilir.
@@ -22,9 +22,12 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 ## Bilgisayar ve uygulamalar
 
 - **Bellek:** Her uygulama çalıştığı sürece bellek kullanır. Sığmayan uygulama açılmaz.
-- **İşlemci:** Katman geçme süresini böler. Kısa süre daha az iz demektir.
-- **Ethernet kartı:** İndirme süresini belirler (MB × 8 / Mb/sn).
-- **Anakart:** Takılabilecek en yüksek parça seviyesini belirler.
+- **Kasa:** Dört makine sırayla alınır: masaüstü (1 işlemci, 4 yuva), iş istasyonu (19. seviye; 2, 4), sunucu (34. seviye; 4, 8), kabin (50. seviye; 8, 16). Yeni kasa ilk parçalarıyla gelir. Eskisi ödenen paranın %40'ına sayılır, en çok yeni kasanın yarısı kadar.
+- **İşlemci:** Katman geçme süresini böler. Kısa süre daha az iz demektir. Aynı işteki n işlemci 1 + 0,7 × (n − 1) kat hızlıdır.
+- **Ethernet ve fiber:** İndirme süresini belirler (MB × 8 / Mb/sn). Dosya takılı en hızlı karttan iner; fiber daha hızlı ama daha gürültülüdür (0,5 yerine 0,8).
+- **Anakart:** Masaüstünde takılabilecek en yüksek parça seviyesini belirler. Öbür kasalarda tektir.
+- **Sığmayan sürüm satılmaz:** Tünel ile en büyük geçiş uygulaması birlikte belleğe sığmalıdır (`leastRam`). Yoksa parasız kalan oyuncu kilitlenirdi.
+- **Kapılar:** Bir katmanın 2-8 kapısı olabilir. Kapılar tek tek geçilir; Dağıtıcı açıkken işlemciler kapılara bölünür ve her kapı uygulamanın bir kopyası kadar bellek ister.
 - **Tünel** açık kaldıkça bağlantı sürer; diğer geçiş uygulamaları işi bitince kapanır. Yardımcılar açık kaldıkça çalışır.
 - Bağlıyken parça ve sürüm değiştirilemez.
 
@@ -42,26 +45,32 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 | 20 | NAC | Katman | Taklitçi |
 | 21 | Ara makine | Doğru makineye atlanmadan sonraki katman geçilmez, yanlışı 10 iz | Belgeleri okumak |
 | 22 | SIEM | 12 saniye içinde geçilen iki katmana 8 iz | Beklemek ya da Geciktirici |
+| 23 | Küme | Katmanın bütün kapıları 12-20 saniye içinde geçilmezse geçilenler yeniden kapanır | Çok işlemci, Dağıtıcı, Eşleyici |
 | 27 | Bekçi | Son işte kullanılan uygulamalar 1,5 kat iz bırakır | İki imza yenileme hakkı |
 | 29 | SOAR | İz eşiğinde 15 saniyede bağlantıyı keser | Az iz bırakmak, Oyalayıcı (45 sn) |
+| 36 | Yedek düğüm | Katmanlar arasında 25 saniye boş durulursa son katman yeniden kapanır | Uygulamaları önceden hazırlamak |
+| 43 | Hat kesici | İz eşiğinde indirmeyi 10 kat yavaşlatır | Çift Hat, az iz |
 
 ## Para
 
-- Bölüm ödülleri 100, 180, 320, 580, 1050 ve 1900 ₵. Topluluk görevi %75, sözleşme %40, tekrar oynanan iş %20 öder. Hikâye bitince sözleşmeler tam öder.
+- Bölüm ödülleri 100, 180, 320, 580, 1050, 1900, 4000, 6100 ve 8000 ₵. Topluluk görevi %75, sözleşme %40, tekrar oynanan iş %20 öder. Hikâye bitince sözleşmeler tam öder.
 - Yakalanmanın cezası ödülün %25'idir; bakiye sıfırın altına inmez.
 - Pazardaki araç her hikâye işinden sonra ödülün %25'i kadar satar, her satışta %10 değer kaybeder, yeni sürümle toparlar.
 - Her bölümün bir siparişi vardır ve ödülün yarısını öder.
-- `src/core/testkit.ts` içindeki otomatik oyuncu bütün hikâyeyi oynar. Hiç yakalanmayan oyuncunun ek işe ihtiyacı olmaz. Her görevde bir kez yakalanan ve aracını satmayan oyuncu bütün oyunda 6 ek iş yapar, en çok 4'ü arka arkaya gelir.
+- `src/core/testkit.ts` içindeki otomatik oyuncu bütün hikâyeyi oynar. Bir işi, 5 saniye fazla okuyunca da geçiyorsa geçmiş sayar. Hiç yakalanmayan oyuncu bütün oyunda 2 ek iş yapar. Her görevde bir kez yakalanan ve aracını satmayan oyuncu 20 ek iş yapar, en çok 4'ü arka arkaya gelir. Topluluğa giren ve aracını satan oyuncu 3 ek iş yapar.
 
 ## Tüyolar ve kayıt
 
-Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Aynı işte her yakalanmada bir tüyo daha açılır, üçüncüde çözüm yolu yazılır. Kazanılanlar tarayıcının `localStorage` alanına yazılır; açık bağlantı kaydedilmez. Prototipin kayıtları yeni hikâyedeki karşılığına taşınır.
+Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Aynı işte her yakalanmada bir tüyo daha açılır, üçüncüde çözüm yolu yazılır. Kazanılanlar tarayıcının `localStorage` alanına yazılır; açık bağlantı kaydedilmez. Eski kayıtlar yeni hikâyedeki karşılığına taşınır. Kayıt sürümü 3'tür: sürüm 2'de 33. görevi geçmiş kayıt 6. bölümün başına gelir; parası, uygulamaları ve parçaları kalır, uygulamaları sığmıyorsa makinesi bedava büyür.
 
 ## Varsayımlar
 
 - **Sınır 100, ilk görevlerde daha düşük.** Oyuncu yakalanma riskini en baştan hisseder.
 - **Radyo açık başlar.** İlk işte belleği doldurur ve kuralı öğretir. Yayını hoparlörden çalar; bellek için kapatılınca yayın cep radyosundan kısık sürer. Üç istasyon ve 11 parça `src/story/radio.ts` içindedir; iki parçada bir sunucu konuşur. Bağlantıda iz arttıkça radyo geri çekilir, gerilim müziği girer.
 - **Ses ve videoların adresi sürümlüdür.** Derleme `public` içindeki dosyaların özetini adrese ekler (`src/ui/media.ts`). Bir ses değişince adresi de değişir, tarayıcı eskisini önbellekten çalamaz.
+- **Çok kapılı katman zayıf yazılır.** Dört ve daha çok kapılı katmanın gücü bölümünkinden bir iki seviye düşüktür; yoksa tek başına iz sınırının yarısını doldurur.
+- **Her parça seviyesi farklı görünür.** `src/ui/machine/desk.ts` masaüstünü ve iş istasyonunu, `server.ts` sunucuyu ve kabini kurar; `kit.ts` ortak parçalardır. Yeni parça eklenince görünümü de eklenir.
+- **6, 7 ve 8. bölümlerin videoları konuşmasızdır.** Oyunun kendi makine sahneleriyle `tools/machine` içinde çizilir; bu yüzden makineler oyundakiyle aynıdır.
 - **Şehir iki resimdir.** `sicak.webp` olağan gece, `soguk.webp` Mizan'ın ışığı. İz oranı kadar pencere, hep aynı sırayla soğuğa döner. İlan panoları iki resimde aynıdır; değişirse `tools/city/grade.py` içindeki dikdörtgenler de değişmelidir.
 - **Arabirim neon camdır.** Renkler ve kesik köşeler `styles.css` başındaki değişkenlerdedir. Kesik köşe `clip-path` ile yapılır; bu yüzden düğmelerin odak çizgisi içeriden çizilir. Camgöbeği arabirim, kehribar oyuncu, soğuk beyaz Mizan, pembe kırmızı yalnız tehlikedir.
 - **Videolardaki ekran yazıları sonradan yazılır.** Blender ekranı yalnız ışıtır; `tools/video/screens.py` yazıyı, `compose.py` da yerini ve örtüşmesini çizer. Ara kareler uzaklık haritasıyla kurulur, bu yüzden yazı bükülmez.
