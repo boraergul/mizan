@@ -104,7 +104,7 @@ export function MapView() {
         <p>{t(session ? 'error.routeWhileConnected' : hint)}</p>
         <p className="mono">
           <span>{t('map.length', { seconds: trackSeconds(route) })}</span>
-          <span>{t('map.speed', { mbps: routeMbps(game.machine, route) })}</span>
+          <span>{t('map.speed', { speed: { mbps: routeMbps(game.machine, route) } })}</span>
           <span>
             {route.length
               ? t('map.ram', { ram: { gb: routeRam(route, apps) } })

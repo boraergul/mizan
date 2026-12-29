@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { appWord, commandWord, formatWord } from '../core/commands';
 import { appDefs, balance, formats, type Format } from '../core/content';
-import { currentMission, knownApps } from '../core/game';
-import { appRam, cpuGhz, netMbps, ramTotal, ramUsed, routeRam } from '../core/rules';
-import { atPivot, isInside, siemLeft } from '../core/session';
+import { copiesRam, currentMission, knownApps } from '../core/game';
+import { appRam, cpuCount, cpuGhz, netMbps, onFiber, ramTotal, ramUsed, routeRam } from '../core/rules';
+import { atPivot, failoverLeft, isInside, siemLeft, windowLeft } from '../core/session';
 import { useGame } from './context';
 
 const SAMPLES = 48;
@@ -31,7 +31,11 @@ export function Monitor() {
   const { machine, session, running, apps } = game;
   const task = session?.task ?? null;
   const total = ramTotal(machine);
-  const used = ramUsed(running, apps, game.route);
+  const copies = copiesRam(game);
+  const used = ramUsed(running, apps, game.route) + copies;
+  const cpus = cpuCount(machine);
+  const jobs = task?.kind === 'pass' ? task.gates : 1;
+  const cover = { synced: running.includes('esleyici') };
   const wobble = Math.sin(game.clock * 3) * 0.02;
   const cpu = (task?.kind === 'pass' ? 0.93 : task ? 0.2 : 0.05) + running.length * 0.01 + wobble;
   const mbps = task?.kind === 'download' ? session!.mbps : session ? 0.2 : 0;
@@ -40,7 +44,7 @@ export function Monitor() {
   const mission = currentMission(game);
   const processes = [
     { id: 'system' as const, ram: balance.systemRamMb },
-    ...running.map((id) => ({ id, ram: appRam(id, apps[id]) })),
+    ...running.map((id) => ({ id, ram: appRam(id, apps[id]) + (task?.kind === 'pass' && task.app === id ? copies : 0) })),
     ...(game.route.length ? [{ id: 'zincir' as const, ram: routeRam(game.route, apps) }] : []),
   ];
 
@@ -70,8 +74,15 @@ export function Monitor() {
                     <li className={state}>
                       <span>
                         {t(`layer.${layer.type}`)} <small>{t('target.level', { level: layer.level })}</small>
+                        {layer.gates > 1 && (
+                          <span className="gates" role="img" aria-label={t('target.gates', { gates: layer.gates })}>
+                            {Array.from({ length: layer.gates }, (_, n) => (
+                              <i key={n} className={session && (state === 'passed' || (state === 'now' && n < session.gatesDone)) ? 'open' : state === 'now' && task?.kind === 'pass' && n < session!.gatesDone + task.gates ? 'busy' : ''} />
+                            ))}
+                          </span>
+                        )}
                       </span>
-                      {state && !(pivot && session && atPivot(session)) && <em>{t(`target.${state}`)}</em>}
+                      {state && !(pivot && session && atPivot(session)) && <em>{state === 'now' && session!.gatesDone > 0 ? t('target.gatesOpen', { done: session!.gatesDone, gates: layer.gates, seconds: Math.ceil(windowLeft(session!, cover)) }) : t(`target.${state}`)}</em>}
                     </li>
                     </Fragment>
                   );
@@ -111,6 +122,23 @@ export function Monitor() {
                     </em>
                   </li>
                 )}
+                {mission.windowSeconds !== null && (
+                  <li className="watch">
+                    <span>{t('target.cluster', { seconds: mission.windowSeconds * (cover.synced ? balance.syncStretch : 1) })}</span>
+                  </li>
+                )}
+                {mission.failoverSeconds !== null && (
+                  <li className="watch">
+                    <span>{t('target.failover', { seconds: mission.failoverSeconds })}</span>
+                    <em>{session && failoverLeft(session) < Infinity ? t('target.failoverLeft', { seconds: Math.ceil(failoverLeft(session)) }) : t('target.failoverClear')}</em>
+                  </li>
+                )}
+                {mission.cutAt !== null && (
+                  <li className="watch">
+                    <span>{t('target.cutter', { limit: mission.cutAt })}</span>
+                    {session?.cut && <em>{t('target.cut')}</em>}
+                  </li>
+                )}
                 {mission.soarAt !== null && (
                   <li className="watch">
                     <span>{t('target.soar', { limit: mission.soarAt })}</span>
@@ -141,12 +169,21 @@ export function Monitor() {
       <section className="gauges">
         <div>
           <h3>{t('monitor.cpu')}</h3>
-          <p>{t('machine.value.islemci', { value: cpuGhz(machine) })}</p>
+          <p>{t('machine.value.islemci', { count: cpus, value: cpuGhz(machine) })}</p>
+          {cpus > 1 && (
+            <div className="cores" aria-hidden="true">
+              {Array.from({ length: cpus }, (_, n) => (
+                <i key={n} className={task?.kind === 'pass' ? `busy job-${n % jobs}` : task && n === 0 ? 'busy' : ''} />
+              ))}
+            </div>
+          )}
           <Spark value={cpu} />
         </div>
         <div>
-          <h3>{t('monitor.net')}</h3>
-          <p>{t('machine.value.ethernet', { value: mbps })}</p>
+          <h3>
+            {t('monitor.net')} {onFiber(machine) && <small>{t('monitor.fiber')}</small>}
+          </h3>
+          <p>{t('speed', { speed: { mbps } })}</p>
           <Spark value={mbps / netMbps(machine)} />
         </div>
       </section>
