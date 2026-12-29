@@ -194,8 +194,6 @@ if __name__ == '__main__':
                 encode.stdin.write(frame.tobytes())
                 if n == POSTER[video] * OUT:
                     cv2.imwrite(f'{out}/{video}.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 82])
-                if video == 'acilis' and n == OUT:
-                    cv2.imwrite(f'{out}/baslik.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 86])
                 n += 1
         encode.stdin.close()
         encode.wait()

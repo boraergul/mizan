@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import type { View } from '../core/commands';
 import { chapterNow, coverOf, currentMission, isInvited, levelOf, nextStep, openMissions, orderOf, type Action, type Param } from '../core/game';
 import { factionIds } from '../core/content';
@@ -141,7 +141,7 @@ export function App() {
       {phase === 'game' && !video && !epilogue && (
       <>
       <City share={share} connected={session !== null} />
-      <div className={`screen ${session ? 'online' : ''} ${share >= 0.7 || tracked !== null ? 'danger' : ''}`}>
+      <div className={`screen ${session ? 'online' : ''} ${share >= 0.7 || tracked !== null ? 'danger' : share >= 0.4 ? 'warm' : ''}`}>
         <header className="top">
           <h1>{t('app.name')}</h1>
           <p>{t('ui.level', { level: levelOf(game) })}</p>
@@ -174,6 +174,7 @@ export function App() {
             >
               {traceText}
             </p>
+            <div className="bar" style={{ '--share': `${Math.min(100, share * 100)}%` } as CSSProperties} aria-hidden="true" />
             <p>{session ? t('trace.time', { seconds: Math.floor(session.elapsed) }) : t('trace.idle')}</p>
           </section>
           {session && session.soar !== null && (

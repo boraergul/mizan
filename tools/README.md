@@ -20,7 +20,12 @@ python tools/video/compose.py /tmp/kare /tmp/derinlik public/video acilis imza d
 node tools/audio/lines.mjs > /tmp/metinler.json
 python tools/audio/voices.py /tmp/metinler.json public/voice <supertonic klasörü> <whisper klasörü>
 
-# 5. Oyun içi döngüler ve radyo parçaları (parça başına yaklaşık bir dakika)
+# 5. Oyunun arkasındaki şehir
+python tools/city/signs.py
+python tools/city/city.py game /tmp/sehir.png 22
+python tools/city/grade.py /tmp/sehir.png public/city
+
+# 6. Oyun içi döngüler ve radyo parçaları (parça başına yaklaşık bir dakika)
 python tools/audio/loops.py public/sound
 python tools/audio/radio.py public/sound/radio            # hepsi
 python tools/audio/radio.py public/sound/radio son-vapur  # yalnız bu parça
@@ -33,6 +38,7 @@ python tools/audio/radio.py public/sound/radio son-vapur  # yalnız bu parça
 | `video/depth.py` | Kameranın her karedeki yeri, uzaklık haritası, ekranların köşeleri |
 | `video/screens.py` | Ekranlarda akan yazılar |
 | `video/compose.py` | Ara kareler, ışıma, yağmur, gren, kapak resmi, kodlama |
+| `city/signs.py`, `city.py`, `grade.py` | Tabelalar, neon şehir ve sokak, oyunun sıcak ve soğuk şehir resimleri |
 | `audio/synth.py`, `score.py` | Ses üretimi ve videoların müziği |
 | `audio/voices.py` | Konuşmalar: kim hangi sesle, nerede konuşur |
 | `audio/radio.py` | Radyonun parçaları |

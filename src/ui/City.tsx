@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { media } from './media';
 
-type Pane = { x: number; y: number; w: number; h: number; order: number; warm: number };
-
-/** Aynı pencere boyutu her zaman aynı şehri çizer. */
+/** Aynı pencere boyutu her zaman aynı sırayla kararır. */
 function random(seed: number) {
   let s = seed;
   return () => {
@@ -11,64 +10,24 @@ function random(seed: number) {
   };
 }
 
-const depths = [
-  { color: '#17223f', top: [58, 118], width: [34, 70], pane: 2, gap: 7, lit: 0.16 },
-  { color: '#0f1830', top: [92, 158], width: [46, 96], pane: 3, gap: 9, lit: 0.26 },
-  { color: '#080e1e', top: [136, 196], width: [70, 140], pane: 4, gap: 12, lit: 0.34 },
-] as const;
+// Resmin ölçüsü, içindeki kulenin tepesi ve bir pencere büyüklüğündeki kareler (tools/city).
+const SIZE = { w: 1920, h: 1080 };
+const TOWER = { x: 982, y: 148 };
+const COLS = 160;
+const ROWS = 90;
 
-function drawCity(ctx: CanvasRenderingContext2D, w: number, h: number): { panes: Pane[]; tower: number } {
-  const rnd = random(4217);
-  const between = (a: number, b: number) => a + rnd() * (b - a);
-  const panes: Pane[] = [];
-  const tower = Math.round(w * 0.56);
+const rnd = random(4217);
+const cells = Array.from({ length: COLS * ROWS }, (_, i) => ({ order: rnd(), x: i % COLS, y: Math.floor(i / COLS) })).sort((a, b) => a.order - b.order);
+const cars = Array.from({ length: 9 }, () => ({ y: 0.1 + rnd() * 0.16, speed: (rnd() < 0.5 ? -1 : 1) * (14 + rnd() * 26), start: rnd(), size: 1.2 + rnd() * 1.4, red: rnd() < 0.5 }));
+const drops = Array.from({ length: 170 }, () => ({ x: rnd(), y: rnd(), z: 0.4 + rnd() ** 2 * 1.2 }));
 
-  const sky = ctx.createLinearGradient(0, 0, 0, 260);
-  sky.addColorStop(0, '#070b1a');
-  sky.addColorStop(0.6, '#1b2747');
-  sky.addColorStop(1, '#5a4a4a');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, w, h);
-  const glow = ctx.createRadialGradient(tower, 190, 10, tower, 190, w * 0.45);
-  glow.addColorStop(0, 'rgb(243 174 69 / 0.38)');
-  glow.addColorStop(1, 'rgb(243 174 69 / 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+const picture = (name: string) => {
+  const image = new Image();
+  image.src = media(`city/${name}.webp`);
+  return image;
+};
 
-  depths.forEach((d, depth) => {
-    // Mizan kulesi: şehrin en yüksek yapısı, arka sıranın önünde durur.
-    if (depth === 1) {
-      ctx.fillStyle = '#131d38';
-      ctx.beginPath();
-      ctx.moveTo(tower - 26, h);
-      ctx.lineTo(tower - 13, 66);
-      ctx.lineTo(tower + 13, 66);
-      ctx.lineTo(tower + 26, h);
-      ctx.fill();
-      ctx.fillRect(tower - 24, 62, 48, 7);
-      ctx.fillRect(tower - 1.5, 44, 3, 20);
-    }
-    for (let x = -20; x < w; ) {
-      const width = Math.round(between(d.width[0], d.width[1]));
-      const top = Math.round(between(d.top[0], d.top[1]));
-      ctx.fillStyle = d.color;
-      ctx.fillRect(x, top, width, h - top);
-      if (rnd() < 0.4) ctx.fillRect(x + width * between(0.2, 0.7), top - between(8, 22), 2, 24);
-      if (rnd() < 0.5) ctx.fillRect(x + width * 0.15, top - 7, width * between(0.2, 0.5), 8);
-      ctx.fillStyle = 'rgb(255 255 255 / 0.05)';
-      ctx.fillRect(x, top, width, 1);
-      for (let py = top + d.gap; py < h; py += d.gap + d.pane) {
-        for (let px = x + d.gap * 0.7; px < x + width - d.gap * 0.7; px += d.gap) {
-          panes.push({ x: px, y: py, w: d.pane, h: d.pane + 1.5, order: rnd(), warm: rnd() < d.lit ? between(0.35, 1) : 0 });
-        }
-      }
-      x += width + Math.round(between(-6, 10));
-    }
-  });
-  return { panes, tower };
-}
-
-/** Arka plandaki şehir: iz arttıkça pencereler Mizan'ın soğuk ışığına döner, kulenin ışığı seni arar. */
+/** Arka plandaki neon şehir: iz arttıkça pencereler Mizan'ın soğuk ışığına döner, kulenin ışığı seni arar. */
 export function City({ share, connected }: { share: number; connected: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef({ share, connected });
@@ -79,85 +38,99 @@ export function City({ share, connected }: { share: number; connected: boolean }
     const ctx = node?.getContext('2d');
     if (!node || !ctx) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const back = document.createElement('canvas');
+    const warm = picture('sicak');
+    const cold = picture('soguk');
     const lit = document.createElement('canvas');
-    let city: ReturnType<typeof drawCity> = { panes: [], tower: 0 };
-    let shown = '';
+    let turned = -1;
     let frame = 0;
     let last = -Infinity;
     let beam = 0;
+    let fit = { scale: 1, x: 0 };
 
-    const paintWindows = () => {
+    /** Yalnız değişen pencereler boyanır; iz azalınca şehir baştan kurulur. */
+    const paint = (share: number) => {
+      const target = Math.min(cells.length, Math.floor(share * cells.length));
+      if (target === turned) return false;
       const c = lit.getContext('2d')!;
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(back, 0, 0);
-      c.scale(node.width / innerWidth, node.width / innerWidth);
-      for (const p of city.panes) {
-        const cold = p.order < live.current.share;
-        if (!cold && !p.warm) continue;
-        c.fillStyle = cold ? '#e8f3ff' : `rgb(243 174 69 / ${p.warm})`;
-        c.fillRect(p.x, p.y, p.w, p.h);
+      if (turned < 0 || target < turned) {
+        c.drawImage(warm, 0, 0, SIZE.w, SIZE.h);
+        turned = 0;
       }
+      const w = SIZE.w / COLS;
+      const h = SIZE.h / ROWS;
+      for (; turned < target; turned++) {
+        const { x, y } = cells[turned]!;
+        c.drawImage(cold, x * w, y * h, w, h, x * w, y * h, w, h);
+      }
+      return true;
     };
 
     const resize = () => {
-      const ratio = Math.min(devicePixelRatio, 2);
-      for (const c of [node, back, lit]) {
-        c.width = innerWidth * ratio;
-        c.height = innerHeight * ratio;
-      }
-      const c = back.getContext('2d')!;
-      c.setTransform(ratio, 0, 0, ratio, 0, 0);
-      city = drawCity(c, innerWidth, innerHeight);
-      shown = '';
+      const ratio = Math.min(devicePixelRatio, 1.5);
+      node.width = innerWidth * ratio;
+      node.height = innerHeight * ratio;
+      const scale = Math.max(innerWidth / SIZE.w, innerHeight / SIZE.h);
+      fit = { scale, x: (innerWidth - SIZE.w * scale) / 2 };
       last = -Infinity;
+      if (still) turned = -1;
     };
 
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw);
-      if (time - last < 33) return;
+      if (time - last < 33 || !warm.complete || !cold.complete || !warm.naturalWidth || !cold.naturalWidth) return;
       last = time;
-      const key = String(Math.floor(live.current.share * 200));
-      if (key === shown && still) return;
-      if (key !== shown) paintWindows();
-      shown = key;
+      if (!paint(live.current.share) && still) return;
 
       const ratio = node.width / innerWidth;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(lit, 0, 0);
+      const { scale } = fit;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.drawImage(lit, fit.x, 0, SIZE.w * scale, SIZE.h * scale);
       const seconds = still ? 0 : time / 1000;
-      const { tower } = city;
 
-      beam += ((live.current.connected ? 1 : 0.25) - beam) * (still ? 1 : 0.05);
+      const tower = { x: fit.x + TOWER.x * scale, y: TOWER.y * scale };
+      beam += ((live.current.connected ? 1 : 0.35) - beam) * (still ? 1 : 0.05);
       const danger = live.current.share >= 0.7;
-      const angle = Math.sin(seconds * (danger ? 1.1 : 0.35)) * 1.25 + Math.PI / 2;
+      const angle = Math.sin(seconds * (danger ? 1.1 : 0.35)) * 1.25;
+      ctx.globalCompositeOperation = 'screen';
+      // Kenarı yumuşak ışık demeti: iç içe üç koni.
+      const light = ctx.createRadialGradient(tower.x, tower.y, 0, tower.x, tower.y, 760);
+      light.addColorStop(0, danger ? `rgb(255 61 110 / ${0.26 * beam})` : `rgb(200 235 255 / ${0.18 * beam})`);
+      light.addColorStop(1, 'rgb(200 235 255 / 0)');
+      ctx.fillStyle = light;
       for (const side of [angle, angle + Math.PI]) {
-        const light = ctx.createRadialGradient(tower, 56, 0, tower, 56, 700);
-        light.addColorStop(0, danger ? `rgb(255 107 94 / ${0.6 * beam})` : `rgb(232 243 255 / ${0.5 * beam})`);
-        light.addColorStop(1, 'rgb(232 243 255 / 0)');
-        ctx.fillStyle = light;
-        ctx.beginPath();
-        ctx.moveTo(tower, 56);
-        ctx.arc(tower, 56, 700, side - 0.07 - Math.PI / 2, side + 0.07 - Math.PI / 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = '#e8f3ff';
-      ctx.fillRect(tower - 4, 53, 8, 6);
-      if (!still) {
-        ctx.strokeStyle = 'rgb(190 210 240 / 0.16)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let i = 0; i < 110; i++) {
-          const x = (i * 97.3 + seconds * 30) % innerWidth;
-          const y = (i * 53.7 + seconds * (420 + (i % 5) * 60)) % innerHeight;
-          ctx.moveTo(x, y);
-          ctx.lineTo(x - 1.5, y + 13);
+        for (const width of [0.03, 0.06, 0.1]) {
+          ctx.beginPath();
+          ctx.moveTo(tower.x, tower.y);
+          ctx.arc(tower.x, tower.y, 760, side - width, side + width);
+          ctx.fill();
         }
-        ctx.stroke();
       }
+      if (!still) {
+        for (const car of cars) {
+          const span = innerWidth + 80;
+          const x = ((((car.start * span + seconds * car.speed) % span) + span) % span) - 40;
+          ctx.fillStyle = car.red ? 'rgb(255 80 90 / 0.9)' : 'rgb(230 245 255 / 0.9)';
+          ctx.fillRect(x, car.y * innerHeight + Math.sin(seconds * 0.4 + car.start * 9) * 3, car.size * 2.2, car.size);
+        }
+        ctx.lineWidth = 1;
+        for (const near of [false, true]) {
+          ctx.strokeStyle = near ? 'rgb(190 222 235 / 0.26)' : 'rgb(170 205 225 / 0.15)';
+          ctx.beginPath();
+          for (const d of drops) {
+            if (d.z > 1 !== near) continue;
+            const y = ((d.y + seconds * 0.75 * d.z) % 1.1) * innerHeight - 40;
+            const x = (d.x * 1.1 * innerWidth - (y / innerHeight) * 40 * d.z + innerWidth) % innerWidth;
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 3 * d.z, y + 26 * d.z);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
     };
 
+    lit.width = SIZE.w;
+    lit.height = SIZE.h;
     resize();
     frame = requestAnimationFrame(draw);
     addEventListener('resize', resize);

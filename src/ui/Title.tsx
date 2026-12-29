@@ -9,7 +9,7 @@ export function Title({ onContinue, onNew }: { onContinue: (() => void) | null; 
   const [asking, setAsking] = useState(false);
   return (
     <main className="title">
-      <div className="title-view" style={{ backgroundImage: `url(${media('video/baslik.jpg')})` }} aria-hidden="true" />
+      <div className="title-view" style={{ backgroundImage: `url(${media('city/sicak.webp')})` }} aria-hidden="true" />
       <div className="title-text">
         <h1>{t('app.name')}</h1>
         <p className="tagline">{t('title.tagline')}</p>

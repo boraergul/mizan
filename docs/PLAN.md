@@ -10,7 +10,7 @@ Hikâye, dünya ve tasarım gerekçeleri tasarım dokümanındadır. Bu dosya ko
 | `src/data` | Denge sayıları, donanım, uygulamalar, proxy'ler, siparişler |
 | `src/story` | Görevler, haberler, son sözler ve video yazıları, iki dilde |
 | `src/i18n` | Arayüz metinleri |
-| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` şehri canvas ile çizer; `Player.tsx` videoları oynatır; `sound.ts` ortam ve kısa sesleri, `broadcast.ts` radyoyu çalar |
+| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` arkadaki şehri, `public/city` içindeki iki resimden canvas ile kurar; `Player.tsx` videoları oynatır; `sound.ts` ortam ve kısa sesleri, `broadcast.ts` radyoyu çalar |
 | `tests/e2e` | Oyunu tarayıcıda oynayan testler; `story.spec.ts` ilk ekrandan son söze kadar bütün hikâyeyi bitirir |
 
 Kurallar tek bir fonksiyondan geçer: `reduce(durum, eylem)` yeni durumu ve olayları döndürür. Zaman da bir eylemdir (`tick`). Olaylar metin değil anahtar taşır; bu yüzden dil değişince shell'deki eski satırlar da çevrilir.
@@ -62,6 +62,8 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Sınır 100, ilk görevlerde daha düşük.** Oyuncu yakalanma riskini en baştan hisseder.
 - **Radyo açık başlar.** İlk işte belleği doldurur ve kuralı öğretir. Yayını hoparlörden çalar; bellek için kapatılınca yayın cep radyosundan kısık sürer. Üç istasyon ve 11 parça `src/story/radio.ts` içindedir; iki parçada bir sunucu konuşur. Bağlantıda iz arttıkça radyo geri çekilir, gerilim müziği girer.
 - **Ses ve videoların adresi sürümlüdür.** Derleme `public` içindeki dosyaların özetini adrese ekler (`src/ui/media.ts`). Bir ses değişince adresi de değişir, tarayıcı eskisini önbellekten çalamaz.
+- **Şehir iki resimdir.** `sicak.webp` olağan gece, `soguk.webp` Mizan'ın ışığı. İz oranı kadar pencere, hep aynı sırayla soğuğa döner. İlan panoları iki resimde aynıdır; değişirse `tools/city/grade.py` içindeki dikdörtgenler de değişmelidir.
+- **Arabirim neon camdır.** Renkler ve kesik köşeler `styles.css` başındaki değişkenlerdedir. Kesik köşe `clip-path` ile yapılır; bu yüzden düğmelerin odak çizgisi içeriden çizilir. Camgöbeği arabirim, kehribar oyuncu, soğuk beyaz Mizan, pembe kırmızı yalnız tehlikedir.
 - **Videolardaki ekran yazıları sonradan yazılır.** Blender ekranı yalnız ışıtır; `tools/video/screens.py` yazıyı, `compose.py` da yerini ve örtüşmesini çizer. Ara kareler uzaklık haritasıyla kurulur, bu yüzden yazı bükülmez.
 - **Sürekli gürültü tabanı olan ses kullanılmaz.** Yağmur tek tek damlalardan kurulur; Körfez FM parçalarında bant hışırtısı ve yağmur katmanı yoktur. Yağmurun sesi yalnız kendi kanalından gelir.
 - **Ses ayarları ayrı kanallardır.** Genel ses, radyo (%60), müzik, video konuşmaları, yağmur ve efektler ayrı ayarlanır (`src/ui/SoundPanel.tsx`); 11 parçadan istenen seçilir. Bağlantı sürerken pencere açılınca oyun duraklar.
