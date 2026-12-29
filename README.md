@@ -44,3 +44,5 @@ npm run dev
 Arayüz metinleri `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı anahtarlarla durur; hikâye metinleri görevin yanında `[Türkçe, İngilizce]` diye yazılır. Veriler açılışta şemayla doğrulanır.
 
 Kod yapısı, kurallar ve varsayımlar: [docs/PLAN.md](docs/PLAN.md)
+
+Videoların ve seslerin nasıl üretildiği: [tools/README.md](tools/README.md)
