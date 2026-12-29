@@ -33,6 +33,12 @@ export function Player({ id, onDone }: { id: string; onDone: () => void }) {
     });
   }, [info]);
 
+  // Videonun kendi sesi müzik kanalını, konuşmalar konuşma kanalını izler.
+  useEffect(() => {
+    if (video.current) video.current.volume = settings.master * settings.music;
+    if (voice.current) voice.current.volume = settings.master * settings.speech;
+  }, [info, settings]);
+
   useEffect(() => {
     if (paused) return;
     const step = 50;

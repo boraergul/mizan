@@ -317,6 +317,16 @@ dialog h3 { margin: 18px 0 6px; }
 details { margin-top: 16px; color: var(--quiet); }
 summary { cursor: pointer; }
 .dialog-actions { display: flex; gap: 10px; margin-top: 20px; }
+.sound-panel { width: min(640px, calc(100vw - 32px)); }
+.sound-panel > button { margin-top: 10px; }
+.sound-panel [aria-pressed='true'] { color: var(--amber); border-color: var(--amber); }
+.levels { display: grid; gap: 4px; margin-top: 14px; }
+.levels label { display: grid; grid-template-columns: 170px 1fr 48px; gap: 12px; align-items: center; min-height: 32px; }
+.levels input { width: 100%; accent-color: var(--amber); }
+.levels output { text-align: right; font-variant-numeric: tabular-nums; }
+.stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.stations section { display: grid; gap: 6px; align-content: start; }
+.stations button { text-align: left; }
 
 @media (max-width: 1200px) {
   .screen { grid-template-columns: 88px minmax(0, 1fr) 256px; }

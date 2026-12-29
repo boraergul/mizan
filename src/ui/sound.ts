@@ -10,7 +10,7 @@ const loops = ['yagmur', 'gerilim', 'tema'] as const;
 type Loop = (typeof loops)[number];
 const players = new Map<Loop, HTMLAudioElement>();
 let context: AudioContext | null = null;
-let enabled = false;
+let effects = 0;
 
 function player(name: Loop): HTMLAudioElement {
   let audio = players.get(name);
@@ -35,7 +35,7 @@ const notes: Record<Tone, readonly [frequency: number, start: number, length: nu
 };
 
 export function play(tone: Tone): void {
-  if (!enabled) return;
+  if (effects === 0) return;
   try {
     context ??= new AudioContext();
     if (context.state === 'suspended') void context.resume();
@@ -45,7 +45,7 @@ export function play(tone: Tone): void {
       const gain = context.createGain();
       osc.type = tone === 'key' ? 'square' : tone === 'bad' || tone === 'caught' ? 'sawtooth' : 'triangle';
       osc.frequency.value = frequency;
-      const loud = tone === 'key' ? 0.012 : 0.07;
+      const loud = (tone === 'key' ? 0.012 : 0.07) * effects;
       gain.gain.setValueAtTime(0, start + at);
       gain.gain.linearRampToValueAtTime(loud, start + at + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + at + length);
@@ -64,20 +64,22 @@ export function play(tone: Tone): void {
  */
 function mix(phase: string, game: GameState, settings: Settings): Record<Loop | 'radyo', number> {
   const { session } = game;
+  const { master, volume, ambience } = settings;
+  const score = master * settings.music;
   const share = session ? Math.min(1, traceOf(session) / session.traceLimit) : 0;
   const inGame = phase === 'game' && !game.scene;
-  const music = settings.radio && settings.volume > 0;
+  const music = settings.radio && volume > 0;
   const ended = phase === 'game' && game.scene === 'son' && !game.report;
   return {
-    yagmur: phase === 'video' ? 0 : inGame ? 0.22 : 0.35,
-    radyo: inGame && music ? settings.volume * (game.running.includes('radyo') ? 0.8 : 0.45) * (1 - share * 0.6) : 0,
-    gerilim: inGame && session && !game.paused ? (music ? Math.max(0, share - 0.4) * 0.8 : 0.12 + share * 0.45) : 0,
-    tema: phase === 'title' || phase === 'login' || ended ? 0.4 : 0,
+    yagmur: (phase === 'video' ? 0 : inGame ? 0.22 : 0.35) * master * ambience,
+    radyo: inGame && music ? master * volume * (game.running.includes('radyo') ? 0.8 : 0.45) * (1 - share * 0.6) : 0,
+    gerilim: inGame && session && !game.paused ? score * (music ? Math.max(0, share - 0.4) * 0.8 : 0.12 + share * 0.45) : 0,
+    tema: phase === 'title' || phase === 'login' || ended ? score * 0.4 : 0,
   };
 }
 
 export function useSound(phase: 'title' | 'login' | 'video' | 'game', game: GameState, settings: Settings): void {
-  enabled = settings.sound;
+  effects = settings.sound ? settings.master * settings.effects : 0;
   const latest = useRef({ phase, game, settings });
   latest.current = { phase, game, settings };
 

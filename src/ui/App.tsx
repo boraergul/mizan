@@ -150,7 +150,7 @@ export function App() {
             {t('ui.credits')} <strong data-testid="credits">{game.credits.toLocaleString(locale)} ₵</strong>
           </p>
           <div className="top-actions">
-            <Options />
+            <Options inGame />
             <button type="button" disabled={game.session !== null} onClick={() => setPhase('title')}>
               {t('title.menu')}
             </button>

@@ -42,6 +42,12 @@ export function skip(chosen = false): void {
   load({ station, track, ident: talks ? station.idents[((at - 1) / 2) % station.idents.length]! : null });
 }
 
+/** Oyuncunun listeden seçtiği parça; istasyon o parçadan sürer. */
+export function pick(station: Station, index: number): void {
+  position.set(station.id, index);
+  load({ station, track: station.tracks[index]!, ident: null });
+}
+
 function tune(id: string): void {
   if (current?.station.id === id) return;
   const station = stationOf(id);

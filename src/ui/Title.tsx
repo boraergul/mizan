@@ -33,7 +33,7 @@ export function Title({ onContinue, onNew }: { onContinue: (() => void) | null; 
       </div>
       <footer>
         <div className="title-options">
-          <Options captions />
+          <Options />
         </div>
         <p>{t('title.fiction')}</p>
       </footer>

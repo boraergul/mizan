@@ -2,22 +2,28 @@ import { useEffect, useState } from 'react';
 import type { Locale } from '../core/commands';
 import { readItem, writeItem } from './storage';
 
-export type Settings = { locale: Locale; sound: boolean; captions: boolean; radio: boolean; station: string; volume: number };
+/** Ses kanalları 0-1 arasıdır; hepsi `master` ile çarpılır. `volume` radyonun kendi düzeyidir. */
+export const channels = ['master', 'volume', 'music', 'speech', 'ambience', 'effects'] as const;
+export type Channel = (typeof channels)[number];
+export type Settings = { locale: Locale; sound: boolean; captions: boolean; radio: boolean; station: string } & Record<Channel, number>;
 
 const KEY = 'kod-adi-ayar';
+export const levels: Record<Channel, number> = { master: 1, volume: 0.6, music: 1, speech: 1, ambience: 1, effects: 1 };
 
 function load(): Settings {
-  const fresh: Settings = { locale: 'tr', sound: true, captions: true, radio: true, station: 'korfez', volume: 0.6 };
+  const fresh: Settings = { locale: 'tr', sound: true, captions: true, radio: true, station: 'korfez', ...levels };
   try {
     const saved = JSON.parse(readItem(KEY) ?? '{}') as Partial<Settings>;
-    return {
+    const settings: Settings = {
+      ...fresh,
       locale: saved.locale === 'en' ? 'en' : 'tr',
       sound: saved.sound ?? fresh.sound,
       captions: saved.captions ?? fresh.captions,
       radio: saved.radio ?? fresh.radio,
       station: saved.station ?? fresh.station,
-      volume: typeof saved.volume === 'number' ? Math.min(1, Math.max(0, saved.volume)) : fresh.volume,
     };
+    for (const c of channels) if (typeof saved[c] === 'number') settings[c] = Math.min(1, Math.max(0, saved[c]));
+    return settings;
   } catch {
     return fresh;
   }

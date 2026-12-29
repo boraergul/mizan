@@ -62,6 +62,7 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Sınır 100, ilk görevlerde daha düşük.** Oyuncu yakalanma riskini en baştan hisseder.
 - **Radyo açık başlar.** İlk işte belleği doldurur ve kuralı öğretir. Yayını hoparlörden çalar; bellek için kapatılınca yayın cep radyosundan kısık sürer. Üç istasyon ve 11 parça `src/story/radio.ts` içindedir; iki parçada bir sunucu konuşur. Bağlantıda iz arttıkça radyo geri çekilir, gerilim müziği girer.
 - **Ses ve videoların adresi sürümlüdür.** Derleme `public` içindeki dosyaların özetini adrese ekler (`src/ui/media.ts`). Bir ses değişince adresi de değişir, tarayıcı eskisini önbellekten çalamaz.
+- **Ses ayarları ayrı kanallardır.** Genel ses, radyo (%60), müzik, video konuşmaları, yağmur ve efektler ayrı ayarlanır (`src/ui/SoundPanel.tsx`); 11 parçadan istenen seçilir. Bağlantı sürerken pencere açılınca oyun duraklar.
 - **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
 - **Topluluğa giriş iki yakın seçim ister** ve üyelik ancak bölüm başında değişir.

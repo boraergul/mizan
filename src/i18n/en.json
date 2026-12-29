@@ -520,5 +520,17 @@
   "radio.station": "Station",
   "radio.next": "Next track",
   "radio.volume": "Radio volume",
-  "radio.host": "The host is talking"
+  "radio.host": "The host is talking",
+  "sound.title": "Sound settings",
+  "sound.all": "All sound",
+  "sound.master": "Master volume",
+  "sound.volume": "Radio",
+  "sound.music": "Game and video music",
+  "sound.speech": "Video dialogue",
+  "sound.ambience": "Rain",
+  "sound.effects": "Effects",
+  "sound.tracks": "Radio tracks",
+  "sound.radioLater": "The radio starts once you log in. You choose stations and tracks inside the game.",
+  "sound.done": "Done",
+  "sound.reset": "Reset to default"
 }
