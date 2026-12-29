@@ -14,6 +14,7 @@ import OpenEXR
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../audio'))
 from render_times import FPS, SECONDS  # noqa: E402
 from score import soundtrack  # noqa: E402
+from cityshot import CityShot  # noqa: E402
 from screens import Screen  # noqa: E402
 
 W, H, OUT = 1280, 720, 24
@@ -21,7 +22,7 @@ VIDEOS = {
     'acilis': 'a1 a2 a3 a4 a5 a6', 'imza': 'i1 i2', 'dun': 'd1 d2 d3', 'satilik': 's1 s2', 'emir': 'e1 e2',
     'bekci': 'b1 b2 b3', 'finalsehir': 'f1 f2 f3 f4', 'finaldeniz': 'g1 g2 g3 g4',
 }
-OUTDOOR = {'a1', 'a4', 'd1', 'd2', 'e1', 'f2', 'f3', 'f4', 'g3'}
+OUTDOOR = {'a1', 'a4', 'd1', 'd2', 'e1', 'f2', 'f3'}
 POSTER = {'acilis': 5, 'imza': 20, 'dun': 9, 'satilik': 7, 'emir': 12, 'bekci': 27, 'finalsehir': 22, 'finaldeniz': 27}
 grid = np.stack(np.meshgrid(np.arange(960), np.arange(540)), 2).astype(np.float32)
 flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
@@ -148,6 +149,11 @@ def large(img):
 
 def shot(folder, depth, name):
     seconds, fps = SECONDS[name], FPS[name]
+    if os.path.exists(f'{folder}/{name}/sehir.json'):
+        city, total = CityShot(folder, name), seconds * OUT
+        for k in range(total):
+            yield finish(city.frame(k), k, name in OUTDOOR, min(1, (k + 1) / (OUT * 0.5), (total - k) / (OUT * 0.5)))
+        return
     frames = [cv2.imread(f'{folder}/{name}/{k:04d}.png') for k in range(seconds * fps + 1)]
     if os.path.exists(f'{depth}/{name}/bilgi.json'):
         space, cache = Space(f'{depth}/{name}', seconds), {}

@@ -59,3 +59,14 @@ vertical('v_otel','OTEL',PINK); vertical('v_cay','ÇAYEVİ',AMB); vertical('v_ta
 flat('h_kirtasiye','LİMAN KIRTASİYE',AMB); flat('h_firin','TAŞ FIRIN',(255,225,180),(110,30,8)); flat('h_kablo','KABLO & ÇİP',TEAL); flat('h_kasa','KASA ALINIR',PINK,sub='SORU SORULMAZ'); flat('h_acik','AÇIK',RED); flat('h_mizan','MİZAN',(10,20,30),(215,235,255)); flat('h_plak','PLAK · KASET',VIO); flat('h_lokanta','LOKANTA',(255,90,60))
 eye('b_goz'); fm('b_fm'); cola('b_corba')
 flat('h_vapur','SON VAPUR',TEAL,sub='23:40 · 3. İSKELE',sc=COLD); flat('h_muze','HAFIZA MÜZESİ',VIO,sub='HATIRLAMAK SERBEST',sc=PINK)
+
+def ferry(name):
+    """Mizan'dan önceki ve sonraki şehrin panosu: vapur."""
+    W,H=1100,1500; g=Image.new('RGB',(W,H),(4,20,26)); d=ImageDraw.Draw(g)
+    d.ellipse((330,170,770,610),fill=(255,170,70)); d.rectangle((0,560,W,H),fill=(4,20,26))
+    d.polygon([(170,700),(930,700),(840,840),(260,840)],fill=(225,242,255)); d.rectangle((330,590,770,690),fill=(120,235,230)); d.rectangle((500,470,590,590),fill=(255,70,60))
+    for k in range(4): d.arc((60+k*245,850,310+k*245,960),180,360,fill=(30,230,220),width=12)
+    for t,y,s in (('KÖRFEZ',1010,190),('VAPURLARI',1210,140)):
+        f=font(s); d.text(((W-d.textlength(t,font=f))/2,y),t,font=f,fill=(225,242,255))
+    g.save(f'{OUT}/{name}.png')
+ferry('b_vapur')
