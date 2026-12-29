@@ -47,14 +47,11 @@ export function Player({ id, onDone }: { id: string; onDone: () => void }) {
   }, [failed, info, time]);
 
   const now = info?.cues.filter((c) => time >= c.from && time < c.to) ?? [];
-  const speech = now.find((c) => c.voice);
-  const line = speech?.voice ?? null;
+  const line = now.find((c) => c.voice)?.voice ?? null;
   useEffect(() => {
     const audio = voice.current;
     if (!audio || !line) return;
     audio.src = `./voice/${locale}/${line}.mp3`;
-    // Telsiz sesi sıkıştırılmıştır, aynı ayarda meydan hoparlöründen yüksek duyulur.
-    audio.volume = speech?.who === 'deniz' ? 0.55 : 0.9;
     audio.play().catch(() => {});
     // Dil video sırasında değişirse söz baştan başlamaz; sıradaki sözden itibaren değişir.
   }, [line]);

@@ -103,7 +103,7 @@
   "event.started.kirici": "The cracker is trying passwords. It uses {ram} of memory.",
   "event.started.temizleyici": "The cleaner is wiping the entry logs. It uses {ram} of memory.",
   "event.started.susturucu": "Silencer on. Running work leaves less trace. It uses {ram} of memory.",
-  "event.started.radyo": "Radio on: Körfez FM. It uses {ram} of memory.",
+  "event.started.radyo": "Radio on speakers. Using {ram} of memory.",
   "event.killed": "{app} closed. {ram} of memory freed.",
   "event.passedStays": "{app} is open. Layer passed.",
   "event.passedClosed": "{app} finished and closed. Layer passed.",
@@ -164,7 +164,7 @@
   "apps.about.kirici": "Passes the identity layer. Closes when it is done.",
   "apps.about.temizleyici": "Passes the logging layer. Closes when it is done.",
   "apps.about.susturucu": "While it is open, running work leaves 40% less trace.",
-  "apps.about.radyo": "Körfez FM. Useless, but it makes the night nicer.",
+  "apps.about.radyo": "Plays the broadcast on speakers. If you close it, your pocket radio carries on, quieter.",
   "apps.ram": "{ram} memory",
   "apps.develop": "Write version {version}: {price} ₵",
   "apps.change": "{faster}× as powerful, {ram} memory",
@@ -514,5 +514,11 @@
   "level.29": "New defence: SOAR. You can now write Staller.",
   "level.34": "Chapter 6: Ground Zero. The Keeper is on your side now.",
   "level.41": "The story ends here, but the city goes on. There is no end to the contracts.",
-  "level.more": "A new job has arrived."
+  "level.more": "A new job has arrived.",
+  "radio.title": "Radio",
+  "radio.power": "Turn the radio on or off",
+  "radio.station": "Station",
+  "radio.next": "Next track",
+  "radio.volume": "Radio volume",
+  "radio.host": "The host is talking"
 }

@@ -137,3 +137,14 @@ def save(x, path, peak=0.8, kbps=112):
     codec = ['-c:a', 'libmp3lame', '-b:a', f'{kbps}k'] if path.endswith('.mp3') else []
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1]), '-i', '-', *codec, path],
                    input=x.astype(np.float32).tobytes(), check=True)
+
+
+def loud(x, path, lufs=-16, kbps=128):
+    """Bütün kayıtlar aynı yükseklikte duyulsun diye LUFS ölçüsüne göre kaydeder."""
+    raw = ['-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1]), '-i', '-']
+    x = (x / max(1e-9, np.abs(x).max()) * 0.9).astype(np.float32)
+    seen = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *raw, '-af', 'ebur128', '-f', 'null', '-'], input=x.tobytes(), capture_output=True, check=True)
+    now = float(seen.stderr.decode().rsplit('I:', 1)[1].split()[0])
+    now = now if now > -70 else -20.0
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *raw, '-af', f'volume={lufs - now}dB,alimiter=limit=0.9:level=0',
+                    '-c:a', 'libmp3lame', '-b:a', f'{kbps}k', path], input=x.tobytes(), check=True)

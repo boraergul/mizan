@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { GameState } from '../core/game';
 import { traceOf } from '../core/session';
+import { driveRadio, stopRadio } from './broadcast';
+import type { Settings } from './settings';
 
 /** Döngüler dosyadan, kısa sesler tarayıcının kendi ses üretecinden gelir. */
-const loops = ['yagmur', 'radyo', 'gerilim', 'tema'] as const;
+const loops = ['yagmur', 'gerilim', 'tema'] as const;
 type Loop = (typeof loops)[number];
 const players = new Map<Loop, HTMLAudioElement>();
 let context: AudioContext | null = null;
@@ -55,24 +57,28 @@ export function play(tone: Tone): void {
   }
 }
 
-/** Radyo uygulaması açıkken müzik çalar; bağlantıda iz arttıkça gerilim yükselir. */
-function mix(phase: string, game: GameState): Record<Loop, number> {
+/**
+ * Radyo uygulaması yayını hoparlörden çalar; bellek için kapatılınca yayın cep radyosundan kısık sürer.
+ * Bağlantıda iz arttıkça radyo geri çekilir, gerilim yükselir.
+ */
+function mix(phase: string, game: GameState, settings: Settings): Record<Loop | 'radyo', number> {
   const { session } = game;
   const share = session ? Math.min(1, traceOf(session) / session.traceLimit) : 0;
   const inGame = phase === 'game' && !game.scene;
+  const music = settings.radio && settings.volume > 0;
   const ended = phase === 'game' && game.scene === 'son' && !game.report;
   return {
     yagmur: phase === 'video' ? 0 : inGame ? 0.22 : 0.35,
-    radyo: inGame && game.running.includes('radyo') && !game.paused ? 0.3 * (session ? 0.5 : 1) : 0,
-    gerilim: inGame && session && !game.paused ? 0.12 + share * 0.45 : 0,
+    radyo: inGame && music ? settings.volume * (game.running.includes('radyo') ? 0.8 : 0.45) * (1 - share * 0.6) : 0,
+    gerilim: inGame && session && !game.paused ? (music ? Math.max(0, share - 0.4) * 0.8 : 0.12 + share * 0.45) : 0,
     tema: phase === 'title' || phase === 'login' || ended ? 0.4 : 0,
   };
 }
 
-export function useSound(phase: 'title' | 'login' | 'video' | 'game', game: GameState, on: boolean): void {
-  enabled = on;
-  const latest = useRef({ phase, game, on });
-  latest.current = { phase, game, on };
+export function useSound(phase: 'title' | 'login' | 'video' | 'game', game: GameState, settings: Settings): void {
+  enabled = settings.sound;
+  const latest = useRef({ phase, game, settings });
+  latest.current = { phase, game, settings };
 
   // Tarayıcı sesi ancak oyuncu bir şeye bastıktan sonra açar.
   useEffect(() => {
@@ -82,10 +88,12 @@ export function useSound(phase: 'title' | 'login' | 'video' | 'game', game: Game
     addEventListener('keydown', touch, { once: true });
     const timer = setInterval(() => {
       if (!touched) return;
-      const { phase, game, on } = latest.current;
-      const target = mix(phase, game);
+      const { phase, game, settings } = latest.current;
+      const on = settings.sound && !document.hidden;
+      const target = mix(phase, game, settings);
+      driveRadio(on ? target.radyo : 0, settings.station, settings.locale);
       for (const name of loops) {
-        const goal = on && !document.hidden ? target[name] : 0;
+        const goal = on ? target[name] : 0;
         if (goal === 0 && !players.has(name)) continue;
         const audio = player(name);
         audio.volume = Math.min(1, Math.max(0, audio.volume + Math.max(-0.04, Math.min(0.04, goal - audio.volume))));
@@ -98,6 +106,7 @@ export function useSound(phase: 'title' | 'login' | 'video' | 'game', game: Game
       removeEventListener('pointerdown', touch);
       removeEventListener('keydown', touch);
       for (const audio of players.values()) audio.pause();
+      stopRadio();
     };
   }, []);
 

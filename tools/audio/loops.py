@@ -1,7 +1,7 @@
-"""Oyunun döngüleri: yağmur, tema, radyo ve bağlantı gerilimi. python loops.py <çıktı klasörü>"""
+"""Oyunun döngüleri: yağmur, tema ve bağlantı gerilimi. python loops.py <çıktı klasörü>"""
 import sys
 import numpy as np
-from synth import SR, bass, boom, hat, kick, looped, note, pad, place, pluck, rain, reverb, rng, save, snare
+from synth import SR, bass, hat, kick, looped, note, pad, place, pluck, rain, reverb, save
 
 out = sys.argv[1]
 
@@ -34,35 +34,6 @@ for start, gain in ((0, 0.34), (12, 0.34), (24, 0.4), (36, 0.3)):
         if start == 24:
             place(t, pluck(note(name) * 2, 3), start + at + 0.38, 0.1)
 save(looped(reverb(t, 4, 0.55), L), f'{out}/tema.mp3', 0.7, 112)
-
-# Körfez FM: yavaş ritim, sıcak akorlar, plak cızırtısı.
-beat = 60 / 76
-L = 32 * beat
-t = empty(L)
-song = [chord('D3', 'A3', 'C4', 'F4'), chord('G2', 'B3', 'D4', 'F4'), chord('C3', 'G3', 'B3', 'E4'), chord('A2', 'G3', 'C4', 'E4')]
-line = ['A4', None, 'C5', 'D5', None, 'F5', 'E5', None, 'D5', None, 'B4', 'D5', None, 'C5', 'A4', None]
-for bar in range(8):
-    at, notes = bar * 4 * beat, song[bar % 4]
-    for hit in (0, 1.75):
-        for i, f in enumerate(notes):
-            place(t, pluck(f, 2.2, 0.8), at + hit * beat + i * 0.012, 0.16)
-    place(t, bass(notes[0] / (2 if notes[0] > 120 else 1), beat * 1.4), at, 0.42)
-    place(t, bass(notes[0] / (2 if notes[0] > 120 else 1), beat * 0.6), at + 2.5 * beat, 0.34)
-    for k in (0, 2.5):
-        place(t, kick(), at + k * beat, 0.55)
-    for s in (1, 3):
-        place(t, snare(), at + s * beat, 0.16)
-    for h in range(8):
-        place(t, hat(), at + (h * 0.5 + (0.07 if h % 2 else 0)) * beat, 0.07 if h % 2 else 0.1)
-    if bar % 4 != 3:
-        for i in range(4):
-            name = line[(bar % 4) * 4 + i]
-            if name:
-                place(t, pluck(note(name), 2, 1.2), at + (i + (0.5 if bar > 3 else 0)) * beat, 0.17)
-x = looped(reverb(t, 1.4, 0.22), L)
-crackle = np.zeros(len(x))
-crackle[rng.integers(0, len(x), int(L * 7))] = rng.uniform(-0.09, 0.09, int(L * 7))
-save(x + crackle[:, None], f'{out}/radyo.mp3', 0.75, 112)
 
 # Gerilim: nabız ve yarım ses sürtünen ped.
 beat = 60 / 96

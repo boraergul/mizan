@@ -10,7 +10,7 @@ Hikâye, dünya ve tasarım gerekçeleri tasarım dokümanındadır. Bu dosya ko
 | `src/data` | Denge sayıları, donanım, uygulamalar, proxy'ler, siparişler |
 | `src/story` | Görevler, haberler, son sözler ve video yazıları, iki dilde |
 | `src/i18n` | Arayüz metinleri |
-| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` şehri canvas ile çizer; `Player.tsx` videoları oynatır; `sound.ts` müziği ve kısa sesleri çalar |
+| `src/ui` | React arayüzü. `scene.ts` bilgisayarı Three.js ile, `City.tsx` şehri canvas ile çizer; `Player.tsx` videoları oynatır; `sound.ts` ortam ve kısa sesleri, `broadcast.ts` radyoyu çalar |
 | `tests/e2e` | Oyunu tarayıcıda oynayan testler; `story.spec.ts` ilk ekrandan son söze kadar bütün hikâyeyi bitirir |
 
 Kurallar tek bir fonksiyondan geçer: `reduce(durum, eylem)` yeni durumu ve olayları döndürür. Zaman da bir eylemdir (`tick`). Olaylar metin değil anahtar taşır; bu yüzden dil değişince shell'deki eski satırlar da çevrilir.
@@ -60,7 +60,7 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 ## Varsayımlar
 
 - **Sınır 100, ilk görevlerde daha düşük.** Oyuncu yakalanma riskini en baştan hisseder.
-- **Radyo açık başlar.** İlk işte belleği doldurur ve kuralı öğretir; açıkken müziği de o çalar.
+- **Radyo açık başlar.** İlk işte belleği doldurur ve kuralı öğretir. Yayını hoparlörden çalar; bellek için kapatılınca yayın cep radyosundan kısık sürer. Üç istasyon ve 11 parça `src/story/radio.ts` içindedir; iki parçada bir sunucu konuşur. Bağlantıda iz arttıkça radyo geri çekilir, gerilim müziği girer.
 - **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
 - **Topluluğa giriş iki yakın seçim ister** ve üyelik ancak bölüm başında değişir.
