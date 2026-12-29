@@ -46,6 +46,9 @@ const appWords: Record<AppId, Words> = {
   cevirici: { tr: 'cevirici', en: 'encoder' },
   geciktirici: { tr: 'geciktirici', en: 'delayer' },
   oyalayici: { tr: 'oyalayici', en: 'staller' },
+  dagitici: { tr: 'dagitici', en: 'spreader' },
+  cifthat: { tr: 'cifthat', en: 'twinline' },
+  esleyici: { tr: 'esleyici', en: 'syncer' },
   sessizkirici: { tr: 'sessizkirici', en: 'quietcracker' },
   ikili: { tr: 'ikili', en: 'double' },
   fisilti: { tr: 'fisilti', en: 'whisper' },
@@ -53,10 +56,12 @@ const appWords: Record<AppId, Words> = {
   radyo: { tr: 'radyo', en: 'radio' },
 };
 const partWords: Record<PartId, Words> = {
+  kasa: { tr: 'kasa', en: 'case' },
   anakart: { tr: 'anakart', en: 'board' },
   islemci: { tr: 'islemci', en: 'cpu' },
   bellek: { tr: 'bellek', en: 'ram' },
   ethernet: { tr: 'ethernet', en: 'network' },
+  fiber: { tr: 'fiber', en: 'fiber' },
 };
 
 const formatWords: Record<Format, Words> = {

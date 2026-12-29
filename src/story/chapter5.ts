@@ -14,10 +14,10 @@ export const chapter5 = [
     wrong: ['İndi ama sekiz saniyelik kesinti bu hatta olmamış. Teknisyenin notuna bak.', 'Downloaded, but the eight-second cut was not on this line. Check the technician’s note.'],
     files: [
       ['teknisyen.txt', 0.1, ['Kesinti 02:14’te, 8 saniye.\nO saatte ameliyathane ve yoğun bakım etkilendi, acil etkilenmedi.\nAcil kuzey hattında. Ameliyathane batı ve çekirdek hatlarında, yoğun bakım yalnızca çekirdekte.', 'The cut was at 02:14, for 8 seconds.\nThe operating rooms and intensive care were hit. Emergency was not.\nEmergency is on the north line. The operating rooms are on west and core, intensive care only on core.']],
-      ['hat-kuzey.log', 60, ['02:14  normal', '02:14  normal']],
-      ['hat-bati.log', 60, ['02:14  normal', '02:14  normal']],
-      ['hat-cekirdek.log', 60, ['02:14:03  gerilim 0\n02:14:11  gerilim normal\nkaynak: mizan, planlı', '02:14:03  voltage 0\n02:14:11  voltage normal\nsource: mizan, planned']],
-      ['hat-yedek.log', 60, ['02:14  devreye girmedi', '02:14  did not start']],
+      ['hat-kuzey.log', 1800, ['02:14  normal', '02:14  normal']],
+      ['hat-bati.log', 1800, ['02:14  normal', '02:14  normal']],
+      ['hat-cekirdek.log', 1800, ['02:14:03  gerilim 0\n02:14:11  gerilim normal\nkaynak: mizan, planlı', '02:14:03  voltage 0\n02:14:11  voltage normal\nsource: mizan, planned']],
+      ['hat-yedek.log', 1800, ['02:14  devreye girmedi', '02:14  did not start']],
     ],
     goal: 'hat-cekirdek.log', clue: 'teknisyen.txt',
   }),
@@ -33,14 +33,14 @@ export const chapter5 = [
     wrong: ['İndi ama bu Bekçi’nin çizelgesi değil. Geceleri 03:00’te gelen kim?', 'Downloaded, but this is not the Keeper’s schedule. Who arrives at 03:00 every night?'],
     files: [
       ['girisler.txt', 0.1, ['kart W-01  09:00\nkart W-02  18:30\nkart W-03  03:00, her gece', 'card W-01  09:00\ncard W-02  18:30\ncard W-03  03:00, every night']],
-      ['cizelge-w01.xls', 60, ['Yönetici. Golf günleri işaretli.', 'Director. Golf days marked.']],
-      ['cizelge-w02.xls', 60, ['Temizlik.', 'Cleaning.']],
-      ['cizelge-w03.xls', 60, ['Bekçi. 365 gece. Not: “Kahve değil, çay. İki kupa.”', 'The Keeper. 365 nights. Note: “Tea, not coffee. Two mugs.”']],
+      ['cizelge-w01.xls', 1800, ['Yönetici. Golf günleri işaretli.', 'Director. Golf days marked.']],
+      ['cizelge-w02.xls', 1800, ['Temizlik.', 'Cleaning.']],
+      ['cizelge-w03.xls', 1800, ['Bekçi. 365 gece. Not: “Kahve değil, çay. İki kupa.”', 'The Keeper. 365 nights. Note: “Tea, not coffee. Two mugs.”']],
     ],
     goal: 'cizelge-w03.xls', clue: 'girisler.txt',
   }),
   job({
-    id: 'trafo', chapter: 5, host: 'dogu-hatti', address: '198.51.100.55', at: [92, 50], layers: [5, 4, 5, 4, 5], edr: 4, alarm: 28, bekci: true, waf: 'hex',
+    id: 'trafo', chapter: 5, host: 'dogu-hatti', address: '198.51.100.55', at: [92, 50], layers: [5, 4, 5, 4, 5], gates: [1, 1, 2, 1, 1], window: 20, edr: 4, alarm: 28, bekci: true, waf: 'hex',
     from: ['Cem Aras', 'Cem Aras'],
     subject: ['Mahalle sırayla kararıyor', 'The districts go dark in turn'],
     body: [
@@ -51,10 +51,10 @@ export const chapter5 = [
     wrong: ['İndi ama bu gecenin planı değil. Kararan yerlerin sırasını izle.', 'Downloaded, but this is not tonight’s plan. Follow the order of the districts.'],
     files: [
       ['sira.txt', 0.1, ['Deneme sırası: 2, 3, 1, 4\n1 Sahil   2 Tersane   3 Hal   4 Çarşı', 'Test order: 2, 3, 1, 4\n1 Shore   2 Shipyard   3 Wholesale market   4 Market Street']],
-      ['plan-1.pdf', 64, ['Sahil, 8 sn, yapıldı', 'Shore, 8 s, done']],
-      ['plan-2.pdf', 64, ['Tersane, 8 sn, yapıldı', 'Shipyard, 8 s, done']],
-      ['plan-3.pdf', 64, ['Hal, 8 sn, yapıldı', 'Wholesale market, 8 s, done']],
-      ['plan-4.pdf', 64, ['Çarşı, 8 sn, bu gece\namaç: eski kopyanın yerini bulmak', 'Market Street, 8 s, tonight\npurpose: to locate the old copy']],
+      ['plan-1.pdf', 1920, ['Sahil, 8 sn, yapıldı', 'Shore, 8 s, done']],
+      ['plan-2.pdf', 1920, ['Tersane, 8 sn, yapıldı', 'Shipyard, 8 s, done']],
+      ['plan-3.pdf', 1920, ['Hal, 8 sn, yapıldı', 'Wholesale market, 8 s, done']],
+      ['plan-4.pdf', 1920, ['Çarşı, 8 sn, bu gece\namaç: eski kopyanın yerini bulmak', 'Market Street, 8 s, tonight\npurpose: to locate the old copy']],
     ],
     goal: 'plan-4.pdf', clue: 'sira.txt',
   }),
@@ -70,10 +70,10 @@ export const chapter5 = [
     wrong: ['İndi ama “tanıdık” planı bu değil. Plan numaralarını dizinden bul.', 'Downloaded, but this is not the “familiar” plan. Find its number in the index.'],
     files: [
       ['dizin.txt', 0.1, ['P-10  yabancı\nP-20  çalışan\nP-30  gazeteci\nP-40  tanıdık', 'P-10  stranger\nP-20  employee\nP-30  journalist\nP-40  familiar']],
-      ['p-10.yml', 64, ['takip et, yakala, bildir', 'track, catch, report']],
-      ['p-20.yml', 64, ['kartını kapat', 'disable their card']],
-      ['p-30.yml', 64, ['kaydını değiştir', 'change their record']],
-      ['p-40.yml', 64, ['Bu kişiye zarar verilmeyecek.\nBağlantısı kesilsin, evi aranmasın.\nimza: Bekçi', 'This person is not to be harmed.\nCut the connection, do not search the home.\nsigned: the Keeper']],
+      ['p-10.yml', 1920, ['takip et, yakala, bildir', 'track, catch, report']],
+      ['p-20.yml', 1920, ['kartını kapat', 'disable their card']],
+      ['p-30.yml', 1920, ['kaydını değiştir', 'change their record']],
+      ['p-40.yml', 1920, ['Bu kişiye zarar verilmeyecek.\nBağlantısı kesilsin, evi aranmasın.\nimza: Bekçi', 'This person is not to be harmed.\nCut the connection, do not search the home.\nsigned: the Keeper']],
     ],
     goal: 'p-40.yml', clue: 'dizin.txt',
     choice: {
@@ -85,7 +85,7 @@ export const chapter5 = [
     },
   }),
   job({
-    id: 'hat', chapter: 5, host: 'yedek-hat', address: '203.0.113.222', at: [66, 40], layers: [5, 5, 5, 5, 5], edr: 4, alarm: 28, siem: 12, bekci: true, trap: 'cekirdek-parolasi.txt',
+    id: 'hat', chapter: 5, host: 'yedek-hat', address: '203.0.113.222', at: [66, 40], layers: [5, 5, 5, 5, 5], gates: [1, 2, 1, 1, 1], window: 20, edr: 4, alarm: 28, siem: 12, bekci: true, trap: 'cekirdek-parolasi.txt',
     pivot: {
       at: 3, hosts: ['ic-dogu', 'ic-bati', 'ic-cekirdek'], target: 'ic-dogu', clue: 'eski-harita.txt',
       files: [
@@ -102,10 +102,10 @@ export const chapter5 = [
     wrong: ['İndi ama son konuşma bu değil. Saatlere bak.', 'Downloaded, but this is not the last call. Look at the times.'],
     files: [
       ['cagri-listesi.txt', 0.1, ['Kesinti, 11. gece\ncagri-a  22:40\ncagri-b  03:09\ncagri-c  01:55\ncagri-d  00:20\n\ncekirdek-parolasi.txt sonradan konmuş, bizden değil.', 'Outage, night 11\ncagri-a  22:40\ncagri-b  03:09\ncagri-c  01:55\ncagri-d  00:20\n\ncekirdek-parolasi.txt was added later. It is not ours.']],
-      ['cagri-a.wav', 64, ['“Çay koydum. İki kupa.”', '“I made tea. Two mugs.”']],
-      ['cagri-b.wav', 64, ['“Bir şey buldum. Kimseye söyleme. Eğer dönmezsem beni arama, seni de silerler…”', '“I found something. Don’t tell anyone. If I don’t come back, don’t look for me, they will delete you too…”']],
-      ['cagri-c.wav', 64, ['“Yedekler boş. Hepsi.”', '“The backups are empty. All of them.”']],
-      ['cagri-d.wav', 64, ['“Sen doğu hattına bak. Ben çekirdeğe iniyorum.”', '“You take the east line. I’m going down to the core.”']],
+      ['cagri-a.wav', 1920, ['“Çay koydum. İki kupa.”', '“I made tea. Two mugs.”']],
+      ['cagri-b.wav', 1920, ['“Bir şey buldum. Kimseye söyleme. Eğer dönmezsem beni arama, seni de silerler…”', '“I found something. Don’t tell anyone. If I don’t come back, don’t look for me, they will delete you too…”']],
+      ['cagri-c.wav', 1920, ['“Yedekler boş. Hepsi.”', '“The backups are empty. All of them.”']],
+      ['cagri-d.wav', 1920, ['“Sen doğu hattına bak. Ben çekirdeğe iniyorum.”', '“You take the east line. I’m going down to the core.”']],
     ],
     goal: 'cagri-b.wav', clue: 'cagri-listesi.txt',
   }),
@@ -121,15 +121,15 @@ export const chapter5 = [
     wrong: ['İndi ama bu Bekçi’nin sesi değil. Bekçi’nin kartı hangisiydi?', 'Downloaded, but this is not the Keeper’s voice. Which card was the Keeper’s?'],
     files: [
       ['kayitlar.txt', 0.1, ['ornek-1  kart W-02\nornek-2  kart W-01\nornek-3  kart G-14\nornek-4  kart W-03\n\nW-03 her gece 03:00’te gelir.', 'ornek-1  card W-02\nornek-2  card W-01\nornek-3  card G-14\nornek-4  card W-03\n\nW-03 arrives at 03:00 every night.']],
-      ['ornek-1.wav', 66, ['“Koridor temiz.”', '“The corridor is clean.”']],
-      ['ornek-2.wav', 66, ['“Bir iki, deneme.”', '“One two, testing.”']],
-      ['ornek-3.wav', 66, ['“Adım Aylin Taş.” Üstü çizilmiş.', '“My name is Aylin Taş.” Crossed out.']],
-      ['ornek-4.wav', 66, ['“Sen doğu hattına bak. Ben çekirdeğe iniyorum.”', '“You take the east line. I’m going down to the core.”']],
+      ['ornek-1.wav', 1980, ['“Koridor temiz.”', '“The corridor is clean.”']],
+      ['ornek-2.wav', 1980, ['“Bir iki, deneme.”', '“One two, testing.”']],
+      ['ornek-3.wav', 1980, ['“Adım Aylin Taş.” Üstü çizilmiş.', '“My name is Aylin Taş.” Crossed out.']],
+      ['ornek-4.wav', 1980, ['“Sen doğu hattına bak. Ben çekirdeğe iniyorum.”', '“You take the east line. I’m going down to the core.”']],
     ],
     goal: 'ornek-4.wav', clue: 'kayitlar.txt',
   }),
   job({
-    id: 'defternobet', chapter: 5, host: 'mizan-cekirdek-kapi', address: '192.0.2.240', at: [80, 40], layers: [5, 5, 5, 5, 5], edr: 4, alarm: 26, siem: 12, soar: 42, bekci: true, trap: 'bekci-kimligi.pdf',
+    id: 'defternobet', chapter: 5, host: 'mizan-cekirdek-kapi', address: '192.0.2.240', at: [80, 40], layers: [5, 5, 5, 5, 5], gates: [1, 1, 2, 1, 1], window: 20, edr: 4, alarm: 26, siem: 12, soar: 42, bekci: true, trap: 'bekci-kimligi.pdf',
     from: ['Elif Sönmez', 'Elif Sönmez'],
     subject: ['Bir şey saklıyorsun', 'You are hiding something'],
     body: [
@@ -140,10 +140,10 @@ export const chapter5 = [
     wrong: ['İndi ama Şube 07’ye gidilen gece bu değil. İmzalı oturum hangi tarihteydi?', 'Downloaded, but this is not the night at branch 07. What was the date of the signed session?'],
     files: [
       ['etiket.txt', 0.1, ['Sayfalar gece tarihiyle adlandırılır.\nŞube ziyaretleri: 21 Ara şube 03, 27 Ara şube 07, 28 Ara şube 01', 'Pages are named after the night’s date.\nBranch visits: 21 Dec branch 03, 27 Dec branch 07, 28 Dec branch 01']],
-      ['sayfa-21.jpg', 66, ['Şube 03. Kilit bozuk.', 'Branch 03. Broken lock.']],
-      ['sayfa-26.jpg', 66, ['Kulede. Yağmur.', 'At the tower. Rain.']],
-      ['sayfa-27.jpg', 66, ['Şube 07. Kardeşimin adresini Mizan’ın listesinden sildim. Bir gece daha kazandı.', 'Branch 07. I removed my sibling’s address from Mizan’s list. That buys one more night.']],
-      ['sayfa-28.jpg', 66, ['Şube 01. Bir şey yok.', 'Branch 01. Nothing.']],
+      ['sayfa-21.jpg', 1980, ['Şube 03. Kilit bozuk.', 'Branch 03. Broken lock.']],
+      ['sayfa-26.jpg', 1980, ['Kulede. Yağmur.', 'At the tower. Rain.']],
+      ['sayfa-27.jpg', 1980, ['Şube 07. Kardeşimin adresini Mizan’ın listesinden sildim. Bir gece daha kazandı.', 'Branch 07. I removed my sibling’s address from Mizan’s list. That buys one more night.']],
+      ['sayfa-28.jpg', 1980, ['Şube 01. Bir şey yok.', 'Branch 01. Nothing.']],
     ],
     goal: 'sayfa-27.jpg', clue: 'etiket.txt',
     choice: {
@@ -155,7 +155,7 @@ export const chapter5 = [
     },
   }),
   job({
-    id: 'bekcioda', chapter: 5, host: 'bekci-odasi', address: '203.0.113.3', at: [78, 8], layers: [5, 5, 5, 5, 5], edr: 4, alarm: 26, siem: 12, soar: 44, bekci: true, waf: 'base64',
+    id: 'bekcioda', chapter: 5, host: 'bekci-odasi', address: '203.0.113.3', at: [78, 8], layers: [5, 5, 5, 5, 5], gates: [1, 1, 1, 2, 1], window: 20, edr: 4, alarm: 26, siem: 12, soar: 44, bekci: true, waf: 'base64',
     pivot: {
       at: 3, hosts: ['ic-kupa1', 'ic-kupa2', 'ic-kule'], target: 'ic-kupa2', clue: 'masa.txt',
       files: [
@@ -172,10 +172,10 @@ export const chapter5 = [
     wrong: ['İndi ama son mektup bu değil. Her yıl için bir mektup yazılmış.', 'Downloaded, but this is not the last letter. There is one for each year.'],
     files: [
       ['liste.txt', 0.1, ['1. yıl: özür\n2. yıl: açıklama\n…\n8. yıl: vazgeçme\n9. yıl: davet', 'year 1: apology\nyear 2: explanation\n…\nyear 8: giving up\nyear 9: invitation']],
-      ['mektup-1.txt', 60, ['Seni bıraktığım için özür dilerim.', 'I am sorry I left you.']],
-      ['mektup-2.txt', 60, ['Adımı silmezsem ikimizi de sileceklerdi.', 'If I had not deleted my name, they would have deleted us both.']],
-      ['mektup-8.txt', 60, ['Belki de aramayı bıraktın. Umarım.', 'Maybe you have stopped looking. I hope so.']],
-      ['mektup-9.txt', 60, ['Aracımı çalıştırmışsın. Gel.', 'You started my tool. Come.']],
+      ['mektup-1.txt', 1800, ['Seni bıraktığım için özür dilerim.', 'I am sorry I left you.']],
+      ['mektup-2.txt', 1800, ['Adımı silmezsem ikimizi de sileceklerdi.', 'If I had not deleted my name, they would have deleted us both.']],
+      ['mektup-8.txt', 1800, ['Belki de aramayı bıraktın. Umarım.', 'Maybe you have stopped looking. I hope so.']],
+      ['mektup-9.txt', 1800, ['Aracımı çalıştırmışsın. Gel.', 'You started my tool. Come.']],
     ],
     goal: 'mektup-9.txt', clue: 'liste.txt', video: 'bekci',
   }),

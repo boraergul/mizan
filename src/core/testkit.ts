@@ -1,6 +1,6 @@
-import { appDefs, balance, chapterOf, factionMissions, missions, partIds, proxies, type AppId, type FactionId, type Mission } from './content';
+import { appDefs, balance, cases, chapterOf, factionMissions, missions, partIds, proxies, type AppId, type FactionId, type Machine, type Mission } from './content';
 import { currentMission, isInvited, levelOf, newGame, openMissions, orderOf, reduce, type Action, type GameState } from './game';
-import { appFor, nextPart, nextVersion } from './rules';
+import { appFor, nextPart, nextVersion, tooBig } from './rules';
 import { atPivot, isInside, siemLeft } from './session';
 
 /** Testlerin ortak yardımcıları; oyunun kendisi kullanmaz. */
@@ -14,6 +14,12 @@ export function play(actions: Action[], from: GameState = newGame()) {
     keys = step.events.map((e) => e.key);
   }
   return { state, keys };
+}
+
+/** Kasanın bütün parçaları en üst seviyede. */
+export function topMachine(kasa: number): Machine {
+  const { parts } = cases[kasa - 1]!;
+  return { kasa, ...Object.fromEntries(Object.entries(parts).map(([id, ladder]) => [id, ladder.length])) } as Machine;
 }
 
 export const tick = (seconds: number): Action => ({ type: 'tick', seconds });
@@ -40,7 +46,7 @@ export function perfectFrom(from: GameState, missionId: string, reading = 45, lo
   if (mission.waf && state.apps.cevirici) go({ type: 'run', app: 'cevirici' }, { type: 'format', format: mission.waf });
   if (mission.bekci) go(...state.lastApps.slice(0, balance.renewals).map((app): Action => ({ type: 'renew', app })));
   go({ type: 'connect' });
-  for (let i = 0; i < 40 && state.session && !isInside(state.session); i++) {
+  for (let i = 0; i < 160 && state.session && !isInside(state.session); i++) {
     const { session } = state;
     if (session.task) go(tick(session.task.remaining));
     else if (atPivot(session)) go(tick(15), { type: 'jump', host: mission.pivot!.target });
@@ -56,7 +62,7 @@ export function perfectFrom(from: GameState, missionId: string, reading = 45, lo
 export const perfect = (missionId: string, over: Partial<GameState> = {}): GameState =>
   perfectFrom(rich({ completed: doneBefore(missionId), running: [], ...over }), missionId);
 
-const helpers: readonly AppId[] = ['susturucu', 'gozcu', 'kilif', 'oyalayici', 'geciktirici'];
+const helpers: readonly AppId[] = ['susturucu', 'gozcu', 'kilif', 'oyalayici', 'geciktirici', 'dagitici', 'cifthat', 'esleyici'];
 
 /** Açık uygulamaları ve zinciri istenen hâle getirir. */
 function setUp(from: GameState, running: readonly AppId[], hops: number): Action[] {
@@ -75,8 +81,10 @@ function attempt(from: GameState, mission: Mission): { state: GameState; log: Ac
   for (const running of sets) {
     for (const hops of from.apps.zincir && mission.alarmAt ? [4, 3, 2, 1, 0] : [0]) {
       const log = setUp(from, running, hops);
-      const state = perfectFrom(play(log, from).state, mission.id, 45, log);
-      if (!state.hasObjective) continue;
+      const ready = play(log, from).state;
+      // Kıl payı geçilen iş sayılmaz: 5 saniye fazla okuyan da çıkabilmeli.
+      if (!perfectFrom(ready, mission.id, 50).hasObjective) continue;
+      const state = perfectFrom(ready, mission.id, 45, log);
       log.push({ type: 'disconnect' });
       return { state: play([{ type: 'disconnect' }], state).state, log };
     }
@@ -113,14 +121,17 @@ export function career({ caught = 0, faction = null, ending = 'sehir' }: { caugh
     let count = 0;
     let won = attempt(s, mission);
     while (!won) {
+      // Yeni kasa açıldıysa eskisine yalnızca ucuz parça alınır.
+      const newCase = nextPart(s.machine, 'kasa', levelOf(s));
+      const worth = newCase?.blockedBy === null ? newCase.price / 2 : Infinity;
       const offers = [
         ...partIds.flatMap((part) => {
-          const o = nextPart(s.machine, part);
-          return o && !o.blockedBy ? [{ price: o.price, buy: { type: 'upgrade', part } as const }] : [];
+          const o = nextPart(s.machine, part, levelOf(s));
+          return o && (part === 'kasa' || o.price <= worth) && !o.blockedBy ? [{ price: o.price, buy: { type: 'upgrade', part } as const }] : [];
         }),
         ...appDefs.flatMap((a) => {
           const o = nextVersion(s.apps, a.id);
-          return o && !a.faction && a.level <= levelOf(s) && a.id !== 'dedektor' ? [{ price: o.price, buy: { type: 'develop', app: a.id } as const }] : [];
+          return o && !a.faction && a.level <= levelOf(s) && a.id !== 'dedektor' && !tooBig(s.machine, s.apps, a.id, o.level) ? [{ price: o.price, buy: { type: 'develop', app: a.id } as const }] : [];
         }),
       ].sort((x, y) => x.price - y.price);
       const next = offers[0];
@@ -128,9 +139,16 @@ export function career({ caught = 0, faction = null, ending = 'sehir' }: { caugh
       while (s.credits < next.price) {
         // Sözleşme henüz zor geliyorsa biten bir işi yeniden oynar.
         const jobs = openMissions(s).filter((m) => m.kind === 'contract' || s.completed.includes(m.id)).reverse();
-        const extra = jobs.map((m) => ({ job: m, won: attempt(s, m) })).find((x) => x.won);
+        let extra: { job: Mission; won: NonNullable<ReturnType<typeof attempt>> } | null = null;
+        for (const job of jobs) {
+          const done = attempt(s, job);
+          if (done) {
+            extra = { job, won: done };
+            break;
+          }
+        }
         if (!extra) throw new Error(`${mission.id} öncesi ek iş kalmadı`);
-        adopt(extra.won!);
+        adopt(extra.won);
         closeUp(extra.job);
         count++;
       }

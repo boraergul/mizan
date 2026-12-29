@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { Layer, Machine } from './content';
+import { cases, type Layer, type Machine } from './content';
 import { newGame } from './game';
-import { cpuSpeed, downloadDuration, nextPart, passDuration, powerAt, ramUsed, routeMbps, trackSeconds } from './rules';
-import { advance, openSession, startPass, traceOf, type Setup } from './session';
+import { cpuSpeed, crewSpeed, downloadDuration, netMbps, newMachine, nextPart, onFiber, passDuration, powerAt, ramUsed, routeMbps, trackSeconds } from './rules';
+import { advance, openSession, siemLeft, startDownload, startPass, traceOf, type Session, type Setup } from './session';
+import { topMachine } from './testkit';
 
 const layers: Layer[] = [
-  { type: 'duvar', level: 2, port: 443 },
-  { type: 'kimlik', level: 2, port: 22 },
-  { type: 'kayit', level: 2, port: 514 },
+  { type: 'duvar', level: 2, port: 443, gates: 1 },
+  { type: 'kimlik', level: 2, port: 22, gates: 1 },
+  { type: 'kayit', level: 2, port: 514, gates: 1 },
 ];
-const open = (traceLimit = 100, speed = 1, over: Partial<Setup> = {}) => openSession({ layers, monitoring: 1.1, traceLimit, speed, mbps: 10, edrSeconds: null, alarmAt: null, siemSeconds: null, soarAt: null, pivotAt: null, known: [], trackSeconds: 10, ...over });
-const machine: Machine = { anakart: 1, islemci: 1, bellek: 1, ethernet: 1 };
+const open = (traceLimit = 100, speed = 1, over: Partial<Setup> = {}) => openSession({ layers, monitoring: 1.1, traceLimit, speed, mbps: 10, edrSeconds: null, alarmAt: null, siemSeconds: null, soarAt: null, pivotAt: null, windowSeconds: null, failoverSeconds: null, cutAt: null, cpus: 1, fiber: false, known: [], trackSeconds: 10, ...over });
+const machine: Machine = newMachine(1);
 
 /** Bütün katmanları 2. sürüm uygulamalarla geçer, sonra toplam süre dolana kadar bağlı kalır. */
 function play(seconds: number, silenced: boolean) {
@@ -134,5 +135,83 @@ describe('SOAR, Fısıltı ve Bekçi', () => {
       advance(startPass({ ...open(100, 1, { known }), passed: 1 }, app, 2), 5).session.trace[app]!;
     expect(run('kirici', ['kirici'])).toBeCloseTo(run('kirici') * 1.5);
     expect(run('sessizkirici')).toBeCloseTo(run('kirici') * 0.6);
+  });
+});
+
+describe('küme', () => {
+  const cluster = [{ ...layers[0]!, gates: 4 }, layers[1]!];
+  const start = (over: Partial<Setup> = {}) => open(100, 1, { layers: cluster, cpus: 4, windowSeconds: 12, ...over });
+  const run = (s: Session, gates: number) => advance(startPass(s, 'tunel', 2, gates), 10).session;
+  it('kapılar birlikte geçilir, işlemciler aralarında bölüşülür', () => {
+    expect(run(start(), 4)).toMatchObject({ passed: 1, gatesDone: 0 });
+    expect(startPass(start(), 'tunel', 2, 1).task!.remaining).toBeCloseTo(10 / crewSpeed(4));
+    expect(startPass(start(), 'tunel', 2, 2).task!.remaining).toBeCloseTo(10 / crewSpeed(2));
+  });
+  it('süre dolunca geçilen kapılar kapanır; Eşleyici süreyi iki katına çıkarır', () => {
+    const half = run(start(), 2);
+    expect(half.gatesDone).toBe(half.passed ? 0 : 2);
+    const late = advance(half, 13);
+    expect(late.happened).toEqual([{ kind: 'regrouped' }]);
+    expect(late.session).toMatchObject({ passed: 0, gatesDone: 0, regrouped: 1 });
+    expect(advance(half, 13, { synced: true }).session.gatesDone).toBe(2);
+  });
+  it('aynı katmanın kapıları arasında SIEM beklenmez', () => {
+    expect(siemLeft(run(start({ siemSeconds: 12 }), 2))).toBe(0);
+    expect(siemLeft(run(start({ siemSeconds: 12 }), 4))).toBeGreaterThan(0);
+  });
+  it('birden çok iş tek işten daha gürültülüdür ama tek tek geçmekten sessizdir', () => {
+    const one = traceOf(run(start({ cpus: 1 }), 1));
+    const four = traceOf(run(start(), 4));
+    expect(four).toBeGreaterThan(one);
+    expect(four).toBeLessThan(one * 4);
+  });
+});
+
+describe('yedek düğüm ve hat kesici', () => {
+  const passed = (over: Partial<Setup> = {}) => {
+    const s = startPass(open(100, 1, { failoverSeconds: 25, ...over }), 'tunel', 2);
+    return advance(s, s.task!.remaining).session;
+  };
+  it('boş durunca son katman kapanır, iş çalışırken sayaç durur', () => {
+    expect(advance(passed(), 24).session.passed).toBe(1);
+    const late = advance(passed(), 26);
+    expect(late.happened).toEqual([{ kind: 'reopened' }]);
+    expect(late.session).toMatchObject({ passed: 0, reopened: 1 });
+    const busy = startPass(advance(passed(), 24).session, 'kirici', 1);
+    expect(advance(busy, 17).session.passed).toBe(2);
+  });
+  it('içeride ve ara makinede kapanmaz', () => {
+    expect(advance(passed({ layers: layers.slice(0, 1) }), 500).session.passed).toBe(1);
+    expect(advance(passed({ pivotAt: 1 }), 500).session.passed).toBe(1);
+  });
+  it('iz eşiğinde indirme on kat yavaşlar, Çift Hat önler', () => {
+    const inside = startDownload(open(100, 1, { layers: [], cutAt: 11 }), 'x', 1000);
+    const slow = advance(inside, 150);
+    expect(slow.happened).toEqual([{ kind: 'cut', held: false }]);
+    expect(slow.session.mbps).toBeCloseTo(1);
+    expect(advance(inside, 150, { doubled: true }).session).toMatchObject({ cut: false, mbps: 10 });
+  });
+  it('sonuç, zamanın kaç parçada ilerletildiğine bağlı değildir', () => {
+    const s = passed({ cutAt: 12 });
+    let many = s;
+    for (let i = 0; i < 3000; i++) many = advance(many, 0.1).session;
+    const once = advance(s, 300).session;
+    expect(many).toMatchObject({ passed: once.passed, cut: once.cut, reopened: once.reopened });
+    expect(traceOf(many)).toBeCloseTo(traceOf(once), 4);
+  });
+});
+
+describe('kasalar', () => {
+  it('seviyesi gelince satılır, eskisi fiyatın en çok yarısını öder', () => {
+    expect(nextPart(machine, 'kasa', 18)).toMatchObject({ level: 2, blockedBy: 'level' });
+    expect(nextPart(machine, 'kasa', 19)).toMatchObject({ price: cases[1]!.price, trade: 0, blockedBy: null });
+    expect(nextPart(topMachine(1), 'kasa', 19)!.trade).toBe(cases[1]!.price / 2);
+    expect(nextPart(newMachine(4), 'kasa')).toBeNull();
+  });
+  it('masaüstünde fiber yuvası yoktur, iş istasyonunda sonradan takılır', () => {
+    expect(nextPart(machine, 'fiber')).toBeNull();
+    const station = newMachine(2);
+    expect([station.fiber, onFiber(station)]).toEqual([0, false]);
+    expect([netMbps({ ...station, fiber: 1 }), onFiber({ ...station, fiber: 1 })]).toEqual([10_000, true]);
   });
 });

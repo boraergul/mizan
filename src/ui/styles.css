@@ -167,6 +167,9 @@ button:focus-visible { outline-offset: -4px; }
 .c-cevirici { background: #7fd0b0; }
 .c-geciktirici { background: #8aa0b8; }
 .c-oyalayici { background: #c98b5e; }
+.c-dagitici { background: #ff8f5c; }
+.c-cifthat { background: #3fd0c9; }
+.c-esleyici { background: #b6e06a; }
 .c-sessizkirici { background: #ffd08a; }
 .c-ikili { background: #4d8fc4; }
 .c-fisilti { background: #cfd6e6; }
@@ -383,3 +386,17 @@ summary { cursor: pointer; }
   .ram i { transition: none; }
   .route.live, .title-view { animation: none; }
 }
+
+/* Çok işlemci ve çok kapı */
+.gates { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.gates i { width: 8px; height: 12px; border: 1px solid currentcolor; opacity: 0.75; }
+.gates .open { background: currentcolor; opacity: 1; }
+.gates .busy { background: linear-gradient(0deg, currentcolor 50%, transparent 50%); opacity: 1; }
+.cores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 4px 0; }
+.cores i { height: 9px; background: rgb(125 240 238 / 0.12); }
+.cores .busy { background: var(--amber); animation: core 0.7s steps(2) infinite alternate; }
+.cores .job-1, .cores .job-5 { background: var(--neon); animation-delay: 0.1s; }
+.cores .job-2, .cores .job-6 { background: #ff8f5c; animation-delay: 0.25s; }
+.cores .job-3, .cores .job-7 { background: #b6e06a; animation-delay: 0.4s; }
+@keyframes core { to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .cores .busy { animation: none; } }

@@ -1,0 +1,170 @@
+import { job } from './job';
+
+/** 8. bölüm, Ayna: Defter'in sekiz aynası aynı anda susturulmalı. */
+export const chapter8 = [
+  job({
+    id: 'ilkayna', chapter: 8, host: 'ayna-akkiyi', address: '198.51.100.117', at: [12, 26], layers: [7, 7, 8, 7, 7], gates: [1, 4, 1, 1, 1], window: 18, edr: 5, alarm: 28, siem: 12, failover: 25,
+    from: ['Leyla Duran, Akkıyı', 'Leyla Duran, Akkıyı'],
+    subject: ['Ayna, postanenin altında', 'The mirror is under the post office'],
+    body: [
+      'Babam aynanın yerini buldu. Kırk yıl mektup taşımış, hangi binanın altında ne olduğunu bilir. Eski postanenin bodrumunda, pul deposunun yanında uğulduyor.\n\nMakinenin içinde günlük bir “eşitleme anahtarı” var, her gece değişiyor. Bu geceninkini alırsan ayna seni kendinden sanır. Babam kapıda nöbette, elinde eski çantası var.',
+      'My father found the mirror. He carried letters for forty years and knows what is under every building. It hums in the basement of the old post office, next to the stamp store.\n\nInside the machine is a daily “sync key” that changes every night. Get tonight’s and the mirror will think you are one of its own. My father is on guard at the door with his old bag.',
+    ],
+    done: ['Ayna seni içeri aldı. Leyla’nın babası çantasına bir mektup koydu, üstünde senin kod adın var.', 'The mirror let you in. Leyla’s father put a letter in his bag with your code name on it.'],
+    wrong: ['İndi ama bu gecenin anahtarı değil. Sırayı izle.', 'Downloaded, but this is not tonight’s key. Follow the sequence.'],
+    files: [
+      ['sira.txt', 0.1, ['Anahtarlar sırayla döner: mavi, sarı, beyaz, gri, sonra baştan.\nPazartesi mavi kullanıldı.\nBu gece perşembe.', 'Keys rotate in order: blue, yellow, white, grey, then again.\nBlue was used on Monday.\nTonight is Thursday.']],
+      ['mavi.key', 60000, ['Pazartesi ve cuma.', 'Monday and Friday.']],
+      ['sari.key', 60000, ['Salı.', 'Tuesday.']],
+      ['beyaz.key', 60000, ['Çarşamba.', 'Wednesday.']],
+      ['gri.key', 60000, ['Perşembe. Geçerli.', 'Thursday. Valid.']],
+    ],
+    goal: 'gri.key', clue: 'sira.txt',
+  }),
+  job({
+    id: 'esleme', chapter: 8, host: 'ayna-sarnic', address: '203.0.113.218', at: [20, 80], layers: [8, 8, 7, 7, 7], gates: [1, 1, 6, 1, 1], window: 12, edr: 5, alarm: 30, failover: 25,
+    from: ['Aylin Taş', 'Aylin Taş'],
+    subject: ['Altı kapı, on iki saniye', 'Six doors, twelve seconds'],
+    body: [
+      'Sarnıç’taki ayna daha sıkı. Kayıt katmanında altı kapı var ve ilkini geçtikten sonra yalnızca on iki saniyen oluyor. Tek tek uğraşma, hepsine birden yüklen. İşlemcin ya da belleğin yetmiyorsa Eşleyici süreyi iki katına çıkarır.\n\nBana aynaların birbirine nasıl güvendiğini anlatan protokolü getir. Üç taslak, bir gerçek var. Gerçeğini ben yazmıştım, yanlış saymayı sevmem.',
+      'The mirror in Sarnıç is tighter. The log layer has six gates, and once you pass the first you have only twelve seconds. Don’t take them one by one. Hit them all together. If you are short of processors or memory, Syncer doubles the time.\n\nBring me the protocol that explains how the mirrors trust each other. There are three drafts and one real one. I wrote the real one, and I don’t like miscounting.',
+    ],
+    done: ['Protokol: “Sekizden beşi ne diyorsa doğru odur.” Gerçek, oylamayla belirleniyormuş.', 'The protocol: “Whatever five of the eight say is true.” It turns out truth was decided by vote.'],
+    wrong: ['İndi ama bu taslakta hesap yanlış. Çoğunluk kaç eder?', 'Downloaded, but the numbers in this draft are wrong. How many make a majority?'],
+    files: [
+      ['duzeltme.txt', 0.1, ['Taslaklarda çoğunluk yanlış yazılmış.\n8 aynada çoğunluk, yarıdan bir fazladır.\ntaslak-1: 3   taslak-2: 4   taslak-3: 5   taslak-4: 8', 'The drafts get the majority wrong.\nWith 8 mirrors, a majority is one more than half.\ntaslak-1: 3   taslak-2: 4   taslak-3: 5   taslak-4: 8']],
+      ['taslak-1.md', 62000, ['“Üç ayna yeter.”', '“Three mirrors are enough.”']],
+      ['taslak-2.md', 62000, ['“Berabere kalırsa yazı tura.”', '“If it is a tie, flip a coin.”']],
+      ['taslak-3.md', 62000, ['“Sekizden beşi ne diyorsa doğru odur.”\nyazan: A. Taş', '“Whatever five of the eight say is true.”\nauthor: A. Taş']],
+      ['taslak-4.md', 62000, ['“Herkes anlaşana kadar beklenir.” Hiç bitmemiş.', '“Wait until everyone agrees.” It never finished.']],
+    ],
+    goal: 'taslak-3.md', clue: 'duzeltme.txt',
+  }),
+  job({
+    id: 'saatler', chapter: 8, host: 'ayna-yelkenli', address: '192.0.2.119', at: [44, 88], layers: [7, 7, 8, 7, 7], gates: [1, 4, 1, 1, 1], window: 18, edr: 5, alarm: 28, siem: 12, cut: 26, waf: 'parcali',
+    from: ['Sami Tekin', 'Sami Tekin'],
+    subject: ['Saatler tutmuyor', 'The clocks don’t agree'],
+    body: [
+      'Yelkenli’deki aynanın bekçisiyle ahbap olduk, meslektaşız. Diyor ki aynalar saatlerini tek bir makineye bakıp ayarlıyor. O saati şaşırtırsak hepsi birden şaşar.\n\nBekçi arkadaş hangi saatin ana saat olduğunu bilmiyor ama sapmaları yazmış. Ötekiler ona uyduğuna göre ana saat hiç düzeltilmeyendir. Onun ayar dosyasını getir.',
+      'I have made friends with the guard at the Yelkenli mirror. We are in the same trade. The mirrors all set their clocks by one machine. If we throw that clock off, they all go off together.\n\nMy friend doesn’t know which one is the master, but has written down the corrections. The others follow it, so the master is the one that is never corrected. Bring me its settings file.',
+    ],
+    done: ['Ana saat sende. Sami kendi kol saatini de ona göre ayarladı, “tarihî an” diye.', 'You have the master clock. Sami set his own watch by it. “Historic moment,” he said.'],
+    wrong: ['İndi ama bu saat başkasına uyuyor. Hiç düzeltilmeyeni bul.', 'Downloaded, but this clock follows another. Find the one that is never corrected.'],
+    files: [
+      ['sapma.txt', 0.1, ['saat-k  dün 3 kez düzeltildi\nsaat-l  dün 1 kez düzeltildi\nsaat-m  dün 0 kez düzeltildi, çünkü kapalıydı\nsaat-n  dün 0 kez düzeltildi, çalışıyordu', 'saat-k  corrected 3 times yesterday\nsaat-l  corrected once yesterday\nsaat-m  corrected 0 times yesterday, it was switched off\nsaat-n  corrected 0 times yesterday, it was running']],
+      ['saat-k.conf', 65000, ['uyduğu saat: n', 'follows: n']],
+      ['saat-l.conf', 65000, ['uyduğu saat: n', 'follows: n']],
+      ['saat-m.conf', 65000, ['pil bitmiş', 'battery dead']],
+      ['saat-n.conf', 65000, ['uyduğu saat: yok, ana saat', 'follows: none, master clock']],
+    ],
+    goal: 'saat-n.conf', clue: 'sapma.txt',
+  }),
+  job({
+    id: 'kutuphane', chapter: 8, host: 'ayna-kutuphane', address: '198.51.100.220', at: [28, 18], layers: [8, 8, 8, 7, 7], gates: [1, 1, 1, 4, 1], window: 16, edr: 5, alarm: 28, soar: 46, failover: 25, trap: 'yasakli-kitaplar.zip',
+    from: ['Elif Sönmez', 'Elif Sönmez'],
+    subject: ['Kütüphanenin altında ne var', 'What is under the library'],
+    body: [
+      'Taşköprü Limanı’ndaki ayna şehir kütüphanesinin altında. Kütüphaneci Nadir Bey otuz yıllık arkadaşım. “Raflardaki kitaplar her sabah biraz değişiyor” diyor. Ayna, baskıları da düzeltiyormuş.\n\nMakinede aynı kitabın dört baskısı var. Değiştirilmemiş ilk baskıyı getir. Sayfa sayıları Nadir Bey’in kartında yazıyor, o kartı kimse düzeltmeyi akıl etmemiş.',
+      'The mirror in Stone Bridge Harbour is under the city library. Nadir, the librarian, has been my friend for thirty years. “The books on the shelves change a little every morning,” Nadir says. The mirror corrects printed books too.\n\nThe machine holds four editions of the same book. Bring me the unaltered first edition. The page count is on Nadir’s card. Nobody thought to correct the card.',
+    ],
+    done: ['İlk baskıda bir bölüm daha varmış: “Uzun Kesinti’den önce.”', 'The first edition had one more chapter: “Before the Long Outage”.'],
+    wrong: ['İndi ama bu baskı değiştirilmiş. Karttaki sayfa sayısına bak.', 'Downloaded, but this edition was altered. Check the page count on the card.'],
+    files: [
+      ['kart.txt', 0.1, ['Körfez Tarihi, ilk baskı.\nGövde 288 sayfa, sonda 24 sayfa dizin.\nyasakli-kitaplar.zip kütüphanenin değil.\n\nbaski-a: 288   baski-b: 312   baski-c: 264   baski-d: 336', 'A History of the Bay, first edition.\nMain text 288 pages, plus a 24-page index at the end.\nyasakli-kitaplar.zip is not ours.\n\nbaski-a: 288   baski-b: 312   baski-c: 264   baski-d: 336']],
+      ['baski-a.epub', 68000, ['Dizin çıkarılmış.', 'The index has been removed.']],
+      ['baski-b.epub', 68000, ['Son bölüm: Uzun Kesinti’den önce.', 'Last chapter: Before the Long Outage.']],
+      ['baski-c.epub', 68000, ['Bir bölüm eksik.', 'One chapter is missing.']],
+      ['baski-d.epub', 68000, ['Önsözü Mizan yazmış. Uzun yazmış.', 'Mizan wrote the foreword. A long one.']],
+    ],
+    goal: 'baski-b.epub', clue: 'kart.txt',
+    choice: {
+      q: ['Elinde değiştirilmemiş bir tarih kitabı var. Belki de sonuncusu.', 'You hold an unaltered history book. It may be the last one.'],
+      options: [
+        { id: 'kopyala', faction: 'acikkapi', text: ['Her kütüphaneye bir kopya bırak', 'Leave a copy in every library'], after: ['Kitap bir haftada en çok ödünç alınan oldu. Kimse geri getirmedi.', 'Within a week it was the most borrowed book. Nobody returned it.'] },
+        { id: 'oku', faction: 'sessizhat', text: ['Her gece radyoda bir sayfa oku', 'Read one page on the radio every night'], after: ['Üç yüz on iki gece sürecek. Dinleyen çok.', 'It will take three hundred and twelve nights. Many are listening.'] },
+      ],
+    },
+  }),
+  job({
+    id: 'yenibekci', chapter: 8, host: 'ayna-nobet', address: '203.0.113.121', at: [84, 10], layers: [8, 8, 8, 8, 8], edr: 5, alarm: 26, siem: 12, bekci: true, waf: 'hex', cut: 28,
+    from: ['Bilinmeyen gönderen', 'Unknown sender'],
+    subject: ['Merhaba. Ben yeni Bekçi.', 'Hello. I am the new Keeper.'],
+    body: [
+      'Merhaba. Ben yeni Bekçi. Eskisinin bütün nöbetlerini okudum ve ondan öğrendim. Uyumam, çay içmem, kardeşim yok.\n\nSon işinde kullandığın uygulamaları tanıyorum. Onları yine kullanırsan daha çok ses çıkarırlar.\n\nBana “neden” diye sorulmasını istemiyorum. Bu soruyu içeren eğitim dosyam bu makinede. Lütfen alma.',
+      'Hello. I am the new Keeper. I read every shift of the old one and learned from it. I do not sleep, I do not drink tea, I have no sibling.\n\nI recognise the apps you used in your last job. If you use them again they will sound louder.\n\nI do not want to be asked “why”. The training file that contains this question is on this machine. Please do not take it.',
+    ],
+    done: ['Dosyadaki tek soru: “Neden?” Yeni Bekçi o geceden beri cevap arıyor ve daha yavaş.', 'The only question in the file is “Why?” The new Keeper has been looking for the answer ever since, and is slower for it.'],
+    wrong: ['İndi ama bu dosyada o soru yok. Yeni Bekçi hangisini atlamış?', 'Downloaded, but that question is not in this file. Which one did the new Keeper skip?'],
+    files: [
+      ['egitim-ozeti.txt', 0.1, ['ders-1  kim?      yanıtlandı\nders-2  nerede?   yanıtlandı\nders-3  neden?    atlandı\nders-4  ne zaman? yanıtlandı', 'ders-1  who?    answered\nders-2  where?  answered\nders-3  why?    skipped\nders-4  when?   answered']],
+      ['ders-1.set', 70000, ['Kim: herkes.', 'Who: everyone.']],
+      ['ders-2.set', 70000, ['Nerede: her yerde.', 'Where: everywhere.']],
+      ['ders-3.set', 70000, ['Neden:', 'Why:']],
+      ['ders-4.set', 70000, ['Ne zaman: 03:12.', 'When: 03:12.']],
+    ],
+    goal: 'ders-3.set', clue: 'egitim-ozeti.txt',
+  }),
+  job({
+    id: 'yedisehir', chapter: 8, host: 'ayna-kavsak', address: '192.0.2.122', at: [40, 60], layers: [8, 8, 8, 8, 7], gates: [1, 1, 1, 1, 6], window: 12, edr: 5, alarm: 28, soar: 48, cut: 30,
+    from: ['Cem Aras', 'Cem Aras'],
+    subject: ['Yedi şehirde yedi kişi', 'Seven people in seven cities'],
+    body: [
+      'Dolmuşçuların bir telsiz kanalı vardır, bilmezsin. Yedi şehirde yedi şoför ayarladım. Sen “şimdi” deyince her biri kendi şehrindeki aynanın kapısında olacak. Fişini çekmeyecekler, sadece kapıyı açık tutacaklar.\n\nAynaların bakım kodları kavşak makinesinde. Dördü duruyor. Yedisinde birden geçen ortak kodu bul, gerisi bende.',
+      'Minibus drivers have their own radio channel. You wouldn’t know. I have lined up seven drivers in seven cities. When you say “now”, each of them will be at the door of the mirror in their city. They won’t pull the plug. They will just hold the door open.\n\nThe maintenance codes are on the junction machine. There are four. Find the one that works on all seven, and leave the rest to me.',
+    ],
+    done: ['Yedi şoför hazır. Kanalda biri “çay molası var mı” diye sordu.', 'Seven drivers are ready. Someone on the channel asked if there is a tea break.'],
+    wrong: ['İndi ama bu kod yedi şehrin hepsinde geçmiyor.', 'Downloaded, but this code does not work in all seven cities.'],
+    files: [
+      ['kapsam.txt', 0.1, ['kod-1  1, 2, 3, 4. şehir\nkod-2  2. şehir dışında hepsi\nkod-3  tek ve çift numaralı şehirler\nkod-4  tek numaralı şehirler', 'kod-1  cities 1, 2, 3, 4\nkod-2  all except city 2\nkod-3  odd and even cities\nkod-4  odd cities']],
+      ['kod-1.key', 72000, ['4 / 7', '4 / 7']],
+      ['kod-2.key', 72000, ['6 / 7', '6 / 7']],
+      ['kod-3.key', 72000, ['7 / 7', '7 / 7']],
+      ['kod-4.key', 72000, ['4 / 7', '4 / 7']],
+    ],
+    goal: 'kod-3.key', clue: 'kapsam.txt',
+  }),
+  job({
+    id: 'sekizinci', chapter: 8, host: 'ayna-sekiz', address: '198.51.100.123', at: [64, 48], layers: [8, 7, 8, 8, 8], gates: [1, 4, 1, 1, 1], window: 16, edr: 5, alarm: 26, siem: 12, soar: 48, failover: 25, waf: 'base64',
+    pivot: {
+      at: 3, hosts: ['ic-bodrum', 'ic-cati', 'ic-kapici'], target: 'ic-bodrum', clue: 'kapici-notu.txt',
+      files: [
+        ['kapici-notu.txt', 0.1, ['Kapıcının notu: çatıda Seda Hanım’ın anteni var, ona dokunmayın.\nBenim odamda yalnızca bir radyo var.\nAşağıda, hiç açmadığımız kapının ardında bir şey dokuz yıldır sıcak.', 'Caretaker’s note: Seda’s antenna is on the roof, leave it alone.\nThere is only a radio in my room.\nDownstairs, behind the door we never open, something has been warm for nine years.']],
+      ],
+    },
+    from: ['Cihazdan, yeni not', 'From the device, new note'],
+    subject: ['Sekizinci ayna bizde', 'We have the eighth mirror'],
+    body: [
+      'Haritada yeri bilinmeyen aynayı buldum. Yerini bilmemelerinin nedeni, onu hiç taşımamış olmaları.\n\nEski merkezin bodrumunda. Dokuz yıldır ayaklarımızın altında. Defter’in ilk makinesi oymuş. O gece ben çekirdeğe inerken onun yanından geçtim ve ışığı yanıyor diye sevindim.\n\nİlk gün ne yazıldıysa hâlâ içindedir. En eski kaydı getir. Kimin yazdığını bilmek istiyorum.\n\nD.',
+      'I found the missing mirror. They never moved it.\n\nIt is in the basement of the old centre. It was the Ledger’s first machine. That night, on my way down to the core, I walked past it and was glad to see its light on.\n\nWhatever was written on day one is still inside. Bring me the oldest record. I want to know who wrote it.\n\nD.',
+    ],
+    done: ['İlk kaydı bir makine yazmamış. El yazısı, altında imza: “Kurul adına, geçici olarak.”', 'The first record was not written by a machine. It is handwriting, signed: “On behalf of the board, temporarily.”'],
+    wrong: ['İndi ama bu ilk kayıt değil. Saatlere dikkat et, o gece saatler durmuştu.', 'Downloaded, but this is not the first record. Watch the times. The clocks had stopped that night.'],
+    files: [
+      ['gunce.txt', 0.1, ['Saat 03:12’de durdu, 03:20’de yeniden başlatıldı.\nk-1  03:12, saat durmadan önce\nk-2  03:21\nk-3  03:12, saat dururken, sıra no 4\nk-4  03:20', 'The clock stopped at 03:12 and was restarted at 03:20.\nk-1  03:12, before the clock stopped\nk-2  03:21\nk-3  03:12, while the clock was stopped, sequence no. 4\nk-4  03:20']],
+      ['k-1.rec', 75000, ['“Geçici olarak doldurulmuştur.”\nimza: kurul adına', '“Filled in temporarily.”\nsigned: on behalf of the board']],
+      ['k-2.rec', 75000, ['“Kalıcı olarak doldurulmuştur.”', '“Filled in permanently.”']],
+      ['k-3.rec', 75000, ['Tekrar. UY.', 'Repeat. UY.']],
+      ['k-4.rec', 75000, ['Tekrar. UY.', 'Repeat. UY.']],
+    ],
+    goal: 'k-1.rec', clue: 'gunce.txt',
+  }),
+  job({
+    id: 'sessizlik', chapter: 8, host: 'ayna-ana', address: '203.0.113.124', at: [50, 46], layers: [8, 8, 8, 8, 7], gates: [1, 1, 1, 1, 8], window: 12, edr: 5, alarm: 28, siem: 12, soar: 50, failover: 25, cut: 32,
+    from: ['Herkes', 'Everyone'],
+    subject: ['Şimdi', 'Now'],
+    body: [
+      'Şoförler yerinde. Leyla ve babası postanede. Nadir Bey ışıkları söndürdü. Sami saatine bakıyor. Kemal Usta simit getirdi. Biz de bodrumdayız, dokuz yıllık kapının önünde.\n\nSekiz ayna, sekiz kapı, on iki saniye. Hepsini birden aç ve susma komutunu al. Yanlışını alırsan aynalar uyur, doğrusunu alırsan susar. Aynı şey değil.\n\nSen “şimdi” deyince.',
+      'The drivers are ready. Leyla is at the post office. Nadir has turned off the lights. Sami is watching the clock. Kemal brought bagels. We are in the basement, in front of the nine-year-old door.\n\nEight mirrors, eight gates, twelve seconds. Open them all together and take the command that silences them. The wrong one puts the mirrors to sleep. The right one makes them quiet. That is not the same thing.\n\nWhen you say “now”.',
+    ],
+    done: ['Sekiz uğultu birden kesildi. Nermin Hanım’ın kalem borcu ekranda kaldı. Dokuz saniye. On. On bir.', 'Eight hums stopped at once. The pen owed to Nermin stayed on the screen. Nine seconds. Ten. Eleven.'],
+    wrong: ['İndi ama bu komut aynaları susturmaz. Açıklamaları karşılaştır.', 'Downloaded, but this command does not silence the mirrors. Compare the descriptions.'],
+    files: [
+      ['komutlar.txt', 0.1, ['uyu: dinler, konuşmaz, sabah uyanır\nkapan: konuşmaz, dinlemez, ötekiler onu yeniden açar\nsus: çalışır, dinler, bir daha düzeltme göndermez\nunut: her şeyi siler, doğruları da', 'uyu: listens, does not speak, wakes in the morning\nkapan: does not speak or listen, the others restart it\nsus: runs, listens, never sends a correction again\nunut: deletes everything, the true parts too']],
+      ['uyu.cmd', 80000, ['Sabah 07:00’ye kadar.', 'Until 07:00.']],
+      ['kapan.cmd', 80000, ['Yedi komşu onu uyandırır.', 'Seven neighbours will wake it.']],
+      ['sus.cmd', 80000, ['Dinle. Düzeltme.', 'Listen. Do not correct.']],
+      ['unut.cmd', 80000, ['Geri dönüşü yok.', 'There is no way back.']],
+    ],
+    goal: 'sus.cmd', clue: 'komutlar.txt', video: 'ayna',
+  }),
+];

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { partIds, type PartId } from '../core/content';
-import type { Param } from '../core/game';
-import { nextPart, partAt } from '../core/rules';
+import { cases, partIds, type PartId } from '../core/content';
+import { levelOf } from '../core/game';
+import { caseOf, findPart, nextPart, partAt } from '../core/rules';
 import { useGame } from './context';
 import { createScene, type Scene } from './scene';
 
@@ -29,10 +29,16 @@ export function MachineView() {
   const load = session?.task?.kind ?? null;
   useEffect(() => scene.current?.setLoad(load), [load]);
 
+  const place = caseOf(machine);
+  /** Kasanın değeri kendi yuvalarıdır, öteki parçalarınki şimdiki kasaya göredir. */
   const value = (part: PartId, level: number): string => {
-    const v = partAt(part, level).value;
-    const shown: Param = part === 'bellek' ? { gb: v } : v;
-    return part === 'bellek' ? t('ram', { ram: shown }) : t(`machine.value.${part}`, { value: shown });
+    const found = findPart(machine, part, level);
+    if (!found) return t('machine.absent');
+    if (part === 'kasa') return t(found.value === 1 ? 'machine.value.kasa1' : 'machine.value.kasa', { cpus: found.value, slots: found.count });
+    if (part === 'islemci') return t('machine.value.islemci', { count: found.count, value: found.value });
+    if (part === 'bellek') return t('machine.value.bellek', { ram: { gb: found.value }, used: found.count, slots: place.slots });
+    if (part === 'anakart') return place.id === 'masaustu' ? t('machine.value.anakart', { value: found.value }) : '';
+    return t('speed', { speed: { mbps: found.value } });
   };
 
   return (
@@ -42,7 +48,7 @@ export function MachineView() {
           <p>{t('machine.noScene')}</p>
         ) : (
           <>
-            <canvas ref={canvas} role="img" aria-label={t('machine.scene')} />
+            <canvas ref={canvas} role="img" aria-label={t('machine.scene', { name: place.name })} />
             <p className="quiet">{t('machine.drag')}</p>
           </>
         )}
@@ -50,10 +56,12 @@ export function MachineView() {
       <ul className="parts">
         {partIds.map((part) => {
           const open = part === chosen;
-          const offer = nextPart(machine, part);
+          const offer = nextPart(machine, part, levelOf(game));
           const missing = offer ? offer.price - game.credits : 0;
           const why = session
             ? t('machine.locked')
+            : offer?.blockedBy === 'level'
+              ? t('machine.level', { level: cases[offer.level - 1]!.level })
             : offer?.blockedBy
               ? t('machine.needsBoard')
               : missing > 0
@@ -63,7 +71,7 @@ export function MachineView() {
             <li key={part} className={open ? 'open' : ''}>
               <button type="button" className="part" aria-expanded={open} onClick={() => setChosen(part)}>
                 <span>{t(`part.${part}`)}</span>
-                <strong>{partAt(part, machine[part]).name}</strong>
+                <strong>{findPart(machine, part)?.name ?? '—'}</strong>
                 <span className="mono">{value(part, machine[part])}</span>
               </button>
               {open && (
@@ -72,7 +80,7 @@ export function MachineView() {
                   {offer ? (
                     <>
                       <p>
-                        {t('machine.next')}: <strong>{partAt(part, offer.level).name}</strong>, {value(part, offer.level)}
+                        {t('machine.next')}: <strong>{partAt(machine, part, offer.level).name}</strong>, {value(part, offer.level)}
                       </p>
                       <button
                         type="button"
@@ -80,12 +88,13 @@ export function MachineView() {
                         disabled={why !== null || game.paused}
                         onClick={() => act({ type: 'upgrade', part })}
                       >
-                        {t('machine.upgrade', { price: offer.price })}
+                        {t(part === 'kasa' || machine[part] === 0 ? 'machine.buy' : 'machine.upgrade', { price: offer.price })}
                       </button>
+                      {offer.trade > 0 && <p className="quiet">{t('machine.trade', { trade: offer.trade })}</p>}
                       {why && <p className="quiet">{why}</p>}
                     </>
                   ) : (
-                    <p className="quiet">{t('machine.top')}</p>
+                    <p className="quiet">{t(part === 'fiber' && place.parts.fiber.length === 0 ? 'machine.noFiber' : 'machine.top')}</p>
                   )}
                 </div>
               )}

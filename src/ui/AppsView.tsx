@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { appDef, appDefs, type AppId } from '../core/content';
 import { levelOf } from '../core/game';
-import { appRam, nextVersion, powerAt } from '../core/rules';
+import { appRam, leastRam, nextVersion, powerAt, tooBig } from '../core/rules';
 import { useGame } from './context';
 
 /** Süs değil: ileride oyuncunun düzenleyeceği kodun ilk hâli. */
@@ -18,6 +18,9 @@ const source: Record<AppId, string> = {
   cevirici: 'on("deneme", d => {\n  d.govde = bicimle(d.govde, secilen)\n})\nacikKal()',
   geciktirici: 'on("gecis", g => {\n  g.zamanDamgasi += rastgele(12, 40)\n})\nacikKal()',
   oyalayici: 'on("plan", p => {\n  for (let adim of p.adimlar) adim.onaySor()\n})\nacikKal()',
+  dagitici: 'let kapilar = hedef.kapilar()\nfor (let i of islemciler) {\n  i.calistir(uygulama.kopya(), kapilar.siradaki())\n}\nhepsiniBekle()',
+  cifthat: 'let hatlar = [ag.ac("fiber"), ag.ac("yedek")]\non("kesinti", h => {\n  hatlar.digeri(h).devral(h.kalan)\n})\nacikKal()',
+  esleyici: 'on("toparlan", k => {\n  k.saat.geri(k.sure)\n  k.digerleri.bekle()\n})\nacikKal()',
   sessizkirici: '// Açık Kapı: bozma, yalnızca dene.\nfor (let parola of sozluk) {\n  bekle(sessizAn())\n  if (hedef.dene(parola, { guc })) return parola\n}',
   ikili: '// Gölge Pazar: bir fiyatına iki kapı.\nlet kapi = hedef.port("duvar")\nkapi.ac({ guc: guc - 1 })\nkapi.ardi.dene(sozluk, { guc: guc - 1 })\nacikKal()',
   fisilti: '// Sessiz Hat\non("an", a => a.iz /= 2)\nacikKal()',
@@ -32,6 +35,7 @@ export function AppsView() {
   const offer = nextVersion(game.apps, chosen);
   const opensAt = appDef(chosen).level;
   const early = levelOf(game) < opensAt;
+  const big = offer !== null && tooBig(game.machine, game.apps, chosen, offer.level);
   const missing = offer ? offer.price - game.credits : 0;
 
   return (
@@ -66,7 +70,7 @@ export function AppsView() {
             <button
               type="button"
               className="main"
-              disabled={early || missing > 0 || game.session !== null || game.paused}
+              disabled={early || big || missing > 0 || game.session !== null || game.paused}
               onClick={() => act({ type: 'develop', app: chosen })}
             >
               {t('apps.develop', { version: `${offer.level}.0`, price: offer.price })}
@@ -75,6 +79,8 @@ export function AppsView() {
               <p className="quiet">{t('apps.unlock', { level: opensAt })}</p>
             ) : game.session ? (
               <p className="quiet">{t('machine.locked')}</p>
+            ) : big ? (
+              <p className="quiet">{t('apps.tooBig', { needs: { gb: leastRam({ ...game.apps, [chosen]: offer.level }) } })}</p>
             ) : (
               missing > 0 && <p className="quiet">{t('machine.short', { missing })}</p>
             )}
