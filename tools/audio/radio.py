@@ -4,7 +4,7 @@ import sys
 from functools import lru_cache
 import numpy as np
 from scipy.signal import butter, sosfilt
-from synth import SR, loud, note, rain, times
+from synth import SR, loud, note, times
 
 rng = np.random.default_rng(884)
 
@@ -168,12 +168,12 @@ def tape(x, depth=0.0014, tone=8500):
 
 
 def crackle(x, amount=0.012):
+    """Seyrek plak çıtırtısı. Sürekli kaset hışırtısı eklenmez; oyunda rahatsız ediyor."""
     out = np.zeros(len(x))
-    hits = rng.integers(0, len(x), int(len(x) / SR * 9))
+    hits = rng.integers(0, len(x), int(len(x) / SR * 4))
     out[hits] = rng.normal(0, 1, len(hits)) * rng.random(len(hits)) ** 3
     peak = np.percentile(np.abs(x), 99)
-    hiss = cut(rng.standard_normal((len(x), 2)), (900, 7000), 'band') * 0.12
-    return x + (cut(out, 5200)[:, None] * 26 + hiss) * amount * peak
+    return x + cut(out, 5200)[:, None] * 26 * amount * peak
 
 
 def parse(text):
@@ -191,7 +191,7 @@ ch = lambda text: [note(n) for n in text.split()]
 
 
 # ---------------------------------------------------------------- Körfez FM
-def lofi(path, bpm, swing, chords, roots, melodies, kick, extra, tone=8500, seaside=0.0):
+def lofi(path, bpm, swing, chords, roots, melodies, kick, extra, tone=8500):
     bars = 64
     s = Song(bpm, bars, swing)
     for bar in range(bars):
@@ -227,17 +227,13 @@ def lofi(path, bpm, swing, chords, roots, melodies, kick, extra, tone=8500, seas
     s.duck(['keys', 'pad', 'bass'], range(4, 60), (0, 10), 0.28, 0.12)
     x = s.mix({'drums': 0.85, 'bass': 0.6}, {'keys': 0.16, 'lead': 0.35, 'pad': 0.5, 'drums': 0.07}, 1.7)
     x = crackle(tape(x, tone=tone))
-    if seaside:
-        r = rain(31)
-        r = np.concatenate([r] * (len(x) // len(r) + 1))[:len(x)]
-        x = x + r * seaside * np.percentile(np.abs(x), 99)
     finish(x, path, drive=1.1, lufs=-16)
 
 
 def son_vapur(p):
     lofi(p, 74, 0.32, [ch('F3 A3 C4 E4'), ch('E3 G3 B3 D4'), ch('D3 F3 A3 C4 E4'), ch('G3 B3 D4 F4')], ch('F2 E2 D2 G2'),
          ['E5-- . C5- A4--- . G4- A4- C5--- E5- D5- C5- . . A4---', '. . A4- C5- E5--- D5- C5- . . G4--- A4------ . .', 'G5--- E5- . C5- D5--- . . E5- C5- A4- . G4- A4-----'],
-         ['x.....-...x.....', 'x......x..x.....'], True, seaside=0.10)
+         ['x.....-...x.....', 'x......x..x.....'], True)
 
 
 def islak_kaldirim(p):
@@ -249,7 +245,7 @@ def islak_kaldirim(p):
 def cam_bugusu(p):
     lofi(p, 68, 0.36, [ch('A2 E3 G3 B3 C4'), ch('D3 F#3 A3 C4 E4'), ch('G2 D3 F#3 B3'), ch('C3 E3 G3 B3')], ch('A1 D2 G1 C2'),
          ['B4----- D5- E5------- . . B4- A4- G4--- . . E4- G4---', 'E5- . D5- . B4------- A4- . G4- . A4- B4---------', '. . . . G4- B4- D5--- F#5- E5----- . . D5- B4-----'],
-         ['x.........x.....', 'x.....x...x.....'], True, 7000, 0.14)
+         ['x.........x.....', 'x.....x...x.....'], True, 7000)
 
 
 def iki_kupa(p):

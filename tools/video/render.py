@@ -17,7 +17,10 @@ NIGHT, DAWN = (0.010, 0.015, 0.04), (0.30, 0.17, 0.13)
 
 def move(cam, a, b, aim_a, aim_b, t):
     cam.location = mix(a, b, ease(t))
-    look(cam, mix(aim_a, aim_b, ease(t)))
+    aim = mix(aim_a, aim_b, ease(t))
+    look(cam, aim)
+    # Odak bakılan yerdedir; kamera yaklaşınca ekran bulanıklaşmaz.
+    cam.data.dof.focus_distance = math.dist(cam.location, aim)
 
 
 def city(a, b, aim_a, aim_b, act, lens=32):
@@ -60,9 +63,10 @@ def dawn(s, t):
 def net(a, b, aim_a, aim_b, mode, focus=None, lens=30):
     def build():
         n = sets.netroom()
-        cam = camera(lens, focus, 2.0)
+        cam = camera(lens, focus, 2.8)
         if mode == 'gone':
             n['left'].location, n['left'].rotation_euler[2] = (-1.15, -0.5, 0), 1.9
+            n['right'].location = (1.25, -0.35, 0)
         if mode == 'back':
             who = sets.person((-0.7, 0.0, 0), 0.12, simple('siluet', (0.03, 0.022, 0.02), 0.8))
             who.location[2] = 0.02
@@ -82,7 +86,7 @@ def net(a, b, aim_a, aim_b, mode, focus=None, lens=30):
 def room(a, b, aim_a, aim_b, focus, mode='type', lens=30):
     def build():
         r = sets.room()
-        cam = camera(lens, focus, 1.6)
+        cam = camera(lens, focus, 4.0)
 
         def frame(t):
             move(cam, a, b, aim_a, aim_b, t)
