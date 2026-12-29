@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { appDefs, missions, type AppId } from './content';
 import { affinity, currentMission, isInvited, levelOf, newGame, nextStep, openMissions, orderOf, reduce, saleOf, withGifts, type Action, type GameState } from './game';
-import { doneBefore, perfect, perfectFrom, play, rich, tick } from './testkit';
+import { doneBefore, perfect, perfectFrom, play, rich, tick, topMachine } from './testkit';
 
 const apps = Object.fromEntries(appDefs.map((a) => [a.id, a.faction ? 0 : a.versions.length])) as GameState['apps'];
-const machine = { anakart: 3, islemci: 4, bellek: 4, ethernet: 4 };
+const machine = topMachine(4);
 const kit = { apps, machine, running: ['kilif', 'susturucu'] as AppId[] };
 const go = (mission: string): Action[] => [{ type: 'accept', mission }, { type: 'scan' }, { type: 'connect' }];
 const at = (mission: string, over: Partial<GameState> = {}) => rich({ ...kit, completed: doneBefore(mission), ...over });

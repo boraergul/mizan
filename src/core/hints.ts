@@ -1,6 +1,6 @@
 import { appDef, balance, type AppId, type Mission } from './content';
 import type { GameEvent, GameState } from './game';
-import { appFor, nextPart, nextVersion } from './rules';
+import { appFor, cpuCount, nextPart, nextVersion } from './rules';
 import { traceOf, type Session } from './session';
 
 /**
@@ -40,6 +40,14 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
     use('dedektor', 'detector');
   }
   if (trace.edr) use('kilif', 'cloak');
+  if (session.regrouped) {
+    add('regrouped', { seconds: session.windowSeconds ?? 0 });
+    use('dagitici', 'spreader');
+    use('esleyici', 'syncer');
+    if (cpuCount(state.machine) < Math.max(...mission.layers.map((l) => l.gates))) add('crew');
+  }
+  if (session.reopened) add('reopened', { seconds: session.failoverSeconds ?? 0 });
+  if (session.cut) use('cifthat', 'twinline');
   if (session.known.some((id) => trace[id])) add('bekci', { max: balance.renewals });
   if (active > total * 0.4) {
     use('susturucu', 'silencer');
@@ -53,6 +61,8 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
   }
   if ((trace.time ?? 0) > total * 0.3) add('time');
   if ((trace.download ?? 0) > (balance.downloadNoise * session.monitoring * 30)) add('download');
+  const newCase = nextPart(state.machine, 'kasa', level);
+  if (newCase && !newCase.blockedBy) add('case');
   if (active > total * 0.4 && nextPart(state.machine, 'islemci')) add('cpu');
   if (session.passed < session.layers.length) add('prepare');
   if (found.length === 0) add('time');

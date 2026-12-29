@@ -2,6 +2,7 @@ import {
   appDef,
   appDefs,
   balance,
+  cases,
   chapterData,
   chapterOf,
   factionMissions,
@@ -23,24 +24,30 @@ import { hintsFor } from './hints';
 import {
   appFor,
   appRam,
+  caseOf,
+  cpuCount,
   cpuGhz,
   cpuSpeed,
-  netMbps,
+  findPart,
+  leastRam,
+  newMachine,
   nextPart,
   nextVersion,
+  onFiber,
   partAt,
   ramTotal,
   ramUsed,
+  tooBig,
   routeMbps,
   routeRam,
   trackSeconds,
 } from './rules';
 import {
-  addTrace, advance, atPivot, isInside, openSession, siemLeft, soarTotal, startDownload, startPass, type Cover, type Session,
+  addTrace, advance, atPivot, isInside, openSession, siemLeft, soarTotal, startDownload, startPass, windowTotal, type Cover, type Session,
 } from './session';
 
-/** Metin taşımaz; arayüz `key` değerini seçili dilde yazar. `gb` bellek miktarıdır, MB olarak verilir. */
-export type Param = string | number | { key: string } | { gb: number };
+/** Metin taşımaz; arayüz `key` değerini seçili dilde yazar. `gb` MB olarak verilen bir miktar, `mbps` hat hızıdır. */
+export type Param = string | number | { key: string } | { gb: number } | { mbps: number };
 export type GameEvent = { key: string; tone: 'info' | 'good' | 'bad'; params?: Record<string, Param> };
 
 export type Report = {
@@ -143,7 +150,7 @@ export function newGame(): GameState {
     name: '',
     mode: 'operator',
     credits: balance.startingCredits,
-    machine: { anakart: 1, islemci: 1, bellek: 1, ethernet: 1 },
+    machine: newMachine(1),
     apps: Object.fromEntries(appDefs.map((a) => [a.id, a.installed ? 1 : 0])) as Apps,
     running: ['radyo'],
     route: [],
@@ -243,6 +250,8 @@ export const coverOf = (state: GameState): Cover => ({
   cloaked: state.running.includes('kilif'),
   whispering: state.running.includes('fisilti'),
   stalling: state.running.includes('oyalayici'),
+  synced: state.running.includes('esleyici'),
+  doubled: state.running.includes('cifthat'),
 });
 
 /** Seviyeyle bedava gelen uygulamaları kurar. */
@@ -252,7 +261,12 @@ export function withGifts(state: GameState): GameState {
   return due.length ? { ...state, apps: { ...state.apps, ...Object.fromEntries(due.map((a) => [a.id, a.gift!])) } } : state;
 }
 
-export const ramFree = (state: GameState): number => ramTotal(state.machine) - ramUsed(state.running, state.apps, state.route);
+/** Paralel işlerin ek kopyalarının belleği; ilk kopya zaten çalışan uygulamalardadır. */
+export function copiesRam(state: GameState): number {
+  const task = state.session?.task;
+  return task?.kind === 'pass' ? (task.gates - 1) * appRam(task.app, state.apps[task.app]) : 0;
+}
+export const ramFree = (state: GameState): number => ramTotal(state.machine) - ramUsed(state.running, state.apps, state.route) - copiesRam(state);
 
 const event =
   (tone: GameEvent['tone']) =>
@@ -263,12 +277,15 @@ const good = event('good');
 
 export function machineEvents(state: GameState): GameEvent[] {
   const { machine } = state;
-  const name = (part: PartId) => partAt(part, machine[part]).name;
+  const name = (part: PartId) => partAt(machine, part).name;
+  const fiber = findPart(machine, 'fiber');
   return [
+    info('event.row.case', { name: name('kasa') }),
     info('event.row.board', { name: name('anakart') }),
-    info('event.row.cpu', { name: name('islemci'), ghz: cpuGhz(machine) }),
+    info('event.row.cpu', { name: name('islemci'), count: cpuCount(machine), ghz: cpuGhz(machine) }),
     info('event.row.ram', { name: name('bellek'), total: { gb: ramTotal(machine) } }),
-    info('event.row.net', { name: name('ethernet'), mbps: netMbps(machine) }),
+    info('event.row.net', { name: name('ethernet'), speed: { mbps: partAt(machine, 'ethernet').value } }),
+    ...(fiber ? [info('event.row.fiber', { name: fiber.name, speed: { mbps: fiber.value } })] : []),
   ];
 }
 
@@ -349,6 +366,18 @@ function tick(state: GameState, seconds: number): Step {
       events.push(bad('event.soar', { seconds: soarTotal(cover) }));
       continue;
     }
+    if (h.kind === 'regrouped') {
+      events.push(bad('event.regrouped', { seconds: windowTotal(session, cover) }));
+      continue;
+    }
+    if (h.kind === 'reopened') {
+      events.push(bad('event.reopened', { seconds: session.failoverSeconds ?? 0, layer: layerName(session.layers[session.passed]!.type) }));
+      continue;
+    }
+    if (h.kind === 'cut') {
+      events.push(h.held ? good('event.cutHeld') : bad('event.cut'));
+      continue;
+    }
     const { task } = h;
     if (h.kind === 'killedByEdr') {
       if (task.kind !== 'pass') continue;
@@ -359,6 +388,10 @@ function tick(state: GameState, seconds: number): Step {
     if (task.kind === 'pass') {
       const { stays } = appDef(task.app);
       if (!stays) next.running = next.running.filter((id) => id !== task.app);
+      if (session.gatesDone > 0) {
+        events.push(good('event.gates', { done: session.gatesDone, total: session.layers[session.passed]!.gates, seconds: windowTotal(session, cover) }));
+        continue;
+      }
       events.push(good(stays ? 'event.passedStays' : 'event.passedClosed', { app: appName(task.app) }));
       if (isInside(session)) {
         next.firstInsideAt ??= next.clock;
@@ -409,6 +442,7 @@ function run(state: GameState, app: AppId): Step {
   if (!again && needs > ramFree(state)) {
     return fail('error.noRam', { app: appName(app), needs: { gb: needs }, free: { gb: ramFree(state) } });
   }
+  let gates = 1;
   if (passes.length > 0 && session && layer) {
     const waf = currentMission(state)?.waf ?? null;
     const format = state.running.includes('cevirici') ? state.format : 'duz';
@@ -422,11 +456,19 @@ function run(state: GameState, app: AppId): Step {
       session = addTrace(session, 'siem', balance.siemTrace);
       events.push(bad('event.siem', { seconds: session.siemSeconds ?? 0, trace: balance.siemTrace }));
     }
-    session = startPass(session, app, level);
+    // Dağıtıcı, kapıları işlemcilere paylaştırır; her kapı uygulamanın ayrı bir kopyasını ister.
+    const left = layer.gates - session.gatesDone;
+    if (left > 1 && state.running.includes('dagitici')) {
+      const wanted = Math.min(left, session.cpus);
+      const fits = 1 + Math.floor((ramFree(state) - (again ? 0 : needs)) / Math.max(1, needs));
+      gates = Math.max(1, Math.min(wanted, fits));
+      if (gates < wanted) events.push(bad('event.fewCopies', { app: appName(app), count: gates, wanted, needs: { gb: needs } }));
+    }
+    session = startPass(session, app, level, gates);
   }
   return {
     state: { ...state, running: again ? state.running : [...state.running, app], session },
-    events: [...events, info(`event.started.${app}`, { ram: { gb: needs } })],
+    events: [...events, info(`event.started.${app}`, { ram: { gb: needs * gates } }), ...(gates > 1 ? [info('event.crew', { count: gates })] : [])],
   };
 }
 
@@ -455,7 +497,7 @@ function kill(state: GameState, app: AppId): Step {
     state: {
       ...state,
       running: state.running.filter((id) => id !== app),
-      session: session && cancels ? { ...session, task: null } : session,
+      session: session && cancels ? { ...session, task: null, idle: 0 } : session,
     },
     events: [closed],
   };
@@ -511,7 +553,7 @@ export function reduce(state: GameState, action: Action): Step {
         state,
         events: [
           row({ key: 'app.system' }, balance.systemRamMb),
-          ...state.running.map((id) => row(appName(id), appRam(id, state.apps[id]))),
+          ...state.running.map((id) => row(appName(id), appRam(id, state.apps[id]) + (session?.task?.kind === 'pass' && session.task.app === id ? copiesRam(state) : 0))),
           ...(state.route.length ? [row(appName('zincir'), routeRam(state.route, state.apps))] : []),
           info('event.row.free', { free: { gb: ramFree(state) }, total: { gb: ramTotal(state.machine) } }),
         ],
@@ -549,18 +591,21 @@ export function reduce(state: GameState, action: Action): Step {
     }
     case 'upgrade': {
       if (session) return fail('error.whileConnected');
-      const offer = nextPart(state.machine, action.part);
-      if (!offer) return fail('error.topPart', { part: partName(action.part) });
+      const offer = nextPart(state.machine, action.part, levelOf(state));
+      if (!offer) return fail(action.part === 'fiber' && caseOf(state.machine).parts.fiber.length === 0 ? 'error.noFiber' : 'error.topPart', { part: partName(action.part) });
+      if (offer.blockedBy === 'level') return fail('error.caseLevel', { name: partAt(state.machine, 'kasa', offer.level).name, level: cases[offer.level - 1]!.level });
       if (offer.blockedBy) return fail('error.boardTooOld', { part: partName(action.part) });
       if (offer.price > state.credits) return fail('error.credits', { price: offer.price, credits: state.credits });
       return {
         state: {
           ...state,
           credits: state.credits - offer.price,
-          machine: { ...state.machine, [action.part]: offer.level },
+          machine: action.part === 'kasa' ? newMachine(offer.level) : { ...state.machine, [action.part]: offer.level },
         },
         events: [
-          good('event.upgraded', { part: partName(action.part), name: partAt(action.part, offer.level).name, price: offer.price }),
+          good(action.part === 'kasa' ? 'event.newCase' : 'event.upgraded', {
+            part: partName(action.part), name: partAt(state.machine, action.part, offer.level).name, price: offer.price, trade: offer.trade,
+          }),
         ],
       };
     }
@@ -571,6 +616,7 @@ export function reduce(state: GameState, action: Action): Step {
       const { level, faction } = appDef(action.app);
       if (faction && state.apps[action.app] === 0) return fail('error.factionApp', { app: appName(action.app), faction: { key: `faction.${faction}` } });
       if (levelOf(state) < level) return fail('error.level', { app: appName(action.app), level });
+      if (tooBig(state.machine, state.apps, action.app, offer.level)) return fail('error.tooBig', { app: appName(action.app), version: `${offer.level}.0`, needs: { gb: leastRam({ ...state.apps, [action.app]: offer.level }) }, total: { gb: ramTotal(state.machine) } });
       if (offer.price > state.credits) return fail('error.credits', { price: offer.price, credits: state.credits });
       return {
         state: {
@@ -630,13 +676,16 @@ export function reduce(state: GameState, action: Action): Step {
           info('event.scanned', { host: mission.host, address: mission.address }),
           info('event.row.scanHead'),
           ...mission.layers.map((l) =>
-            info('event.row.scan', { port: l.port, layer: layerName(l.type), level: l.level }),
+            info(l.gates > 1 ? 'event.row.scanGates' : 'event.row.scan', { port: l.port, layer: layerName(l.type), level: l.level, ...(l.gates > 1 && { gates: l.gates }) }),
           ),
           ...(mission.edrSeconds ? [bad('event.row.edr', { seconds: mission.edrSeconds })] : []),
           ...(mission.alarmAt ? [bad('event.row.track', { alarm: mission.alarmAt })] : []),
           ...(mission.waf ? formats.filter((f) => f !== mission.waf).map((f) => bad('event.row.waf', { format: formatName(f) })) : []),
           ...(mission.siemSeconds ? [bad('event.row.siem', { seconds: mission.siemSeconds })] : []),
           ...(mission.soarAt ? [bad('event.row.soar', { limit: mission.soarAt })] : []),
+          ...(mission.windowSeconds ? [bad('event.row.cluster', { seconds: mission.windowSeconds })] : []),
+          ...(mission.failoverSeconds ? [bad('event.row.failover', { seconds: mission.failoverSeconds })] : []),
+          ...(mission.cutAt ? [bad('event.row.cutter', { limit: mission.cutAt })] : []),
           ...(mission.pivot ? [info('event.row.pivot', { at: mission.pivot.at })] : []),
           ...knownApps(state, mission).map((id) => bad('event.row.bekci', { app: appName(id) })),
         ],
@@ -658,7 +707,12 @@ export function reduce(state: GameState, action: Action): Step {
             pivotAt: mission.pivot?.at ?? null,
             known: knownApps(state, mission),
             trackSeconds: trackSeconds(state.route),
+            windowSeconds: mission.windowSeconds,
+            failoverSeconds: mission.failoverSeconds,
+            cutAt: mission.cutAt,
             speed: cpuSpeed(state.machine),
+            cpus: cpuCount(state.machine),
+            fiber: onFiber(state.machine),
             mbps: routeMbps(state.machine, state.route),
           }),
           hasObjective: false,
@@ -684,7 +738,7 @@ export function reduce(state: GameState, action: Action): Step {
       };
     }
     const next = session.layers[session.passed]!;
-    return { state: { ...state, session: { ...session, hopped: true } }, events: [good('event.jumped', { host: action.host, layer: layerName(next.type) })] };
+    return { state: { ...state, session: { ...session, hopped: true, idle: 0 } }, events: [good('event.jumped', { host: action.host, layer: layerName(next.type) })] };
   }
   if (!isInside(session) && !front) return fail('error.notInside');
   const files = front?.files ?? mission.files;
@@ -696,7 +750,7 @@ export function reduce(state: GameState, action: Action): Step {
         events: files.map((f) =>
           f.name === mission.trapFile && state.running.includes('dedektor')
             ? bad('event.row.trap', { file: f.name })
-            : info('event.row.file', { file: f.name, size: f.sizeMb }),
+            : info('event.row.file', { file: f.name, size: { gb: f.sizeMb } }),
         ),
       };
     case 'read': {
@@ -713,7 +767,7 @@ export function reduce(state: GameState, action: Action): Step {
       if (file.name === mission.trapFile) return spring(state, session, file.name);
       return {
         state: { ...state, session: startDownload(session, file.name, file.sizeMb) },
-        events: [info('event.downloading', { file: file.name, mbps: session.mbps })],
+        events: [info('event.downloading', { file: file.name, speed: { mbps: session.mbps } })],
       };
     }
   }
@@ -721,7 +775,7 @@ export function reduce(state: GameState, action: Action): Step {
 
 export type NextStep =
   | 'mail' | 'scan' | 'connect' | 'wait' | 'pass' | 'memory' | 'search' | 'leave'
-  | 'develop' | 'missing' | 'tracked' | 'jump' | 'siem' | 'soar' | 'encode' | 'renew';
+  | 'develop' | 'missing' | 'tracked' | 'jump' | 'siem' | 'soar' | 'encode' | 'renew' | 'gates';
 
 /** Ekrandaki "sıradaki iş" satırı. Çözümü değil, yapılacak işin türünü söyler. */
 export function nextStep(state: GameState): NextStep {
@@ -743,9 +797,10 @@ export function nextStep(state: GameState): NextStep {
   const layer = s.layers[s.passed];
   if (layer) {
     const app = state.running.find((id) => appDef(id).passes.includes(layer.type)) ?? appFor(layer.type);
-    if (state.running.includes(app)) return 'pass';
+    if (state.running.includes(app)) return s.gatesDone > 0 ? 'gates' : 'pass';
     if (state.apps[app] === 0) return 'missing';
-    return appRam(app, state.apps[app]) > ramFree(state) ? 'memory' : 'pass';
+    if (appRam(app, state.apps[app]) > ramFree(state)) return 'memory';
+    return s.gatesDone > 0 ? 'gates' : 'pass';
   }
   return state.hasObjective ? 'leave' : 'search';
 }

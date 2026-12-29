@@ -13,7 +13,7 @@ const en: Record<string, string> = { ...enUi, ...texts.en };
 
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
-const contracts = Array.from({ length: 30 }, (_, i) => contract(i + 1, 1 + (i % 6), i > 20));
+const contracts = Array.from({ length: 30 }, (_, i) => contract(i + 1, 1 + (i % 9), i > 20));
 const jobs = [...everyJob, ...contracts];
 
 describe('metinler', () => {

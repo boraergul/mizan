@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { doneBefore, perfect, play, rich, tick } from './testkit';
-import { appDef, balance, hardware, proxies } from './content';
+import { doneBefore, perfect, play, rich, tick, topMachine } from './testkit';
+import { appDef, appDefs, balance, cases, missions, proxies } from './content';
 import { newGame, nextStep, openMissions, ramFree, reduce, type Action, type GameState } from './game';
 import { traceOf } from './session';
 
@@ -125,6 +125,38 @@ describe('yükseltme', () => {
   });
 });
 
+describe('yeni makineler', () => {
+  const at = (n: number, over: Partial<GameState> = {}) => rich({ completed: missions.slice(0, n - 1).map((m) => m.id), ...over });
+  it('kasa seviyesinde satılır, kendi parçalarıyla gelir', () => {
+    expect(play([{ type: 'upgrade', part: 'kasa' }], at(18)).keys).toEqual(['error.caseLevel']);
+    const { state, keys } = play([{ type: 'upgrade', part: 'kasa' }], at(19));
+    expect(keys).toEqual(['event.newCase']);
+    expect(state.machine).toEqual({ kasa: 2, anakart: 1, islemci: 1, bellek: 1, ethernet: 1, fiber: 0 });
+    expect(play([{ type: 'upgrade', part: 'fiber' }], state).state.machine.fiber).toBe(1);
+    expect(play([{ type: 'upgrade', part: 'fiber' }], at(19)).keys).toEqual(['error.noFiber']);
+  });
+  it('belleğe sığmayacak sürüm yazılamaz', () => {
+    const three = { ...newGame().apps, tunel: 3, kirici: 3 };
+    expect(play([{ type: 'develop', app: 'kirici' }], at(26, { apps: three })).keys).toEqual(['error.tooBig']);
+    expect(play([{ type: 'develop', app: 'kirici' }], at(26, { apps: three, machine: topMachine(1) })).state.apps.kirici).toBe(4);
+  });
+  it('Dağıtıcı kapıları bölüştürür; bellek yetmezse yettiği kadarıyla başlar', () => {
+    const go = (over: Partial<GameState>) =>
+      play([{ type: 'accept', mission: 'kamera' }, { type: 'scan' }, { type: 'connect' }], at(39, { apps: Object.fromEntries(appDefs.map((a) => [a.id, a.faction ? 0 : Math.min(6, a.versions.length)])) as GameState['apps'], running: ['dagitici'], ...over })).state;
+    const at4 = (s: GameState): GameState => ({ ...s, session: { ...s.session!, passed: 3 }, running: [...s.running, 'tunel'] });
+    const full = play([{ type: 'run', app: 'cozucu' }], at4(go({ machine: topMachine(3) })));
+    expect(full.keys).toEqual(['event.started.cozucu', 'event.crew']);
+    expect(full.state.session?.task).toMatchObject({ gates: 4 });
+    const tight = play([{ type: 'run', app: 'cozucu' }], at4(go({ machine: { ...topMachine(3), bellek: 1 } })));
+    expect(tight.keys).toContain('event.crew');
+    const short = play([{ type: 'run', app: 'cozucu' }], at4(go({ machine: { ...topMachine(3), bellek: 1 }, running: ['dagitici', 'kilif', 'susturucu', 'cifthat', 'esleyici'] })));
+    expect(short.keys).toContain('event.fewCopies');
+    expect(ramFree(short.state)).toBeGreaterThanOrEqual(0);
+    const alone = play([{ type: 'run', app: 'cozucu' }], at4(go({ machine: topMachine(3), running: [] })));
+    expect(alone.state.session?.task).toMatchObject({ gates: 1 });
+  });
+});
+
 describe('denge', () => {
   const { machine, apps } = newGame();
   const written = { ...apps, temizleyici: 1 };
@@ -167,7 +199,7 @@ describe('denge', () => {
   it('zorunlu uygulamalar ve ikinci bellek, işlerin parasıyla alınabilir', () => {
     const income = balance.startingCredits + 5 * 100 + 180 + 180;
     const needed = (['temizleyici', 'susturucu', 'kilif', 'gozcu', 'zincir'] as const).map((id) => appDef(id).versions[0]!.price);
-    expect(needed.reduce((a, b) => a + b, hardware.bellek[1]!.price)).toBeLessThanOrEqual(income);
+    expect(needed.reduce((a, b) => a + b, cases[0]!.parts.bellek[1]!.price)).toBeLessThanOrEqual(income);
   });
 });
 

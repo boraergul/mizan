@@ -14,6 +14,12 @@ export type Spec = {
   limit?: number;
   /** Katman güçleri, dıştan içe: güvenlik duvarı, kimlik, kayıt, şifreleme, cihaz denetimi. */
   layers: readonly number[];
+  /** Küme: katmanların kapı sayısı ve hepsinin geçilmesi gereken süre. */
+  gates?: readonly number[];
+  window?: number;
+  /** Yedek düğümün süresi ve hat kesicinin iz eşiği. */
+  failover?: number;
+  cut?: number;
   edr?: number;
   alarm?: number;
   waf?: Format;
@@ -82,11 +88,14 @@ export function job(s: Spec): Mission {
     siemSeconds: s.siem ?? null,
     soarAt: s.soar ?? null,
     bekci: s.bekci ?? false,
+    windowSeconds: s.window ?? null,
+    failoverSeconds: s.failover ?? null,
+    cutAt: s.cut ?? null,
     pivot: s.pivot
       ? { at: s.pivot.at, hosts: [...s.pivot.hosts], target: s.pivot.target, clueFile: s.pivot.clue, files: list(s.pivot.files) }
       : null,
     traceLimit: s.limit ?? 100,
-    layers: s.layers.map((level, i) => ({ type: kinds[i]!, level, port: ports[i]! })),
+    layers: s.layers.map((level, i) => ({ type: kinds[i]!, level, port: ports[i]!, gates: s.gates?.[i] ?? 1 })),
     files,
     objectiveFile: s.goal,
     choice: s.choice ? s.choice.options.map((o) => ({ id: o.id, faction: o.faction ?? null })) : null,

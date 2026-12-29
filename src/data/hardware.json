@@ -1,85 +1,339 @@
-{
-  "anakart": [
+[
+ {
+  "id": "masaustu",
+  "name": "Kavak masaüstü",
+  "level": 1,
+  "price": 0,
+  "sockets": 1,
+  "slots": 4,
+  "parts": {
+   "anakart": [
     {
-      "name": "Kavak B1",
-      "price": 0,
-      "value": 2
+     "name": "Kavak B1",
+     "price": 0,
+     "value": 2,
+     "count": 1
     },
     {
-      "name": "Kavak B2",
-      "price": 180,
-      "value": 3
+     "name": "Kavak B2",
+     "price": 180,
+     "value": 3,
+     "count": 1
     },
     {
-      "name": "Çınar B3",
-      "price": 800,
-      "value": 4
+     "name": "Çınar B3",
+     "price": 800,
+     "value": 4,
+     "count": 1
     }
-  ],
-  "islemci": [
+   ],
+   "islemci": [
     {
-      "name": "Serçe 20",
-      "price": 0,
-      "value": 2.0
+     "name": "Serçe 20",
+     "price": 0,
+     "value": 2.0,
+     "count": 1
     },
     {
-      "name": "Serçe 26",
-      "price": 120,
-      "value": 2.6
+     "name": "Serçe 26",
+     "price": 120,
+     "value": 2.6,
+     "count": 1
     },
     {
-      "name": "Atmaca 34",
-      "price": 240,
-      "value": 3.4
+     "name": "Atmaca 34",
+     "price": 240,
+     "value": 3.4,
+     "count": 1
     },
     {
-      "name": "Şahin 46",
-      "price": 900,
-      "value": 4.6
+     "name": "Şahin 46",
+     "price": 900,
+     "value": 4.6,
+     "count": 1
     }
-  ],
-  "bellek": [
+   ],
+   "bellek": [
     {
-      "name": "Yonga 4",
-      "price": 0,
-      "value": 4000
+     "name": "Yonga 4",
+     "price": 0,
+     "value": 4000,
+     "count": 1
     },
     {
-      "name": "Yonga 2×4",
-      "price": 120,
-      "value": 8000
+     "name": "Yonga 2×4",
+     "price": 120,
+     "value": 8000,
+     "count": 2
     },
     {
-      "name": "Yonga 4×4",
-      "price": 240,
-      "value": 16000
+     "name": "Yonga 4×4",
+     "price": 240,
+     "value": 16000,
+     "count": 4
     },
     {
-      "name": "Yonga 4×8",
-      "price": 1100,
-      "value": 32000
+     "name": "Yonga 4×8",
+     "price": 700,
+     "value": 32000,
+     "count": 4
     }
-  ],
-  "ethernet": [
+   ],
+   "ethernet": [
     {
-      "name": "Hat 10",
-      "price": 0,
-      "value": 10
+     "name": "Hat 10",
+     "price": 0,
+     "value": 10,
+     "count": 1
     },
     {
-      "name": "Hat 25",
-      "price": 80,
-      "value": 25
+     "name": "Hat 25",
+     "price": 80,
+     "value": 25,
+     "count": 1
     },
     {
-      "name": "Hat 100",
-      "price": 200,
-      "value": 100
+     "name": "Hat 100",
+     "price": 200,
+     "value": 100,
+     "count": 1
     },
     {
-      "name": "Hat 250",
-      "price": 600,
-      "value": 250
+     "name": "Hat 250",
+     "price": 600,
+     "value": 250,
+     "count": 1
     }
-  ]
-}
+   ],
+   "fiber": []
+  }
+ },
+ {
+  "id": "istasyon",
+  "name": "Çınar iş istasyonu",
+  "level": 19,
+  "price": 900,
+  "sockets": 2,
+  "slots": 4,
+  "parts": {
+   "anakart": [
+    {
+     "name": "Çınar W2",
+     "price": 0,
+     "value": 9,
+     "count": 1
+    }
+   ],
+   "islemci": [
+    {
+     "name": "Şahin 46",
+     "price": 0,
+     "value": 4.6,
+     "count": 1
+    },
+    {
+     "name": "2 × Şahin 46",
+     "price": 400,
+     "value": 4.6,
+     "count": 2
+    },
+    {
+     "name": "2 × Şahin 50",
+     "price": 700,
+     "value": 5.0,
+     "count": 2
+    }
+   ],
+   "bellek": [
+    {
+     "name": "Yonga 1×32",
+     "price": 0,
+     "value": 32000,
+     "count": 1
+    },
+    {
+     "name": "Yonga 2×32",
+     "price": 300,
+     "value": 64000,
+     "count": 2
+    },
+    {
+     "name": "Yonga 4×32",
+     "price": 600,
+     "value": 128000,
+     "count": 4
+    }
+   ],
+   "ethernet": [
+    {
+     "name": "Hat 2500",
+     "price": 0,
+     "value": 2500,
+     "count": 1
+    }
+   ],
+   "fiber": [
+    {
+     "name": "Işık 10",
+     "price": 500,
+     "value": 10000,
+     "count": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "sunucu",
+  "name": "Sedir sunucu",
+  "level": 34,
+  "price": 2800,
+  "sockets": 4,
+  "slots": 8,
+  "parts": {
+   "anakart": [
+    {
+     "name": "Sedir S4",
+     "price": 0,
+     "value": 9,
+     "count": 1
+    }
+   ],
+   "islemci": [
+    {
+     "name": "2 × Doruk 52",
+     "price": 0,
+     "value": 5.2,
+     "count": 2
+    },
+    {
+     "name": "3 × Doruk 52",
+     "price": 900,
+     "value": 5.2,
+     "count": 3
+    },
+    {
+     "name": "4 × Doruk 52",
+     "price": 1200,
+     "value": 5.2,
+     "count": 4
+    }
+   ],
+   "bellek": [
+    {
+     "name": "Yonga 2×64",
+     "price": 0,
+     "value": 128000,
+     "count": 2
+    },
+    {
+     "name": "Yonga 4×64",
+     "price": 900,
+     "value": 256000,
+     "count": 4
+    },
+    {
+     "name": "Yonga 8×64",
+     "price": 1800,
+     "value": 512000,
+     "count": 8
+    }
+   ],
+   "ethernet": [
+    {
+     "name": "Hat 10G",
+     "price": 0,
+     "value": 10000,
+     "count": 1
+    }
+   ],
+   "fiber": [
+    {
+     "name": "Işık 40",
+     "price": 1500,
+     "value": 40000,
+     "count": 1
+    }
+   ]
+  }
+ },
+ {
+  "id": "kabin",
+  "name": "Sekoya kabin",
+  "level": 50,
+  "price": 5000,
+  "sockets": 8,
+  "slots": 16,
+  "parts": {
+   "anakart": [
+    {
+     "name": "Sekoya R8",
+     "price": 0,
+     "value": 9,
+     "count": 1
+    }
+   ],
+   "islemci": [
+    {
+     "name": "4 × Zirve 58",
+     "price": 0,
+     "value": 5.8,
+     "count": 4
+    },
+    {
+     "name": "6 × Zirve 58",
+     "price": 3000,
+     "value": 5.8,
+     "count": 6
+    },
+    {
+     "name": "8 × Zirve 58",
+     "price": 4500,
+     "value": 5.8,
+     "count": 8
+    }
+   ],
+   "bellek": [
+    {
+     "name": "Yonga 4×128",
+     "price": 0,
+     "value": 512000,
+     "count": 4
+    },
+    {
+     "name": "Yonga 8×128",
+     "price": 3000,
+     "value": 1024000,
+     "count": 8
+    },
+    {
+     "name": "Yonga 16×128",
+     "price": 6000,
+     "value": 2048000,
+     "count": 16
+    }
+   ],
+   "ethernet": [
+    {
+     "name": "Hat 25G",
+     "price": 0,
+     "value": 25000,
+     "count": 1
+    }
+   ],
+   "fiber": [
+    {
+     "name": "Işık 40",
+     "price": 0,
+     "value": 40000,
+     "count": 1
+    },
+    {
+     "name": "Işık 100",
+     "price": 4500,
+     "value": 100000,
+     "count": 1
+    }
+   ]
+  }
+ }
+]

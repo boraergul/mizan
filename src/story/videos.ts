@@ -72,6 +72,28 @@ export const videos: readonly Video[] = [
     ],
   },
   {
+    id: 'merkez', seconds: 22, title: ['İlk ışık', 'First light'],
+    cues: [
+      { from: 1, to: 6.5, kind: 'title', text: ['Dokuz yıl sonra eski merkezin ışığı yandı', 'After nine years, lights on in the old centre'] },
+      { from: 11, to: 21, kind: 'screen', cold: true, text: ['03:12:00  1 satır yazıldı\n03:12:08  1 satır silindi\n\nsilen: ayna-1\nyer: şehir dışı', '03:12:00  1 line written\n03:12:08  1 line deleted\n\ndeleted by: ayna-1\nlocation: outside the city'] },
+    ],
+  },
+  {
+    id: 'omurga', seconds: 22, title: ['Denizin altı', 'Under the sea'],
+    cues: [
+      { from: 1.5, to: 8, kind: 'title', text: ['72 metre derinde sekiz ses, aynı yalan', 'Eight voices, 72 metres down, one lie'] },
+      { from: 12, to: 21, kind: 'screen', text: ['ayna-1  Akkıyı\nayna-2  Sarnıç\nayna-3  Yelkenli\n…\nayna-8  yeri bilinmiyor', 'ayna-1  Akkıyı\nayna-2  Sarnıç\nayna-3  Yelkenli\n…\nayna-8  location unknown'] },
+    ],
+  },
+  {
+    id: 'ayna', seconds: 26, title: ['Dokuzuncu saniye', 'The ninth second'],
+    cues: [
+      { from: 1, to: 6.5, kind: 'title', text: ['Sekiz şehirde sekiz kapı', 'Eight doors in eight cities'] },
+      { from: 13.2, to: 15, kind: 'title', text: ['Şimdi', 'Now'] },
+      { from: 17, to: 25, kind: 'screen', text: ['N. Aksoy’a borç: 1 kalem\n\n8 saniye\n9 saniye\nkayıt yerinde', 'owed to N. Aksoy: 1 pen\n\n8 seconds\n9 seconds\nrecord still there'] },
+    ],
+  },
+  {
     id: 'finalsehir', seconds: 60, title: ['Final: Şehir', 'Ending: The city'],
     cues: [
       { from: 1.5, to: 8, kind: 'say', who: 'mizan', voice: 'sehir-1', cold: true, text: ['Defter sizi… Defter sizi… hatırla…', 'The Ledger remem… the Ledger remem…'] },

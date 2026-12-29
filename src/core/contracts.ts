@@ -105,8 +105,12 @@ function puzzle(level: number, person: string, sizeMb: number): Puzzle {
 const kinds = ['duvar', 'kimlik', 'kayit', 'sifre', 'cihaz'] as const;
 const ports = [443, 22, 514, 990, 802];
 /** Bölümün hedeflerindeki katman sayısı ve EDR'nin sabrı. */
-const depth = [0, 3, 3, 4, 5, 5, 5];
-const patience = [0, null, 8, 6, 5, 4, 3];
+const depth = [0, 3, 3, 4, 4, 5, 5, 5, 5, 5];
+const patience = [0, null, 8, 6, 5, 4, 5, 5, 5, 5];
+/** Dosya boyutu MB olarak; büyüyen hatlarla birlikte artar. */
+const weights = [0, 15, 24, 33, 100, 1200, 5000, 15000, 40000, 70000];
+/** Kümedeki kapı sayısı; oyuncu bir önceki bölümde gördüğü kadarıyla karşılaşır. */
+const clusters = [1, 1, 1, 1, 1, 2, 2, 4, 4, 6];
 const encodings: Format[] = ['hex', 'base64', 'parcali'];
 
 /**
@@ -114,11 +118,12 @@ const encodings: Format[] = ['hex', 'base64', 'parcali'];
  * oyuncunun daha önce gördüğü savunmaları kullanır; bittikten sonra hepsi birlikte gelebilir.
  */
 function build(n: number, chapter: number, over: boolean): Mission {
-  const layerLevel = over ? 6 : Math.max(1, chapter - 1);
-  const known = over ? 7 : chapter;
+  const layerLevel = over ? 9 : Math.max(1, chapter - 1);
+  const known = over ? 10 : chapter;
+  const gates = n % 3 === 1 ? clusters[chapter]! : 1;
   const person = pick(people, n * 3);
   const [company, host] = pick(companies, n);
-  const { params, files, ...rest } = puzzle(n, person, 6 + chapter * 9);
+  const { params, files, ...rest } = puzzle(n, person, weights[chapter]!);
   const trapFile = known > 2 && n % 2 === 1 ? pick(traps, n) : null;
   if (trapFile) {
     files.push(
@@ -143,9 +148,16 @@ function build(n: number, chapter: number, over: boolean): Mission {
     siemSeconds: known > 4 && n % 2 === 0 ? 12 : null,
     soarAt: known > 5 && n % 5 < 2 ? 46 : null,
     bekci: false,
+    windowSeconds: gates > 1 ? (chapter > 8 ? 12 : 20) : null,
+    failoverSeconds: known > 6 && n % 4 === 2 ? 25 : null,
+    cutAt: known > 7 && n % 5 === 3 ? 25 : null,
     pivot: null,
     trapFile,
-    layers: kinds.slice(0, depth[chapter]).map((type, i) => ({ type, level: layerLevel, port: ports[i]! })),
+    layers: kinds.slice(0, depth[chapter]).map((type, i) => {
+      const clustered = i === 1 + (n % 2) ? gates : 1;
+      // Çok kapılı katman bir seviye zayıftır; yoksa tek başına izin yarısını doldurur.
+      return { type, level: clustered > 2 ? layerLevel - 1 : layerLevel, port: ports[i]!, gates: clustered };
+    }),
     files: files.sort((a, b) => a.name.localeCompare(b.name, 'en')),
     choice: null,
     video: null,

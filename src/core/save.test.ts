@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { levelOf, newGame } from './game';
+import { leastRam, ramTotal } from './rules';
 import { restore, serialize } from './save';
 import { doneBefore, play, rich } from './testkit';
 
@@ -18,7 +19,7 @@ describe('kayıt', () => {
       listing: { name: 'Kehribar', version: 2, power: 9, value: 0.81, earned: 300 },
       delivered: [2],
       apps: { ...newGame().apps, zincir: 1, kilif: 1, cozucu: 4, taklitci: 4 },
-      machine: { anakart: 2, islemci: 2, bellek: 3, ethernet: 1 },
+      machine: { kasa: 2, anakart: 1, islemci: 2, bellek: 3, ethernet: 1, fiber: 0 },
       running: ['kilif'],
       route: ['akfener'],
     });
@@ -36,7 +37,17 @@ describe('kayıt', () => {
     expect(state).toMatchObject({ credits: 77, name: '', attempts: 6 });
     expect(levelOf(state)).toBe(9);
   });
+  it('eski final görevindeki oyuncuyu yeni 6. bölüme, sığan bir makineyle taşır', () => {
+    const { machine: _, ...rest } = JSON.parse(serialize(rich({ credits: 900, apps: { ...newGame().apps, tunel: 6, kirici: 6 }, choices: { ambar: 'sat', anahtar: 'acik' }, delivered: [2, 6] })));
+    const old = { ...rest, version: 2, story: 40, after: 7, scene: 'son', machine: { anakart: 3, islemci: 4, bellek: 4, ethernet: 4 } };
+    const state = restore(JSON.stringify(old))!;
+    expect(levelOf(state)).toBe(34);
+    expect(state).toMatchObject({ credits: 900, after: 0, scene: null, choices: { ambar: 'sat' }, delivered: [2] });
+    expect(leastRam(state.apps)).toBeLessThanOrEqual(ramTotal(state.machine));
+    const early = restore(JSON.stringify({ ...old, story: 12, apps: newGame().apps }))!;
+    expect(early.machine).toEqual({ kasa: 1, fiber: 0, ...old.machine });
+  });
   it('bozuk kaydı yok sayar', () => {
-    for (const text of [null, '', '{', '{}', serialize(newGame()).replace('"version":2', '"version":9')]) expect(restore(text)).toBeNull();
+    for (const text of [null, '', '{', '{}', serialize(newGame()).replace('"version":3', '"version":9')]) expect(restore(text)).toBeNull();
   });
 });

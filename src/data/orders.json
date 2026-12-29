@@ -63,5 +63,44 @@
         "version": 6
       }
     ]
+  },
+  {
+    "chapter": 7,
+    "needs": [
+      {
+        "app": "kirici",
+        "version": 7
+      },
+      {
+        "app": "temizleyici",
+        "version": 7
+      }
+    ]
+  },
+  {
+    "chapter": 8,
+    "needs": [
+      {
+        "app": "cozucu",
+        "version": 8
+      },
+      {
+        "app": "esleyici",
+        "version": 1
+      }
+    ]
+  },
+  {
+    "chapter": 9,
+    "needs": [
+      {
+        "app": "tunel",
+        "version": 9
+      },
+      {
+        "app": "taklitci",
+        "version": 9
+      }
+    ]
   }
 ]

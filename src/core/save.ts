@@ -1,15 +1,16 @@
 import { z } from 'zod';
 import {
-  appDefs, balance, factionIds, factionMissions, formats, hardware, missions, partIds, proxies, type AppId, type Apps, type Machine,
+  appDefs, balance, cases, factionIds, factionMissions, formats, missions, partIds, proxies, type AppId, type Apps, type Machine, type PartId,
 } from './content';
+import { leastRam, newMachine, nextPart, ramTotal } from './rules';
 import { newGame, withGifts, type GameState } from './game';
 
-const VERSION = 2;
+const VERSION = 3;
 const count = z.number().int().min(0).max(100_000);
 
 const common = {
   credits: z.number().int().min(0),
-  machine: z.record(z.string(), z.number().int().min(1)),
+  machine: z.record(z.string(), z.number().int().min(0)),
   apps: z.record(z.string(), z.number().int().min(0)),
   running: z.array(z.string()),
   route: z.array(z.string()),
@@ -19,8 +20,7 @@ const common = {
 };
 /** Prototipin kaydı: işler sırayla bittiği için yalnızca sayısı vardı. */
 const oldSchema = z.object({ version: z.literal(1), completed: count, ...common });
-const saveSchema = z.object({
-  version: z.literal(VERSION),
+const body = {
   ...common,
   name: z.string().max(16),
   mode: z.enum(['hikaye', 'operator', 'hayalet']),
@@ -38,7 +38,11 @@ const saveSchema = z.object({
     .object({ name: z.string().max(20), version: count, power: count, value: z.number().min(0).max(1), earned: count })
     .nullable(),
   delivered: z.array(z.number().int()),
-});
+};
+/** 2. sürümde tek bir masaüstü ve 40 görevlik hikâye vardı. */
+const deskSchema = z.object({ version: z.literal(2), ...body });
+const saveSchema = z.object({ version: z.literal(VERSION), ...body });
+type Save = z.infer<typeof saveSchema>;
 
 /** Açık bağlantı kaydedilmez: sayfa kapanırsa oyuncu işin başından, ceza almadan sürdürür. */
 export function serialize(s: GameState): string {
@@ -72,7 +76,7 @@ export function serialize(s: GameState): string {
 /** Prototipte biten iş sayısının yeni hikâyedeki karşılığı: aynı dört iş araya girenlerle birlikte sayılır. */
 const OLD_PROGRESS = [0, 1, 3, 6, 8];
 
-function upgrade(old: z.infer<typeof oldSchema>): z.infer<typeof saveSchema> {
+function upgrade(old: z.infer<typeof oldSchema>): Save {
   const fresh = newGame();
   return {
     ...old,
@@ -94,6 +98,36 @@ function upgrade(old: z.infer<typeof oldSchema>): z.infer<typeof saveSchema> {
   };
 }
 
+/** Eski finalin görevleri artık 9. bölümdedir: oraya gelmiş oyuncu, parası ve araçlarıyla yeni 6. bölümden sürer. */
+const OLD_STORY = missions.findIndex((m) => m.chapter === 6);
+
+function widen({ version: _, ...old }: z.infer<typeof deskSchema>): Save {
+  // Yeni sürümler çok daha fazla bellek ister: eldeki uygulamalar sığana kadar makine büyütülür.
+  const apps = { ...newGame().apps, ...old.apps } as Apps;
+  let machine = machineOf(old.machine);
+  while (leastRam(apps) > ramTotal(machine)) machine = nextPart(machine, 'bellek') ? { ...machine, bellek: machine.bellek + 1 } : newMachine(machine.kasa + 1);
+  const kept: Save = { ...old, machine, version: VERSION };
+  if (old.story <= OLD_STORY) return kept;
+  const removed = new Set(missions.slice(OLD_STORY).map((m) => m.id));
+  return {
+    ...kept,
+    story: OLD_STORY,
+    after: 0,
+    choices: Object.fromEntries(Object.entries(old.choices).filter(([id]) => !removed.has(id))),
+    asking: null,
+    scene: null,
+    delivered: old.delivered.filter((chapter) => chapter < 6),
+  };
+}
+
+/** Kasanın sunmadığı bir seviye kayıtta varsa en yakınına iner; yalnızca fiber takılmamış olabilir. */
+function machineOf(saved: Record<string, number>): Machine {
+  const kasa = Math.min(Math.max(1, saved.kasa ?? 1), cases.length);
+  const { parts } = cases[kasa - 1]!;
+  const level = (id: PartId): number => (id === 'kasa' ? kasa : Math.min(Math.max(id === 'fiber' ? 0 : 1, saved[id] ?? 0), parts[id].length));
+  return Object.fromEntries(partIds.map((id) => [id, level(id)])) as Machine;
+}
+
 const isApp = (id: string): id is AppId => appDefs.some((a) => a.id === id);
 
 /** Kayıt yoksa ya da bozuksa null döner. */
@@ -102,11 +136,10 @@ export function restore(text: string | null): GameState | null {
   try {
     const raw: unknown = JSON.parse(text);
     const old = oldSchema.safeParse(raw);
-    const data = old.success ? upgrade(old.data) : saveSchema.parse(raw);
+    const desk = deskSchema.safeParse(raw);
+    const data = old.success ? upgrade(old.data) : desk.success ? widen(desk.data) : saveSchema.parse(raw);
     const fresh = newGame();
-    const machine = Object.fromEntries(
-      partIds.map((id) => [id, Math.min(data.machine[id] ?? 1, hardware[id].length)]),
-    ) as Machine;
+    const machine = machineOf(data.machine);
     const apps = Object.fromEntries(
       appDefs.map((a) => [a.id, Math.min(data.apps[a.id] ?? fresh.apps[a.id], a.versions.length)]),
     ) as Apps;

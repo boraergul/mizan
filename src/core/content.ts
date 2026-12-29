@@ -9,7 +9,7 @@ import { jobs } from '../story';
 const layerType = z.enum(['duvar', 'kimlik', 'kayit', 'sifre', 'cihaz']);
 const appId = z.enum([
   'tunel', 'kirici', 'temizleyici', 'cozucu', 'taklitci', 'susturucu', 'kilif', 'gozcu', 'zincir', 'dedektor',
-  'cevirici', 'geciktirici', 'oyalayici', 'sessizkirici', 'ikili', 'fisilti', 'radyo',
+  'cevirici', 'geciktirici', 'oyalayici', 'dagitici', 'cifthat', 'esleyici', 'sessizkirici', 'ikili', 'fisilti', 'radyo',
 ]);
 const factionId = z.enum(['acikkapi', 'golgepazar', 'sessizhat']);
 export const formats = ['duz', 'base64', 'hex', 'parcali'] as const;
@@ -55,6 +55,19 @@ const balanceSchema = z.object({
   saleRate: share,
   saleDecay: share,
   orderRate: share,
+  /** Fiberden indirmenin gürültüsü. */
+  fiberNoise: z.number().gt(0),
+  /** Aynı işe eklenen her işlemcinin kattığı hız ve paralel yürüyen her ek işin gürültüsü. */
+  crewGain: share,
+  crewNoise: share,
+  /** Hat kesici devreye girince indirme hızı bununla çarpılır. */
+  cutSpeed: z.number().gt(0).lt(1),
+  /** Eşleyici, küme süresini bununla uzatır. */
+  syncStretch: z.number().gt(1),
+  /** Eski makine, ödenen paranın bu kadarına geri alınır. */
+  tradeRate: share,
+  /** Katman seviyesine göre iş yükü: büyük makineler büyük kapılara karşı çalışır. */
+  layerLoad: z.array(z.number().min(1)),
   /** Zorluk, bütün izi bununla çarpar. */
   modes: z.object({ hikaye: z.number().positive(), operator: z.number().positive(), hayalet: z.number().positive() }),
   chapters: z.record(
@@ -63,9 +76,21 @@ const balanceSchema = z.object({
   ),
 });
 
-/** `value`: anakartta takılabilen en yüksek parça seviyesi, işlemcide GHz, bellekte MB, ethernette Mb/sn. */
-const parts = z.array(z.object({ name: z.string(), price, value: z.number().positive() })).min(1);
-const hardwareSchema = z.object({ anakart: parts, islemci: parts, bellek: parts, ethernet: parts });
+/**
+ * `value`: anakartta takılabilen en yüksek parça seviyesi, işlemcide GHz, bellekte toplam MB, ağ kartlarında Mb/sn.
+ * `count`: takılı işlemci ya da bellek sayısı. Fiyatı 0 olan ilk parça kasayla gelir.
+ */
+const parts = z.array(z.object({ name: z.string(), price, value: z.number().positive(), count: z.number().int().positive() }));
+const caseSchema = z.object({
+  id: z.enum(['masaustu', 'istasyon', 'sunucu', 'kabin']),
+  name: z.string(),
+  /** Satın alınabildiği seviye. */
+  level: z.number().int().min(1),
+  price,
+  sockets: z.number().int().positive(),
+  slots: z.number().int().positive(),
+  parts: z.object({ anakart: parts.min(1), islemci: parts.min(1), bellek: parts.min(1), ethernet: parts.min(1), fiber: parts }),
+});
 
 const appSchema = z.object({
   id: appId,
@@ -105,7 +130,7 @@ export const missionSchema = z
     trapFile: z.string().nullable(),
     /** Doğru dosyayı anlatan belge; tüyolarda geçer. */
     clueFile: z.string(),
-    chapter: z.number().int().min(1).max(6),
+    chapter: z.number().int().min(1).max(9),
     // Yalnızca belgelendirme için ayrılmış adresler: oyun gerçek bir sistemi işaret edemez.
     host: z.string().regex(/\.example$/),
     address: z.string().regex(/^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/),
@@ -124,9 +149,15 @@ export const missionSchema = z
     /** Bekçi, son başarılı işte kullanılan uygulamaları tanır. */
     bekci: z.boolean(),
     /** Ara makine: `at` katmandan sonra durulur, içerideki doğru makineye atlanır. */
+    /** Küme varsa: bir katmanın kapılarından ilki geçilince ötekiler bu kadar saniye içinde geçilmelidir. */
+    windowSeconds: z.number().positive().nullable().default(null),
+    /** Yedek düğüm varsa: bu kadar saniye boş durulursa son geçilen katman yeniden kapanır. */
+    failoverSeconds: z.number().positive().nullable().default(null),
+    /** Hat kesici varsa: iz bu değere ulaşınca indirme hattını keser. */
+    cutAt: z.number().positive().nullable().default(null),
     pivot: z.object({ at: z.number().int().min(1), hosts: z.array(z.string()).min(2), target: z.string(), clueFile: z.string(), files }).nullable(),
     traceLimit: z.number().positive(),
-    layers: z.array(z.object({ type: layerType, level: z.number().int().min(1), port: z.number().int() })).min(1),
+    layers: z.array(z.object({ type: layerType, level: z.number().int().min(1), port: z.number().int(), gates: z.number().int().min(1).max(8).default(1) })).min(1),
     files,
     objectiveFile: z.string(),
     /** Topluluklara yakınlık veren ya da finali belirleyen seçim. */
@@ -138,6 +169,7 @@ export const missionSchema = z
     (m) => [m.objectiveFile, m.clueFile, m.trapFile].every((n) => n === null || m.files.some((f) => f.name === n)),
     'objectiveFile, clueFile veya trapFile, files içinde yok',
   )
+  .refine((m) => m.layers.every((l) => l.gates === 1 || m.windowSeconds !== null), 'küme süresi yok')
   .refine((m) => !m.pivot || (m.pivot.hosts.includes(m.pivot.target) && m.pivot.at < m.layers.length && m.pivot.files.some((f) => f.name === m.pivot!.clueFile)), 'pivot tutarsız');
 
 const orderSchema = z.object({ chapter: z.number().int(), needs: z.array(z.object({ app: appId, version: z.number().int().positive() })).min(1) });
@@ -147,18 +179,20 @@ export type AppId = z.infer<typeof appId>;
 export type FactionId = z.infer<typeof factionId>;
 export type Format = z.infer<typeof formatId>;
 export type Mode = keyof z.infer<typeof balanceSchema>['modes'];
-export type PartId = keyof z.infer<typeof hardwareSchema>;
+export type Case = z.infer<typeof caseSchema>;
+/** `kasa` makinenin kendisi, ötekiler içine takılan parçalardır. */
+export type PartId = 'kasa' | keyof Case['parts'];
 export type Mission = z.infer<typeof missionSchema>;
 export type Layer = Mission['layers'][number];
 export type AppDef = z.infer<typeof appSchema>;
-/** Takılı parçaların seviyesi; 1'den başlar. */
+/** Takılı parçaların seviyesi; 1'den başlar, fiber 0 ise takılı değildir. */
 export type Machine = Record<PartId, number>;
 /** Kurulu uygulamaların sürümü; 0 kurulu değil demektir. */
 export type Apps = Record<AppId, number>;
 
 export const balance = balanceSchema.parse(balanceJson);
-export const hardware = hardwareSchema.parse(hardwareJson);
-export const partIds = Object.keys(hardware) as PartId[];
+export const cases = z.array(caseSchema).min(1).parse(hardwareJson);
+export const partIds: readonly PartId[] = ['kasa', 'anakart', 'islemci', 'bellek', 'ethernet', 'fiber'];
 export const factionIds = factionId.options;
 export const appDefs = z.array(appSchema).parse(appsJson);
 export const proxies = z.array(proxySchema).parse(proxiesJson);
