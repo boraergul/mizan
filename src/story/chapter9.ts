@@ -127,7 +127,7 @@ export const chapter9 = [
       ['gecis-0121.crt', 90000, ['geçersiz: ayın son perşembesi değil', 'not valid: not the last Thursday']],
       ['gecis-0128.crt', 90000, ['geçerli, bu gece 03:00-03:12', 'valid, tonight 03:00-03:12']],
     ],
-    goal: 'gecis-0128.crt', clue: 'takvim.txt',
+    goal: 'gecis-0128.crt', clue: 'takvim.txt', video: 'teklif',
   }),
   job({
     id: 'sifir', chapter: 9, host: 'sifir-noktasi', address: '203.0.113.1', at: [76, 30], layers: [9, 9, 9, 9, 7], gates: [1, 1, 1, 1, 6], window: 14, failover: 25, edr: 5, alarm: 25, siem: 12, soar: 48, waf: 'parcali', trap: 'defter-ana-kopya.db',

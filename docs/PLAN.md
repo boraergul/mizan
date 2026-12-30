@@ -17,7 +17,7 @@ Kurallar tek bir fonksiyondan geçer: `reduce(durum, eylem)` yeni durumu ve olay
 
 ## Ekran akışı
 
-Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → masaüstü. Kaydı olan oyuncu "Devam et" ile doğrudan girişe gelir. Görev raporu kapanınca, görevin videosu varsa oynar. Final videosunun ardından son sözler gelir; oyuncu isterse şehre dönüp sözleşmelerle sürdürür.
+Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → masaüstü. Kaydı olan oyuncu "Devam et" ile doğrudan girişe gelir. Görev raporu kapanınca, görevin videosu varsa oynar. Yeni bir bölüm başlıyorsa ardından bölüm açılışı gelir (`ChapterCard.tsx`, metinleri `src/story/chapters.ts`); oyun o sırada beklemededir. Final videosunun ardından son sözler gelir; oyuncu isterse şehre dönüp sözleşmelerle sürdürür.
 
 ## Bilgisayar ve uygulamalar
 
@@ -81,9 +81,11 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Ses ve videoların adresi sürümlüdür.** Derleme `public` içindeki dosyaların özetini adrese ekler (`src/ui/media.ts`). Bir ses değişince adresi de değişir, tarayıcı eskisini önbellekten çalamaz.
 - **Çok kapılı katman zayıf yazılır.** Dört ve daha çok kapılı katmanın gücü bölümünkinden bir iki seviye düşüktür; yoksa tek başına iz sınırının yarısını doldurur.
 - **Her parça seviyesi farklı görünür.** `src/ui/machine/desk.ts` masaüstünü ve iş istasyonunu, `server.ts` sunucuyu ve kabini kurar; `kit.ts` ortak parçalardır. Yeni parça eklenince görünümü de eklenir.
-- **6, 7 ve 8. bölümlerin videoları konuşmasızdır.** Oyunun kendi makine sahneleriyle `tools/machine` içinde çizilir; bu yüzden makineler oyundakiyle aynıdır.
+- **6, 7 ve 8. bölümlerin son videoları konuşmasızdır.** Oyunun kendi makine sahneleriyle `tools/machine` içinde çizilir; bu yüzden makineler oyundakiyle aynıdır.
 - **Şehir iki resimdir.** `sicak.webp` olağan gece, `soguk.webp` Mizan'ın ışığı. İz oranı kadar pencere, hep aynı sırayla soğuğa döner. İlan panoları iki resimde aynıdır; değişirse `tools/city/grade.py` içindeki dikdörtgenler de değişmelidir.
 - **Arabirim neon camdır.** Renkler ve kesik köşeler `styles.css` başındaki değişkenlerdedir. Kesik köşe `clip-path` ile yapılır; bu yüzden düğmelerin odak çizgisi içeriden çizilir. Camgöbeği arabirim, kehribar oyuncu, soğuk beyaz Mizan, pembe kırmızı yalnız tehlikedir.
+- **Bölüm açılışı kayda yazılmaz.** Yeni oyunda ve bölüm sonu videosundan sonra bir kez görünür; dönen oyuncu ancak o video yarım kaldıysa yeniden görür. Resmi, var olan bir videonun kapağıdır.
+- **Ayakta duran kişiler tek parça paltodur.** `sets.py` içindeki `figure()` parçaları tek kumaş gibi kaynaştırır; yüz hiç görünmez.
 - **Videolardaki ekran yazıları sonradan yazılır.** Blender ekranı yalnız ışıtır; `tools/video/screens.py` yazıyı, `compose.py` da yerini ve örtüşmesini çizer. Ara kareler uzaklık haritasıyla kurulur, bu yüzden yazı bükülmez.
 - **Videolardaki şehir, oyunun arkasındaki şehirdir.** `tools/city/film.py` iki saniyede bir kare ve uzaklığını çizer; `cityshot.py` ara kareleri kurar. Sönen pencereler, soğuk ışık dalgası, trafik ve kepenkler dünyadaki yerlerine göre sonradan boyanır; kepenkler için sokak açık ve kapalı iki kez çizilir. Mizan'dan önceki sahnede kule yoktur, finalde kule sönüktür. Oda penceresinden aynı şehir görünür.
 - **Sürekli gürültü tabanı olan ses kullanılmaz.** Yağmur tek tek damlalardan kurulur; Körfez FM parçalarında bant hışırtısı ve yağmur katmanı yoktur. Yağmurun sesi yalnız kendi kanalından gelir.

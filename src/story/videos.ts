@@ -4,7 +4,7 @@ import type { L } from './job';
  * Videoların altyazıları ve ekrandaki yazıları. Görüntü iki dilde ortaktır; yazılar üstüne çizilir,
  * konuşmalar `voice` ile ayrı ses dosyasından gelir. Süreler `tools/video` içindeki kurguyla aynıdır.
  */
-export type Speaker = 'deniz' | 'mizan';
+export type Speaker = 'deniz' | 'mizan' | 'baskan';
 export type Cue = {
   from: number;
   to: number;
@@ -72,6 +72,14 @@ export const videos: readonly Video[] = [
     ],
   },
   {
+    id: 'kapi', seconds: 26, title: ['İki kupa', 'Two mugs'],
+    cues: [
+      { from: 1.5, to: 12.5, kind: 'screen', cold: true, text: ['KAM-2  eski merkez, arka kapı\n03:05  1 kişi, 2 kupa\n03:09  kapıyı çalmadı\n03:14  hâlâ çalmadı', 'CAM-2  old centre, back door\n03:05  1 person, 2 mugs\n03:09  has not knocked\n03:14  still has not knocked'] },
+      { from: 14.5, to: 17.5, kind: 'title', text: ['03:16', '03:16'] },
+      { from: 18.5, to: 25, kind: 'say', who: 'deniz', voice: 'kapi-1', text: ['Çay soğudu. İçeride yenisini koyarım.', 'The tea’s gone cold. I’ll make a fresh one inside.'] },
+    ],
+  },
+  {
     id: 'merkez', seconds: 22, title: ['İlk ışık', 'First light'],
     cues: [
       { from: 1, to: 6.5, kind: 'title', text: ['Dokuz yıl sonra eski merkezin ışığı yandı', 'After nine years, lights on in the old centre'] },
@@ -91,6 +99,15 @@ export const videos: readonly Video[] = [
       { from: 1, to: 6.5, kind: 'title', text: ['Sekiz şehirde sekiz kapı', 'Eight doors in eight cities'] },
       { from: 13.2, to: 15, kind: 'title', text: ['Şimdi', 'Now'] },
       { from: 17, to: 25, kind: 'screen', text: ['N. Aksoy’a borç: 1 kalem\n\n8 saniye\n9 saniye\nkayıt yerinde', 'owed to N. Aksoy: 1 pen\n\n8 seconds\n9 seconds\nrecord still there'] },
+    ],
+  },
+  {
+    id: 'teklif', seconds: 30, title: ['Teklif', 'The offer'],
+    cues: [
+      { from: 2, to: 7.5, kind: 'say', who: 'baskan', voice: 'teklif-1', cold: true, text: ['Size bir not bıraktım. Cevap vermediniz.', 'I left you a note. You did not answer.'] },
+      { from: 8.5, to: 15.5, kind: 'say', who: 'baskan', voice: 'teklif-2', cold: true, text: ['Bu şehir gerçeği değil, uykuyu istedi. Biz de uykuyu verdik.', 'This city did not ask for the truth. It asked for sleep. So we gave it sleep.'] },
+      { from: 17.5, to: 24.5, kind: 'say', who: 'baskan', voice: 'teklif-3', cold: true, text: ['Buyurun, inin. Ne bulursanız bulun, sabah size kızacaklar.', 'Go down, by all means. Whatever you find, in the morning they will be angry with you.'] },
+      { from: 26, to: 29.5, kind: 'title', text: ['03:00, bakım yolu açıldı', '03:00, the maintenance route is open'] },
     ],
   },
   {

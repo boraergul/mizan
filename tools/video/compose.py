@@ -21,10 +21,12 @@ W, H, OUT = 1280, 720, 24
 VIDEOS = {
     'acilis': 'a1 a2 a3 a4 a5 a6', 'imza': 'i1 i2', 'dun': 'd1 d2 d3', 'satilik': 's1 s2', 'emir': 'e1 e2',
     'bekci': 'b1 b2 b3', 'finalsehir': 'f1 f2 f3 f4', 'finaldeniz': 'g1 g2 g3 g4',
+    'kapi': 'h1 h2', 'teklif': 't1 t2',
 }
-OUTDOOR = {'a1', 'a4', 'd1', 'd2', 'e1', 'f2', 'f3'}
-ROOMS = {'a5', 'a6', 'd3', 's2', 'i1', 'i2', 'g1', 'g4'}
-POSTER = {'acilis': 5, 'imza': 20, 'dun': 9, 'satilik': 7, 'emir': 12, 'bekci': 27, 'finalsehir': 22, 'finaldeniz': 27}
+OUTDOOR = {'a1', 'a4', 'd1', 'd2', 'e1', 'f2', 'f3', 'h1', 'h2'}
+ROOMS = {'a5', 'a6', 'd3', 's2', 'i1', 'i2', 'g1', 'g4', 't1', 't2'}
+WINDOW = {'g4': 'pencere-gun', 't1': 'pencere-kule', 't2': 'pencere-kule'}
+POSTER = {'acilis': 5, 'imza': 20, 'dun': 9, 'satilik': 7, 'emir': 12, 'bekci': 27, 'finalsehir': 22, 'finaldeniz': 27, 'kapi': 21, 'teklif': 9}
 grid = np.stack(np.meshgrid(np.arange(960), np.arange(540)), 2).astype(np.float32)
 rng = np.random.default_rng(7)
 grain = [rng.normal(0, 2.6, (H, W, 1)).astype(np.float32) for _ in range(6)]
@@ -162,7 +164,7 @@ def shot(folder, depth, name, only=None):
     space, cache = Space(f'{depth}/{name}', seconds), {}
     window = None
     if name in ROOMS:
-        window = cv2.imread(f"{folder}/{'pencere-gun' if name == 'g4' else 'pencere'}.png").astype(np.float32)
+        window = cv2.imread(f"{folder}/{WINDOW.get(name, 'pencere')}.png").astype(np.float32)
         bright = np.clip(window - 130, 0, 255) * 1.7
         window = cv2.GaussianBlur(window, (0, 0), 5 * window.shape[1] / 1920) * 0.7 + cv2.GaussianBlur(bright, (0, 0), 6 * window.shape[1] / 1920)
 

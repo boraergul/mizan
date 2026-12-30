@@ -4,7 +4,7 @@ import { newGame, type GameState } from '../../src/core/game';
 import { serialize } from '../../src/core/save';
 import { doneBefore } from '../../src/core/testkit';
 import { gameVersion } from '../../src/core/version';
-import { accept, log, open, press, start, type, wait } from './steps';
+import { accept, log, open, press, start, startChapter, type, wait } from './steps';
 
 /** Oyunu hazır bir kayıttan açar. */
 async function resume(page: Page, state: Partial<GameState>) {
@@ -66,7 +66,21 @@ test('yeni oyun, kayıt varsa iki kez sorar; kayıt sayfa yenilenince sürer', a
   await press(page, 'Geç');
   await page.getByLabel('Kod adın').fill('yeni');
   await press(page, 'Oturumu aç');
+  await startChapter(page);
   await expect(page.getByTestId('credits')).toHaveText('200 ₵');
+});
+
+test('bölüm açılışı, önceki bölümün videosundan sonra bir kez görünür', async ({ page }) => {
+  await resume(page, { completed: missions.filter((m) => m.chapter === 1).map((m) => m.id), scene: 'imza' });
+  await press(page, 'Geç');
+  await expect(page.getByRole('heading', { name: 'Mahalle Ağı' })).toBeVisible();
+  await expect(page.getByLabel('Komut satırı')).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Komut satırı')).toBeVisible();
+  await page.reload();
+  await press(page, /^Devam et/);
+  await press(page, 'Oturumu aç');
+  await expect(page.getByLabel('Komut satırı')).toBeVisible();
 });
 
 test('seçim yapılmadan pencere kapanmaz, sayfa yenilenince yine sorulur', async ({ page }) => {
@@ -92,6 +106,7 @@ test('video izlenmeden sayfa kapanırsa oyun videodan sürer; arşivden yeniden 
   await expect(video).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(video).toBeHidden();
+  await startChapter(page);
   await open(page, 'Arşiv');
   await press(page, 'İzle: İmza');
   await expect(video).toBeVisible();
@@ -246,6 +261,7 @@ test('daha yeni sürümün kaydı açılmaz ve ezilmez, oyuncuya söylenir', asy
   await press(page, 'Geç');
   await page.getByLabel('Kod adın').fill('yeni');
   await press(page, 'Oturumu aç');
+  await startChapter(page);
   await expect(page.getByTestId('credits')).toHaveText('200 ₵');
   expect(JSON.parse((await stored())!)).toMatchObject({ name: 'yeni', game: gameVersion });
 });
