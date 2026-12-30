@@ -289,6 +289,20 @@ button:focus-visible { outline-offset: -4px; }
 .epilogue ul { display: grid; gap: 4px; }
 .epilogue button { justify-self: start; }
 
+/* Bölüm açılışı */
+.chapter-card { position: fixed; inset: 0; display: grid; align-items: end; overflow: hidden auto; background: #04090f; }
+.chapter-card img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.75; animation: card-drift 14s ease-out both; }
+.chapter-card article { position: relative; display: grid; gap: 16px; padding: 12vh 8vw 11vh; background: linear-gradient(transparent, rgb(4 9 15 / 0.9) 45%); font-size: 21px; animation: card-in 1.1s ease-out both; }
+.chapter-card h1 { font-size: clamp(40px, 7vw, 84px); line-height: 1; }
+.chapter-card p { max-width: 52ch; }
+.chapter-card .chapter-no { color: var(--amber); font: 600 18px var(--mono); }
+.chapter-card button { justify-self: start; margin-top: 8px; }
+@keyframes card-drift { from { transform: scale(1.08); } }
+@keyframes card-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .chapter-card img, .chapter-card article { animation: none; }
+}
+
 /* Pazar, Körfez, Arşiv */
 .page { overflow-y: auto; padding: 20px 24px; }
 .split { display: grid; grid-template-columns: 1fr 1fr; padding: 0; overflow: hidden; }

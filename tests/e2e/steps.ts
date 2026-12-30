@@ -28,11 +28,16 @@ export async function start(page: Page, name = 'gece') {
   await press(page, 'Geç');
   await page.getByLabel('Kod adın').fill(name);
   await press(page, 'Oturumu aç');
+  await startChapter(page);
 }
+
+/** Bölüm başında açılan ara ekranı geçer. */
+export const startChapter = (page: Page) => press(page, 'Bölüme başla');
 
 /** Kuralların bir eylemini, oyuncunun yapacağı gibi ekrandan yapar. */
 export async function perform(page: Page, action: Action, titleOf: (id: string) => string) {
   const word = (name: Parameters<typeof commandWord>[0]) => commandWord(name, 'tr');
+  if (await page.locator('.chapter-card').isVisible()) await startChapter(page);
   switch (action.type) {
     case 'tick':
       return wait(page, action.seconds + 0.15);

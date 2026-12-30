@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import type { View } from '../core/commands';
-import { chapterNow, coverOf, currentMission, isInvited, levelOf, nextStep, openMissions, orderOf, type Action, type Param } from '../core/game';
+import { chapterNow, chapterStarts, coverOf, currentMission, isInvited, levelOf, nextStep, openMissions, orderOf, storyOver, type Action, type Param } from '../core/game';
 import { factionIds } from '../core/content';
 import { saveProblem, serialize } from '../core/save';
 import { soarTotal, traceOf } from '../core/session';
@@ -8,6 +8,7 @@ import { translate } from '../i18n';
 import { AppsView } from './AppsView';
 import { Archive } from './Archive';
 import { Bay } from './Bay';
+import { ChapterCard } from './ChapterCard';
 import { City } from './City';
 import { GameContext } from './context';
 import { Epilogue } from './Epilogue';
@@ -53,6 +54,10 @@ export function App() {
   const started = game.name !== '' || game.completed.length > 0;
   const epilogue = phase === 'game' && game.scene === 'son' && !game.report && !game.asking;
   const video = phase === 'intro' ? 'acilis' : phase !== 'game' ? null : (replay ?? (game.report || game.asking || epilogue ? null : game.scene));
+  // Bölüm açılışı, önceki bölümün raporu ve videosu kapanınca bir kez görünür.
+  const [opened, setOpened] = useState(0);
+  const chapter = chapterNow(game);
+  const card = phase === 'game' && !video && !epilogue && !game.report && !game.asking && chapter > opened;
   useSound(video ? 'video' : phase === 'intro' ? 'video' : phase, game, settings);
 
   const t = useCallback((key: string, params?: Record<string, Param>) => translate(locale, key, params), [locale]);
@@ -60,7 +65,7 @@ export function App() {
   const act = useCallback((action: Action) => dispatch({ type: 'game', action }), []);
   const context = useMemo(() => ({ game, locale, settings, change, t, submit, act }), [game, settings, t, submit, act]);
 
-  const live = phase === 'game' && !video;
+  const live = phase === 'game' && !video && !card;
   useEffect(() => {
     if (!live) return;
     let last = performance.now();
@@ -129,7 +134,14 @@ export function App() {
           }}
         />
       )}
-      {phase === 'login' && <Login onEnter={() => setPhase('game')} />}
+      {phase === 'login' && <Login
+          onEnter={() => {
+            // Dönen oyuncu açılışı yeniden görmez; bölüm sonunun videosu yarım kaldıysa ardından görür.
+            const pending = chapterStarts(game) && !storyOver(game) && game.scene !== null;
+            setOpened(game.name === '' || pending ? chapter - 1 : chapter);
+            setPhase('game');
+          }}
+        />}
       {video && (
         <Player
           key={video}
@@ -142,14 +154,15 @@ export function App() {
         />
       )}
       {epilogue && <Epilogue onDone={() => act({ type: 'sceneDone' })} />}
-      {phase === 'game' && !video && !epilogue && (
+      {card && <ChapterCard key={chapter} chapter={chapter} onDone={() => setOpened(chapter)} />}
+      {phase === 'game' && !video && !epilogue && !card && (
       <>
       <City share={share} connected={session !== null} />
       <div className={`screen ${session ? 'online' : ''} ${share >= 0.7 || tracked !== null ? 'danger' : share >= 0.4 ? 'warm' : ''}`}>
         <header className="top">
           <h1>{t('app.name')}</h1>
           <p>{t('ui.level', { level: levelOf(game) })}</p>
-          <p className="chapter">{t('ui.chapter', { chapter: chapterNow(game), name: t(`chapter.${chapterNow(game)}`) })}</p>
+          <p className="chapter">{t('ui.chapter', { chapter, name: t(`chapter.${chapter}`) })}</p>
           <p className="credits">
             {t('ui.credits')} <strong data-testid="credits">{game.credits.toLocaleString(locale)} ₵</strong>
           </p>

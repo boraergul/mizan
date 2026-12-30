@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { missions } from '../core/content';
+import { chapters } from './chapters';
 import { endings } from './endings';
 import { news } from './news';
 import { stations } from './radio';
@@ -36,6 +37,14 @@ it('hikâyenin istediği her videonun altyazısı vardır; yazılar süreyi aşm
       expect(both(c.text)).toBe(true);
       end = c.to;
     }
+  }
+});
+
+it('her bölümün iki dilde açılış ekranı ve resmi vardır', () => {
+  expect(chapters).toHaveLength(Math.max(...missions.map((m) => m.chapter)));
+  for (const c of chapters) {
+    expect(both(c.text)).toBe(true);
+    expect(videos.map((v) => v.id)).toContain(c.image);
   }
 });
 

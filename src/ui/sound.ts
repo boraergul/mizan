@@ -23,7 +23,7 @@ function player(name: Loop): HTMLAudioElement {
   return audio;
 }
 
-export type Tone = 'key' | 'good' | 'bad' | 'pass' | 'alarm' | 'win' | 'caught';
+export type Tone = 'key' | 'good' | 'bad' | 'pass' | 'alarm' | 'win' | 'caught' | 'chapter';
 const notes: Record<Tone, readonly [frequency: number, start: number, length: number][]> = {
   key: [[1500, 0, 0.018]],
   good: [[660, 0, 0.09]],
@@ -31,6 +31,8 @@ const notes: Record<Tone, readonly [frequency: number, start: number, length: nu
   pass: [[440, 0, 0.09], [660, 0.08, 0.14]],
   alarm: [[880, 0, 0.14], [622, 0.18, 0.14], [880, 0.36, 0.14], [622, 0.54, 0.2]],
   win: [[392, 0, 0.14], [523, 0.13, 0.14], [659, 0.26, 0.4]],
+  // Deniz'in ezgisinin ilk dört notası.
+  chapter: [[330, 0, 0.9], [440, 0.42, 0.9], [523, 0.84, 0.9], [494, 1.26, 1.6]],
   caught: [[294, 0, 0.25], [220, 0.22, 0.3], [147, 0.48, 0.7]],
 };
 

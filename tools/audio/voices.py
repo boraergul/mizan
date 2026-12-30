@@ -18,7 +18,7 @@ tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threa
 ears = WhisperModel(whisper, device='cpu', compute_type='int8', cpu_threads=2)
 
 # Konuşan: ses numarası, hız ve ton. Deniz'in tonu hafifçe yükseltilir; hikâye cinsiyetini söylemez, sesi de belli etmesin.
-WHO = {'deniz': (5, 0.93, 1.05), 'mizan': (4, 0.92, 1), 'vapur': (2, 0.98, 1), 'sifir': (6, 1.06, 1), 'dip': (9, 0.88, 1)}
+WHO = {'deniz': (5, 0.93, 1.05), 'mizan': (4, 0.92, 1), 'baskan': (7, 0.86, 0.97), 'vapur': (2, 0.98, 1), 'sifir': (6, 1.06, 1), 'dip': (9, 0.88, 1)}
 
 
 def words(text):

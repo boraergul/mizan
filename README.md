@@ -11,7 +11,7 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 - Her parçanın ve yazılımın kartında ne işe yaradığı, neden gerektiği ve yükseltince ne değiştiği
 - 15 hikâye seçimi, üç topluluk, iki final, üç zorluk; haberler verilen kararları anar
 - Neon cam arabirimi: arkada iz arttıkça soğuk ışığa dönen yağmurlu şehir
-- On bir video, Türkçe ve İngilizce konuşmalar
+- On üç video ve dokuz bölüm açılışı, Türkçe ve İngilizce konuşmalar
 - Üç istasyon ve 11 parçalı radyo, ayrıntılı ses ayarları
 
 Oyna: https://boraergul.github.io/mizan/ (`main`’e her birleşmede kendiliğinden güncellenir)
