@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.15.0",
+    "date": "2026-12-30",
+    "notes": [
+      ["Bilgisayarının her parçasının kartında ne işe yaradığı ve neden gerektiği yazıyor.", "Every part of your computer now says what it does and why you need it."],
+      ["Uygulamaların kartında ne işe yaradıkları, detayında yükseltince ne değişeceği yazıyor.", "Every app now says what it does, and its details show what an upgrade changes."]
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "2026-12-30",
     "notes": [
