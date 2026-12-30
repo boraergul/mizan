@@ -114,14 +114,6 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Topluluğa giriş iki yakın seçim ister** ve üyelik ancak bölüm başında değişir.
 - **Sekme gizlenince oyun duraklar.**
 
-## PR 17 birleşince
-
-Bu bölüm main'de henüz olmayanları anlatır; [PR 17](https://github.com/boraergul/mizan/pull/17) birleşince silinir, çünkü ayrıntıları o PR kendi metniyle getirir.
-
-- Sürüm 0.17.0 olur. Video sayısı 11'den 13'e çıkar: `kapi` (6. bölüm, kamera görevinden sonra) ve `teklif` (9. bölüm, kule görevinden sonra).
-- Kurul Başkanı'nın sesi eklenir.
-- Her bölüm kendi açılış ekranıyla başlar.
-
 ## Olmayanlar
 
 Oyuncunun kod düzenlemesi, görevlere bağlı yan karakter konuşmaları ve Steam sürümü.
