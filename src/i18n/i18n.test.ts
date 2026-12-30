@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { appDefs, factionIds, formats } from '../core/content';
+import { appDefs, cases, factionIds, formats, type PartId } from '../core/content';
 import { contract } from '../core/contracts';
+import { partWhy } from '../core/effects';
+import { newMachine } from '../core/rules';
 import { everyJob } from '../core/testkit';
 import { texts } from '../story';
 import enUi from './en.json' with { type: 'json' };
@@ -27,7 +29,13 @@ describe('metinler', () => {
     const source = ['game', 'commands'].map((f) => readFileSync(`src/core/${f}.ts`, 'utf8')).join('\n');
     const used = [...source.matchAll(/'((?:event|error|next)\.[\w.]+)'/g)].map((m) => m[1]!);
     expect(used.length).toBeGreaterThan(40);
-    for (const a of appDefs) used.push(`app.${a.id}`, `apps.about.${a.id}`);
+    for (const a of appDefs) used.push(`app.${a.id}`, ...['about', 'short', 'why'].map((k) => `apps.${k}.${a.id}`));
+    cases.forEach((place, i) => {
+      used.push(`why.${place.id}`);
+      for (const [part, list] of Object.entries(place.parts)) {
+        list.forEach((_, n) => used.push(partWhy({ ...newMachine(i + 1), [part]: n + 1 }, part as PartId)));
+      }
+    });
     for (const a of appDefs) if (a.id !== 'zincir') used.push(`event.started.${a.id}`);
     for (const f of factionIds) used.push(`faction.${f}`, `faction.about.${f}`);
     for (const f of formats) used.push(`format.${f}`);

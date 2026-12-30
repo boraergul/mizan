@@ -8,6 +8,7 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 - Güvenlik duvarı, kimlik, kayıt, şifreleme ve NAC katmanları; EDR, takip, honeypot, WAF, SIEM, SOAR, Bekçi, küme, yedek düğüm ve hat kesici
 - Masaüstünden 8 işlemcili, 16 bellek yuvalı, fiberli sunucu kabinine büyüyen üç boyutlu bilgisayar; her yükseltme başka görünür
 - 20 uygulama, araç pazarı ve siparişler
+- Her parçanın ve yazılımın kartında ne işe yaradığı, neden gerektiği ve yükseltince ne değiştiği
 - 15 hikâye seçimi, üç topluluk, iki final, üç zorluk
 - Neon cam arabirimi: arkada iz arttıkça soğuk ışığa dönen yağmurlu şehir
 - On bir video, Türkçe ve İngilizce konuşmalar

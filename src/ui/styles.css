@@ -190,6 +190,7 @@ button:focus-visible { outline-offset: -4px; }
 .pay { color: var(--amber); font-size: 18px; font-weight: 600; }
 .apps li button { grid-template-columns: 42px 1fr; gap: 0 12px; }
 .apps li small { grid-column: 2; }
+.apps li small:not(.effect) { color: var(--quiet); }
 .tile { grid-row: 1 / 3; display: grid; place-items: center; width: 42px; height: 42px; clip-path: var(--cut); color: #0a0f1d; font: 600 18px var(--sans); }
 .apps pre { align-self: stretch; padding: 14px 16px; background: var(--well); font: 15px/1.6 var(--mono); white-space: pre-wrap; }
 
@@ -231,6 +232,7 @@ button:focus-visible { outline-offset: -4px; }
 .part { display: grid; width: 100%; padding: 10px 14px; border: 0; clip-path: none; background: none; text-align: left; }
 .part:focus-visible { outline-offset: -2px; }
 .part > span:first-child { color: var(--quiet); }
+.part .effect { margin-top: 3px; line-height: 1.35; }
 .offer { display: grid; justify-items: start; gap: 8px; }
 .parts .offer { padding: 0 14px 14px; }
 

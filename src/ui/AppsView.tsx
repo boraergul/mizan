@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { appDef, appDefs, type AppId } from '../core/content';
+import { versionEffect } from '../core/effects';
 import { levelOf } from '../core/game';
 import { appRam, leastRam, nextVersion, powerAt, tooBig } from '../core/rules';
 import { useGame } from './context';
@@ -36,6 +37,7 @@ export function AppsView() {
   const opensAt = appDef(chosen).level;
   const early = levelOf(game) < opensAt;
   const big = offer !== null && tooBig(game.machine, game.apps, chosen, offer.level);
+  const change = versionEffect(game.machine, game.apps, chosen);
   const missing = offer ? offer.price - game.credits : 0;
 
   return (
@@ -48,6 +50,7 @@ export function AppsView() {
                 {t(`app.${id}`).slice(0, 2)}
               </i>
               <strong>{t(`app.${id}`)}</strong>
+              <small className="effect">{t(`apps.short.${id}`)}</small>
               <small>{game.apps[id] ? t('apps.version', { version: `${game.apps[id]}.0` }) : t(levelOf(game) < level ? 'apps.unlock' : 'apps.absent', { level })}</small>
             </button>
           </li>
@@ -57,15 +60,15 @@ export function AppsView() {
         <h3>{t(`app.${chosen}`)}</h3>
         <p>{t(`apps.about.${chosen}`)}</p>
         <p className="quiet">{t(chosen === 'zincir' ? 'apps.perHop' : 'apps.ram', { ram: { gb: appRam(chosen, level) } })}</p>
-        <h4>{t('apps.source')}</h4>
-        <pre>
-          {`guc = ${powerAt(Math.max(1, level)).toFixed(0)}\n\n`}
-          {source[chosen]}
-        </pre>
+        <h4>{t('apps.why')}</h4>
+        <p>{t(`apps.why.${chosen}`)}</p>
         {offer ? (
           <div className="offer">
-            {level > 0 && (
-              <p>{t('apps.change', { faster: powerAt(offer.level) / powerAt(level), ram: { gb: offer.ramMb } })}</p>
+            {change && (
+              <>
+                <h4>{t('apps.upgrade')}</h4>
+                <p>{t(change.key, change.params)}</p>
+              </>
             )}
             <button
               type="button"
@@ -86,8 +89,13 @@ export function AppsView() {
             )}
           </div>
         ) : (
-          <p className="quiet">{t('apps.latest')}</p>
+          <p className="quiet">{t(appDef(chosen).versions.length > 1 ? 'apps.latest' : 'apps.single')}</p>
         )}
+        <h4>{t('apps.source')}</h4>
+        <pre>
+          {`guc = ${powerAt(Math.max(1, level)).toFixed(0)}\n\n`}
+          {source[chosen]}
+        </pre>
       </article>
     </div>
   );
