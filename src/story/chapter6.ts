@@ -120,7 +120,7 @@ export const chapter6 = [
       ['kam-3.mp4', 12000, ['Sis ve bir vapur.', 'Fog and a ferry.']],
       ['kam-4.mp4', 12000, ['Otopark.', 'A car park.']],
     ],
-    goal: 'kam-2.mp4', clue: 'yonler.txt',
+    goal: 'kam-2.mp4', clue: 'yonler.txt', video: 'kapi',
   }),
   job({
     id: 'fatura6', chapter: 6, host: 'mizan-denetim-2', address: '192.0.2.107', at: [90, 44], layers: [6, 6, 6, 6, 6], gates: [1, 3, 1, 1, 1], window: 20, edr: 5, alarm: 26, siem: 12, waf: 'base64', failover: 25,

@@ -266,3 +266,142 @@ def core():
     who = person((0, 13.0, 0), 0, black)
     seat = chair((0, 12.95, 0), 0, black, shell)
     return {'strips': strips, 'walls': walls, 'who': who, 'seat': seat}
+
+
+def doorway(opened):
+    """Eski merkezin kapısı: ıslak avlu, demir kapı, üstünde tek lamba. `opened`: içeriden sıcak ışık vurur, eşikte iki kişi durur."""
+    rnd = random.Random(11)
+    metal = simple('metal', (0.06, 0.065, 0.075), 0.45, 0.7)
+    rust = simple('kapi', (0.07, 0.05, 0.045), 0.5, 0.5)
+    brick = simple('tugla', (0.055, 0.045, 0.045), 0.9)
+    dark = simple('derz', (0.022, 0.02, 0.024), 0.95)
+    coat = simple('siluet', (0.022, 0.024, 0.032), 0.85)
+    box('zemin', (0, -4, -0.1), (16, 9, 0.1), simple('zemin', (0.03, 0.033, 0.042), 0.16))
+    # Kapı boşluğunun iki yanı ve üstü ayrı duvardır.
+    for at, size in (((-4.55, 0.62, 0), (7.9, 0.2, 4.2)), ((4.55, 0.62, 0), (7.9, 0.2, 4.2)), ((0, 0.62, 2.2), (1.2, 0.2, 2.0))):
+        box('duvar', at, size, dark)
+    for row in range(38):
+        z = 0.02 + row * 0.11
+        for k in range(-16, 17):
+            x = k * 0.25 + (0.125 if row % 2 else 0)
+            if abs(x) < 0.76 and z < 2.24:
+                continue
+            box('tugla', (x, 0.51 + rnd.random() * 0.008, z), (0.236, 0.03, 0.098), brick)
+    for x in (-0.64, 0.64):
+        box('pervaz', (x, 0.47, 0), (0.09, 0.14, 2.24), metal, bevel=0.008)
+    box('pervaz', (0, 0.47, 2.2), (1.37, 0.14, 0.09), metal, bevel=0.008)
+    box('esik', (0, 0.3, 0), (1.5, 0.5, 0.05), metal, bevel=0.01)
+    leaf = bpy.data.objects.new('kanat', None)
+    bpy.context.collection.objects.link(leaf)
+    for p in [box('kanat', (0.59, 0, 0.05), (1.17, 0.05, 2.14), rust, bevel=0.006), box('kol', (1.05, -0.06, 1.02), (0.16, 0.03, 0.025), metal, bevel=0.006),
+              *[box('kusak', (0.59, -0.032, z), (1.05, 0.02, 0.06), metal, bevel=0.004) for z in (0.25, 1.35, 1.95)]]:
+        p.parent = leaf
+    leaf.location, leaf.rotation_euler[2] = (-0.59, 0.5, 0), 1.75 if opened else 0
+    box('boru', (1.5, 0.44, 0), (0.09, 0.09, 4.2), metal)
+    box('tabela', (1.05, 0.47, 1.55), (0.42, 0.03, 0.26), simple('tabela', (0.32, 0.3, 0.24), 0.6), bevel=0.004)
+    bpy.ops.object.text_add(location=(1.05, 0.452, 1.68), rotation=(math.pi / 2, 0, 0))
+    sign = bpy.context.object
+    sign.data.body, sign.data.align_x, sign.data.align_y, sign.data.size = 'KÖRFEZ\nAĞ MERKEZİ', 'CENTER', 'CENTER', 0.062
+    sign.data.materials.append(simple('harf', (0.03, 0.03, 0.035), 0.6))
+    sign.location.z = 1.7
+    box('siperlik', (0, 0.22, 2.42), (0.36, 0.44, 0.03), metal, bevel=0.006)
+    box('ampul', (0, 0.2, 2.37), (0.2, 0.07, 0.035), simple('ampul', (0, 0, 0), glow=(1, 0.62, 0.28), power=26))
+    lamp = light('AREA', (0, 0.12, 2.34), (1, 0.62, 0.3), 42, 0.22, aim=(0, -0.55, 0))
+    light('AREA', (-3.2, -4.6, 4.2), (0.35, 0.55, 1), 210, 1.6, aim=(0, 0, 0.8))
+    light('AREA', (3.6, -2.2, 3.2), (0.3, 0.75, 0.95), 60, 0.8, aim=(0.3, 0.2, 0.9))
+    steam = None
+    if opened:
+        # Eşikte iki kişi: biri içeride, biri dışarıda, aralarında iki kupa.
+        figure((-0.37, -0.2, 0), -1.35, coat, [(-0.1, -0.3, 1.15)])
+        figure((0.42, -0.12, 0), 1.4, coat, [(0.135, -0.27, 1.17)])
+        mug((-0.06, -0.31, 1.11), (0.5, 0.12, 0.05))
+        mug((0.095, -0.27, 1.13), (0.08, 0.2, 0.35))
+        inside = simple('ic', (0.3, 0.2, 0.12), 0.9)
+        box('ic', (0, 3.4, 0), (4, 0.1, 3), inside)
+        box('iczemin', (0, 2.1, -0.1), (4, 2.8, 0.1), inside)
+        steam = light('AREA', (0.1, 2.6, 1.6), (1, 0.6, 0.27), 150, 1.1, aim=(0, -0.6, 0.9))
+    else:
+        figure((0.02, -0.5, 0), -0.25, coat, [(0.07, -0.15, 1.15), (0.33, -0.3, 1.12)])
+        mug((0.09, -0.11, 1.1), (0.5, 0.12, 0.05))
+        mug((0.37, -0.28, 1.07), (0.08, 0.2, 0.35))
+    return {'lamp': lamp, 'inside': steam}
+
+
+def figure(at, turn, mat, hands=(), hood=True):
+    """Ayakta, uzun paltolu siluet, `hood`: kapüşonu başında. Parçalar tek kumaş gibi kaynaştırılır; `hands`: kolların uzandığı dünya noktaları."""
+    from mathutils import Matrix, Vector
+    parts = [
+        ball('govde', (0, 0, 1.2), (0.185, 0.125, 0.3), mat),
+        ball('omuz', (0, -0.005, 1.4), (0.225, 0.1, 0.085), mat),
+        tube('palto', (0, 0, 0.83), 0.225, 0.86, mat, 0.16, sides=40),
+        ball('yaka', (0, -0.02, 1.49), (0.115, 0.11, 0.075), mat),
+        ball('bas', (0, 0.02, 1.645), (0.09, 0.108, 0.125), mat),
+        ball('kapuson', (0, -0.025, 1.635), (0.112, 0.118, 0.138) if hood else (0.093, 0.1, 0.122), mat),
+    ]
+    if hood:
+        parts.append(ball('sirtkap', (0, -0.09, 1.47), (0.1, 0.07, 0.09), mat))
+    parts[2].scale[1] = 0.68
+    for x in (-0.085, 0.085):
+        parts.append(tube('bacak', (x, 0, 0.24), 0.062, 0.48, mat, 0.07))
+        parts.append(ball('ayakkabi', (x, 0.05, 0.045), (0.055, 0.13, 0.05), mat))
+    place = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z')
+    ends = [place.inverted() @ Vector(h) for h in hands] or [Vector((-0.25, 0.04, 0.82)), Vector((0.25, 0.04, 0.82))]
+    for end in ends:
+        side = -1 if end.x < 0 else 1
+        shoulder = Vector((side * 0.2, 0, 1.4))
+        # Dirsek, omuzla elin ortasından aşağıda ve dışarıdadır.
+        elbow = (shoulder + end) / 2 + (Vector((side * 0.06, -0.05, -0.13)) if hands else Vector((side * 0.03, -0.03, 0)))
+        for a, b, r1, r2 in ((shoulder, elbow, 0.062, 0.05), (elbow, end, 0.052, 0.036)):
+            go = b - a
+            o = tube('kol', (0, 0, 0), r1, go.length, mat, r2)
+            o.location, o.rotation_euler = (a + b) / 2, go.to_track_quat('Z', 'Y').to_euler()
+            parts.append(o)
+        parts += [ball('dirsek', elbow, (0.052, 0.052, 0.052), mat), ball('el', end, (0.04, 0.045, 0.045), mat)]
+    bpy.ops.object.select_all(action='DESELECT')
+    for p in parts:
+        p.select_set(True)
+    body = parts[0]
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.join()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    m = body.modifiers.new('kumas', 'REMESH')
+    m.mode, m.voxel_size, m.use_smooth_shade = 'VOXEL', 0.011, True
+    k = body.modifiers.new('yumusat', 'SMOOTH')
+    k.factor, k.iterations = 0.6, 9
+    body.matrix_world = place
+    return body
+
+
+def boardroom():
+    """Kulenin son katı: uzun masa, dokuz boş sandalye, şehre bakan cam ve sırtı dönük biri."""
+    shell = simple('metal', (0.05, 0.055, 0.07), 0.3, 0.7)
+    top = simple('masa', (0.02, 0.022, 0.028), 0.08, 0.1)
+    cloth = simple('kumas', (0.028, 0.03, 0.038), 0.6)
+    suit = simple('siluet', (0.014, 0.015, 0.02), 0.75)
+    box('zemin', (0, -1, -0.1), (12, 8, 0.1), simple('zemin', (0.03, 0.034, 0.045), 0.14))
+    box('tavan', (0, -1, 3.2), (12, 8, 0.1), simple('tavan', (0.03, 0.03, 0.038), 0.8))
+    for x in (-4.6, 4.6):
+        box('yan', (x, -1, 0), (0.2, 8, 3.2), simple('yan', (0.04, 0.044, 0.056), 0.7))
+    # Camın ardındaki şehri compose.py çizer; burada yalnız çerçeve vardır.
+    for k in range(-3, 4):
+        box('cita', (k * 1.45, 2.8, 0), (0.05, 0.08, 3.2), shell)
+    for z in (0.0, 3.05):
+        box('cita', (0, 2.8, z), (9.2, 0.08, 0.14), shell)
+    box('masa', (0, -0.7, 0.72), (1.35, 4.6, 0.05), top, bevel=0.012)
+    for y in (-2.4, 1.0):
+        box('ayak', (0, y, 0), (0.5, 0.12, 0.72), shell)
+    for k in range(4):
+        for s in (-1, 1):
+            chair((s * 1.05, -2.3 + k * 1.05, 0), s * math.pi / 2, cloth, shell)
+    chair((0.55, 2.0, 0), 2.6, cloth, shell)
+    # Masadaki not, kalem ve hiç içilmemiş su.
+    box('not', (0.12, -0.55, 0.771), (0.21, 0.297, 0.0012), simple('kagit', (0.75, 0.74, 0.7), 0.85), 0.16)
+    for r in range(7):
+        box('satir', (0.12 - 0.02 * (r % 3) - (0.11 - r * 0.028) * 0.16, -0.55 + 0.11 - r * 0.028, 0.7728), (0.15 - 0.04 * (r % 3 == 2), 0.004, 0.0004), simple('murekkep', (0.03, 0.04, 0.09), 0.7), 0.16)
+    tube('kalem', (0.3, -0.5, 0.777), 0.0055, 0.14, simple('kalem', (0.01, 0.01, 0.012), 0.2, 0.6), turn=(math.pi / 2, 0, 0.5), sides=16)
+    tube('bardak', (-0.18, -0.35, 0.83), 0.034, 0.12, simple('cam', (0.25, 0.3, 0.34), 0.05))
+    who = figure((-0.62, 2.25, 0), 0.0, suit, hood=False)
+    lamp = light('AREA', (0, -0.6, 3.0), COLD, 60, 0.5, aim=(0.1, -0.6, 0.77))
+    rim = light('AREA', (0.8, 3.6, 2.6), (0.5, 0.68, 1), 150, 2.2, aim=(-0.4, 1.2, 0.9))
+    rim.visible_glossy = False
+    return {'lamp': lamp, 'rim': rim, 'who': who}

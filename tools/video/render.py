@@ -85,6 +85,30 @@ def core(a, b, aim_a, aim_b, mode='', lens=32):
     return build
 
 
+def door(a, b, aim_a, aim_b, opened, lens=32, focus=None):
+    def build():
+        d = sets.doorway(opened)
+        cam = camera(lens, focus, 2.8)
+
+        def frame(t):
+            move(cam, a, b, aim_a, aim_b, t)
+            # Lamba eskidir, arada bir titrer; kapı açılınca içerinin ışığı yerleşir.
+            k = int(t * 60)
+            d['lamp'].data.energy = 42 * (0.55 if k in (9, 11, 34) else 1)
+            if d['inside']:
+                d['inside'].data.energy = 150 * (0.35 + 0.65 * ease(t * 4))
+        return frame
+    return build
+
+
+def board(a, b, aim_a, aim_b, focus=None, lens=30):
+    def build():
+        sets.boardroom()
+        cam = camera(lens, focus, 2.0)
+        return lambda t: move(cam, a, b, aim_a, aim_b, t)
+    return build
+
+
 SCREEN = ((0.1, -0.35, 1.3), (-0.05, 0.1, 1.16), (-0.1, 1.1, 1.0), (-0.1, 1.15, 0.99))
 DEVICE = ((0.35, 0.05, 1.45), (0.47, 0.42, 1.12), (0.5, 0.8, 0.8), (0.5, 0.74, 0.8))
 # ad: (saniye, kare/sn, kurulum)
@@ -106,6 +130,10 @@ SHOTS = {
     'g1': (15, 2, room((0.5, -0.8, 1.5), (-0.05, -0.05, 1.2), (0, 1.1, 1.0), (-0.1, 1.15, 0.99), 1.5)),
     'g2': (20, 2, net((0.9, -2.9, 1.6), (-0.1, -2.2, 1.45), (0, 1, 0.95), (-0.1, 1, 0.95), 'back')),
     'g4': (10, 2, room((0.9, -0.5, 1.5), (0.3, 0.0, 1.35), (0.2, 1.1, 0.95), (0.1, 1.3, 1.1), 1.3, 'dawn')),
+    'h1': (14, 2, door((2.7, -4.1, 3.1), (2.2, -3.4, 2.7), (0.05, 0, 1.22), (0.1, 0, 1.25), False, 30)),
+    'h2': (12, 2, door((-0.4, -2.35, 1.2), (0.0, -1.35, 1.2), (0, -0.2, 1.06), (0.02, -0.25, 1.1), True, 38, 3.0)),
+    't1': (16, 2, board((1.5, -4.3, 1.75), (0.55, -3.0, 1.5), (-0.2, 2.2, 1.3), (-0.45, 2.3, 1.35))),
+    't2': (14, 2, board((0.75, -1.75, 1.35), (0.42, -1.2, 1.08), (0.1, -0.5, 0.8), (0.1, -0.52, 0.78), 1.0, 42)),
 }
 
 if __name__ == '__main__':

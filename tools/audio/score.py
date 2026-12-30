@@ -2,7 +2,7 @@
 import numpy as np
 from synth import SR, boom, hat, hum, note, pad, place, pluck, rain, reverb, save
 
-LENGTH = {'acilis': 75, 'imza': 25, 'dun': 40, 'satilik': 30, 'emir': 35, 'bekci': 45, 'finalsehir': 60, 'finaldeniz': 60}
+LENGTH = {'acilis': 75, 'imza': 25, 'dun': 40, 'satilik': 30, 'emir': 35, 'bekci': 45, 'finalsehir': 60, 'finaldeniz': 60, 'kapi': 26, 'teklif': 30}
 
 
 def ch(*names):
@@ -80,6 +80,15 @@ def soundtrack(video, path):
         place(dry, hum(14), 0, 0.07); clicks(2, 60, 0.07, 0.09); chords(0, [DM, AM], 7.5, 0.32)
         chords(15, [F, C, G, AM, F, C, F, C], 5.6, 0.42, 1200)
         motif(16, 0.3, 6, 1.4); motif(29, 0.34, 6, 1.2); motif(42, 0.34, 6, 1.2); motif(51.5, 0.36, 6, 1.3)
+    elif video == 'kapi':
+        # Avluda yağmur ve tek lamba; kapı açılınca ezgi ilk kez sıcak uyumla tamamlanır.
+        wet_night(0, 26, 0.5); place(dry, hum(13), 0, 0.05); chords(0, [AM, DM], 6.5, 0.3)
+        motif(6, 0.2, 3, 1.4); place(wet, boom(3), 13.3, 0.5); chords(14, [F, C], 6, 0.44, 1200); motif(14.6, 0.36, 6, 1.4)
+    elif video == 'teklif':
+        place(dry, hum(30, 60), 0, 0.10); chords(0, [COLD, E, DM, COLD], 7.5, 0.34, 1000)
+        for i in range(12):
+            place(dry, hat(0.02, 300), 1 + i * 2.4, 0.1)
+        place(wet, boom(5), 16, 0.8); place(wet, boom(6), 26, 1.0)
     n = int(0.8 * SR)
     mix = (dry + reverb(wet, 3.6, 0.5)[:len(dry)])
     mix[-n:] *= np.linspace(1, 0, n)[:, None]

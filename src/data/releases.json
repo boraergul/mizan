@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.17.0",
+    "date": "2026-12-30",
+    "notes": [
+      ["İki yeni video: Deniz’le kapıda buluşma ve Kurul Başkanı’nın teklifi. Başkan ilk kez konuşuyor.", "Two new videos: meeting Deniz at the door and the Chair’s offer. The Chair speaks for the first time."],
+      ["Her bölüm artık kendi açılış ekranıyla başlıyor.", "Every chapter now begins with its own opening screen."]
+    ]
+  },
+  {
     "version": "0.16.0",
     "date": "2026-12-30",
     "notes": [
