@@ -32,6 +32,22 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 - Bağlıyken parça ve sürüm değiştirilemez.
 - **Açıklamalar:** Bilgisayar penceresinde her parçanın, Uygulamalar penceresinde her yazılımın kartında tek satır etki yazar. Kart açılınca neden gerektiği ve yükseltince ne değişeceği görünür. Etkiler `src/core/effects.ts` içinde kurallardan hesaplanır. Gerekçeler elle yazılır (`why.*`, `apps.why.*`); donanım gerekçelerindeki sayıları `effects.test.ts` denetler, denge değişince ikisi birlikte düzeltilir.
 
+## Bölümler ve hikâye
+
+| Bölüm | Ana görev | Yeni kural ve makine | Hikâyede olan |
+| --- | --- | --- | --- |
+| 1. İlk Bağlantı | 5 | Masaüstü, bellek, ilk üç katman | Deniz'in aracı çalışır, içinde imzası vardır |
+| 2. Mahalle Ağı | 6 | EDR, takip, honeypot, pazar | Aynı imza Mizan'ın sisteminde, dünkü tarihle çıkar |
+| 3. Veri Pazarı | 7 | Şifreleme, WAF, Sessiz Hat | Uydurma kayıtların işareti bulunur: UY. Deniz'in silinen kaydı satılıktır |
+| 4. Kurumsal Ağ | 7 | İş istasyonu, NAC, ara makine, SIEM, iki kapılı küme | Silme emrinin altında Bekçi'nin adı vardır |
+| 5. Karşı Taraf | 8 | Bekçi, SOAR | Bekçi, adını kendi silen Deniz'dir |
+| 6. Eski Merkez | 8 | Sunucu, dört kapılı küme, yedek düğüm | Kardeşler kapıda buluşur; düzeltilen satırı şehir dışındaki bir ayna sekiz saniyede siler |
+| 7. Omurga | 8 | Fiber, hat kesici | Sekiz aynanın yeri bulunur, Kesinti'nin planlı olduğu anlaşılır |
+| 8. Ayna | 8 | Kabin, altı ve sekiz kapılı küme | Sekiz ayna aynı anda susar; ilk uydurma kaydın altında kurul başkanının imzası çıkar |
+| 9. Sıfır Noktası | 7 | Bütün savunmalar birlikte | Elif'in itirafı, Kurul Başkanı'nın teklifi ve son seçim: şehrin gerçeği ya da Deniz'in adı |
+
+İş istasyonu, sunucu ve kabin 19, 34 ve 50. seviyede satışa çıkar; bunlar 4, 6 ve 8. bölümlerin ilk görevleridir. Görev metinleri `src/story/chapter1.ts` … `chapter9.ts`, haberler `news.ts`, son sözler `endings.ts` içindedir.
+
 ## Savunmalar
 
 | Seviye | Savunma | Kuralı | Karşılığı |

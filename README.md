@@ -2,7 +2,7 @@
 
 Tarayıcıda oynanan, tek oyunculu, hikâyeli bir hacking oyunu. Oyundaki bütün şirketler, kişiler, adresler ve açıklar kurgusaldır; oyun hiçbir gerçek sisteme bağlanmaz.
 
-Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğinde kardeşin Deniz hiçbir kayıtta yoktu. Şimdi onun eski cihazı sende ve ilk iş postanda.
+Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğinde kardeşin Deniz hiçbir kayıtta yoktu. Şimdi onun eski cihazı sende ve ilk iş postanda. Hikâye 13 Kasım'da başlar, 28 Ocak gecesi biter.
 
 - Dokuz bölümde 64 ana görev, 9 topluluk görevi, hikâyeden sonra sınırsız sözleşme
 - Güvenlik duvarı, kimlik, kayıt, şifreleme ve NAC katmanları; EDR, takip, honeypot, WAF, SIEM, SOAR, Bekçi, küme, yedek düğüm ve hat kesici
@@ -46,7 +46,7 @@ npm run dev
 | `src/story/factions.ts` | Topluluk görevleri |
 | `src/story/news.ts`, `endings.ts`, `videos.ts` | Haberler, son sözler, videoların altyazıları |
 | `src/story/radio.ts` | Radyo istasyonları, parçalar ve anonslar |
-| `src/data/hardware.json` | Dört kasa; her birinin anakart, işlemci, bellek, ethernet ve fiber seviyeleri, fiyatları |
+| `src/data/hardware.json` | Dört kasa; her birinin anakart, işlemci, bellek, ethernet ve fiber seviyeleri, fiyatları. Kartlardaki etki satırı `src/core/effects.ts` içinde hesaplanır, gerekçeler sözlüklerdeki `why.*` ve `apps.why.*` anahtarlarındadır |
 | `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
 | `src/data/orders.json` | Pazardaki özel siparişler |
 | `src/data/proxies.json` | Haritadaki proxy sunucuları ve takibi oyalama süreleri |
