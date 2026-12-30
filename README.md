@@ -15,6 +15,10 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 
 Oyna: https://boraergul.github.io/mizan/ (`main`’e her birleşmede kendiliğinden güncellenir)
 
+## Sürümler
+
+Sürüm numarası başlangıç ekranında durur; tıklayınca yenilikler açılır. Yeni sürüm çıkarırken `src/data/releases.json` dosyasının başına bir kayıt eklenir ve `npm version <numara> --no-git-tag-version` çalıştırılır; ikisi ayrı düşerse birim testi, dolayısıyla yayın durur. Yeni özellik ortadaki, düzeltme sondaki numarayı artırır.
+
 ## Kurulum
 
 Node.js 22 veya üstü gerekir.
@@ -45,6 +49,7 @@ npm run dev
 | `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
 | `src/data/orders.json` | Pazardaki özel siparişler |
 | `src/data/proxies.json` | Haritadaki proxy sunucuları ve takibi oyalama süreleri |
+| `src/data/releases.json` | Sürümler ve oyuncuya görünen yenilikler, iki dilde |
 | `src/data/balance.json` | Diğer denge sayıları |
 
 Arayüz metinleri `src/i18n/tr.json` ve `src/i18n/en.json` dosyalarında aynı anahtarlarla durur; hikâye metinleri görevin yanında `[Türkçe, İngilizce]` diye yazılır. Veriler açılışta şemayla doğrulanır.
