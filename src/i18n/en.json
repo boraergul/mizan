@@ -65,6 +65,7 @@
   "shell.output": "Shell output",
   "shell.options": "{options}",
   "shell.boot": "Körfez OS 4.2 started.",
+  "shell.note": "According to the Ledger, Deniz never lived. I say otherwise, so my trust score dropped and nobody will hire me. Nermin didn’t ask about my score. This device from the drawer was Deniz’s. I didn’t expect it to work.",
   "shell.bootMail": "1 new message. To read it: mail. For the command list: help",
   "shell.seconds": "{seconds} s",
   "shell.quick": "Quick commands",

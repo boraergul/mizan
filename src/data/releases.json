@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.16.0",
+    "date": "2026-12-30",
+    "notes": [
+      ["Hikâye genişledi: Deniz’le kapıda karşılaşma, Elif’in itirafı, Kurul Başkanı’nın teklifi ve daha uzun iki final.", "The story has grown: meeting Deniz at the door, Elif’s confession, an offer from the Chair and two longer endings."],
+      ["Haberler verdiğin kararları anıyor, şehir finalden sonra da konuşuyor.", "The news now picks up on your choices, and the city keeps talking after the ending."],
+      ["Hikâyede birbirini tutmayan adlar, sokaklar ve tarihler düzeltildi.", "Names, streets and dates that didn’t match have been fixed."]
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-30",
     "notes": [

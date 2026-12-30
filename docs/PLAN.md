@@ -90,6 +90,8 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Ses ayarları ayrı kanallardır.** Genel ses, radyo (%60), müzik, video konuşmaları, yağmur ve efektler ayrı ayarlanır (`src/ui/SoundPanel.tsx`); 11 parçadan istenen seçilir. Bağlantı sürerken pencere açılınca oyun duraklar.
 - **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
+- **Haberler seçimleri anar.** `src/story/news.ts` içindeki `when: [görev, seçenek]` alanı olan haber yalnız o kararı veren oyuncuya çıkar. Finalden sonra da iki haber gelir, hangi final seçildiyse onunkiler.
+- **Son seçimin kuralı oyunda söylenir.** Aynalar susunca küçük satırlar kalır, ama bir insan elle yazılamaz: Defter doğum mührü ister, mühürler yalnız bir kez yazılabilen kopyadadır.
 - **Topluluğa giriş iki yakın seçim ister** ve üyelik ancak bölüm başında değişir.
 - **Sekme gizlenince oyun duraklar.**
 

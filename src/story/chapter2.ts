@@ -13,7 +13,7 @@ export const chapter2 = [
     done: ['Yakalanmadan çıktın. Cem Aras ödemeyi gönderdi.', 'You got out clean. Cem Aras has sent the payment.'],
     wrong: ['İndi ama KF 431 plakası içinde yok. Cem hangi vardiyada çalışıyor?', 'Downloaded, but plate KF 431 is not in it. Which shift does Cem work?'],
     files: [
-      ['araclar.txt', 0.1, ['plaka    sürücü        vardiya\nKF 118   Nuri Tan      sabah\nKF 260   Seda Koç      öğle\nKF 431   Cem Aras      gece', 'plate    driver        shift\nKF 118   Nuri Tan      morning\nKF 260   Seda Koç      noon\nKF 431   Cem Aras      night']],
+      ['araclar.txt', 0.1, ['plaka    sürücü        vardiya\nKF 118   Nuri Tan      sabah\nKF 260   Selma Kurt    öğle\nKF 431   Cem Aras      gece', 'plate    driver        shift\nKF 118   Nuri Tan      morning\nKF 260   Selma Kurt    noon\nKF 431   Cem Aras      night']],
       ['mola.txt', 0.1, ['Mola listesi. Gece vardiyası 02:00, sabah 09:30, öğle 15:00.\nMakine dairesine çay götürmeyin, EDR ajanı su ısıtıcısını bile virüs sandı.', 'Break times. Night shift 02:00, morning 09:30, noon 15:00.\nNo tea in the machine room. The EDR agent thought the kettle was a virus.']],
       ['teslimat-sabah.csv', 20, ['07:40  KF 118  12 kasa meyve    teslim\n08:15  KF 118  4 kasa kâğıt     teslim', '07:40  KF 118  12 crates fruit   delivered\n08:15  KF 118  4 crates paper    delivered']],
       ['teslimat-ogle.csv', 20, ['12:20  KF 260  8 kasa deterjan  teslim\n13:05  KF 260  2 kasa cam       teslim', '12:20  KF 260  8 crates soap     delivered\n13:05  KF 260  2 crates glass    delivered']],

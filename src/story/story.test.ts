@@ -13,6 +13,16 @@ it('haberler gerçek görevlere bağlıdır ve hikâye sırasıyla durur', () =>
   expect(order.slice(1).every((i) => i >= 0)).toBe(true);
   expect(order).toEqual([...order].sort((a, b) => a - b));
   for (const n of news) expect([n.source, n.title, n.body].every(both)).toBe(true);
+  expect(new Set(news.map((n) => n.title[0])).size).toBe(news.length);
+});
+
+it('seçime bağlı haber, seçimin yapıldığı görevden önce çıkmaz ve gerçek bir seçeneği bekler', () => {
+  const at = (id: string) => missions.findIndex((m) => m.id === id);
+  for (const { after, when } of news) {
+    if (!when) continue;
+    expect(at(after!), when.join()).toBeGreaterThanOrEqual(at(when[0]));
+    expect(missions[at(when[0])]!.choice!.map((c) => c.id)).toContain(when[1]);
+  }
 });
 
 it('hikâyenin istediği her videonun altyazısı vardır; yazılar süreyi aşmaz, konuşmalar çakışmaz', () => {

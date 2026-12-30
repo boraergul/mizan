@@ -76,8 +76,8 @@ export const factionJobs = [
     from: ['Gölge Pazar, Terazi', 'Shadow Market, Scales'],
     subject: ['Yanmadan sigortalanan depo', 'Insured just before it burns'],
     body: [
-      'Limanda bir depo yakında yanacak. Bunu nereden mi biliyoruz? Çünkü sahibi sigortasını üç katına çıkardı. Bu bilgiyi doğru kişiye satacağız.\n\nPoliçeyi getir. Karşılığında İkili’yi veriyoruz: hem güvenlik duvarını hem kimliği geçen tek uygulama. Biraz yavaş ama bellekten kazandırır.',
-      'A warehouse in the harbour is going to burn soon. How do we know? The owner just tripled its insurance. We will sell that to the right person.\n\nBring us the policy. In return you get Double: one app that passes both the firewall and identity. It is a little slow, but it saves memory.',
+      'Limanda bir depo daha yanacak. Bunu nereden mi biliyoruz? Çünkü sahibi sigortasını üç katına çıkardı. Bu bilgiyi doğru kişiye satacağız.\n\nPoliçeyi getir. Karşılığında İkili’yi veriyoruz: hem güvenlik duvarını hem kimliği geçen tek uygulama. Biraz yavaş ama bellekten kazandırır.',
+      'Another warehouse in the harbour is going to burn. How do we know? The owner just tripled its insurance. We will sell that to the right person.\n\nBring us the policy. In return you get Double: one app that passes both the firewall and identity. It is a little slow, but it saves memory.',
     ],
     done: ['Poliçe satıldı. Depo yanmadı, çünkü alıcı itfaiyeydi. İkili artık senin.', 'The policy was sold. The warehouse never burned, because the buyer was the fire brigade. Double is yours.'],
     wrong: ['İndi ama bu poliçenin bedeli artmamış. Değişiklik listesine bak.', 'Downloaded, but this policy’s value did not go up. Check the list of changes.'],
@@ -134,8 +134,8 @@ export const factionJobs = [
     done: ['Frekans bizim. Fısıltı artık senin.', 'The frequency is ours. Whisper is yours.'],
     wrong: ['İndi ama bu frekans dolu. Yayın listesine bak.', 'Downloaded, but this frequency is in use. Check the broadcast list.'],
     files: [
-      ['yayinlar.txt', 0.1, ['88,2  Körfez FM\n91,0  Mizan Haber\n96,4  \n101,7  hava durumu', '88.2  Bay FM\n91.0  Mizan News\n96.4  \n101.7  weather']],
-      ['f-882.key', 40, ['Körfez FM', 'Bay FM']], ['f-910.key', 40, ['Mizan Haber', 'Mizan News']], ['f-964.key', 40, ['sessizlik', 'silence']], ['f-1017.key', 40, ['hava', 'weather']],
+      ['yayinlar.txt', 0.1, ['88,4  Körfez FM\n91,0  Mizan Haber\n96,4  \n101,7  hava durumu', '88.4  Bay FM\n91.0  Mizan News\n96.4  \n101.7  weather']],
+      ['f-884.key', 40, ['Körfez FM', 'Bay FM']], ['f-910.key', 40, ['Mizan Haber', 'Mizan News']], ['f-964.key', 40, ['sessizlik', 'silence']], ['f-1017.key', 40, ['hava', 'weather']],
     ],
     goal: 'f-964.key', clue: 'yayinlar.txt',
   }),
