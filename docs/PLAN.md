@@ -30,6 +30,7 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 - **Kapılar:** Bir katmanın 2-8 kapısı olabilir. Kapılar tek tek geçilir; Dağıtıcı açıkken işlemciler kapılara bölünür ve her kapı uygulamanın bir kopyası kadar bellek ister.
 - **Tünel** açık kaldıkça bağlantı sürer; diğer geçiş uygulamaları işi bitince kapanır. Yardımcılar açık kaldıkça çalışır.
 - Bağlıyken parça ve sürüm değiştirilemez.
+- **Açıklamalar:** Bilgisayar penceresinde her parçanın, Uygulamalar penceresinde her yazılımın kartında tek satır etki yazar. Kart açılınca neden gerektiği ve yükseltince ne değişeceği görünür. Etkiler `src/core/effects.ts` içinde kurallardan hesaplanır. Gerekçeler elle yazılır (`why.*`, `apps.why.*`); donanım gerekçelerindeki sayıları `effects.test.ts` denetler, denge değişince ikisi birlikte düzeltilir.
 
 ## Savunmalar
 

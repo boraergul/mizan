@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cases, partIds, type PartId } from '../core/content';
+import { partEffect, partWhy } from '../core/effects';
 import { levelOf } from '../core/game';
 import { caseOf, findPart, nextPart, partAt } from '../core/rules';
 import { useGame } from './context';
@@ -41,6 +42,11 @@ export function MachineView() {
     return t('speed', { speed: { mbps: found.value } });
   };
 
+  const effect = (part: PartId, level: number): string => {
+    const found = partEffect(machine, part, level);
+    return found ? t(found.key, found.params) : '';
+  };
+
   return (
     <div className="machine">
       <div className="scene">
@@ -73,15 +79,18 @@ export function MachineView() {
                 <span>{t(`part.${part}`)}</span>
                 <strong>{findPart(machine, part)?.name ?? '—'}</strong>
                 <span className="mono">{value(part, machine[part])}</span>
+                <span className="effect">{effect(part, machine[part])}</span>
               </button>
               {open && (
                 <div className="offer">
-                  <p>{t(`machine.about.${part}`)}</p>
+                  <p>{t(machine[part] > 0 ? partWhy(machine, part) : 'machine.about.fiber')}</p>
                   {offer ? (
                     <>
                       <p>
                         {t('machine.next')}: <strong>{partAt(machine, part, offer.level).name}</strong>, {value(part, offer.level)}
                       </p>
+                      <p>{effect(part, offer.level)}</p>
+                      <p>{t(partWhy(machine, part, offer.level))}</p>
                       <button
                         type="button"
                         className="main"
