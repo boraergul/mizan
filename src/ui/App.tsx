@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type CSS
 import type { View } from '../core/commands';
 import { chapterNow, coverOf, currentMission, isInvited, levelOf, nextStep, openMissions, orderOf, type Action, type Param } from '../core/game';
 import { factionIds } from '../core/content';
-import { serialize } from '../core/save';
+import { saveProblem, serialize } from '../core/save';
 import { soarTotal, traceOf } from '../core/session';
 import { translate } from '../i18n';
 import { AppsView } from './AppsView';
@@ -24,7 +24,7 @@ import { Report } from './Report';
 import { Shell } from './Shell';
 import { useSettings } from './settings';
 import { useSound } from './sound';
-import { writeSave } from './storage';
+import { clearSave, readSave, writeSave } from './storage';
 import { Title } from './Title';
 import { initialStore, promptOf, storeReducer } from './store';
 
@@ -93,7 +93,10 @@ export function App() {
   latest.current = game;
   useEffect(() => {
     // Başlangıç ekranında bekleyen kayıt, oyuncu yeni oyun demeden değişmez.
-    if (phase === 'game') writeSave(serialize(latest.current));
+    if (phase !== 'game') return;
+    // Başka sekmede daha yeni bir sürüm oynanmışsa kaydı ezilmez; başlangıç ekranı ne yapılacağını söyler.
+    if (saveProblem(readSave()) === 'newer') setPhase('title');
+    else writeSave(serialize(latest.current));
   }, [
     phase, game.name, game.credits, game.machine, game.apps, game.running, game.route, game.completed, game.contracts, game.attempts,
     game.choices, game.asking, game.faction, game.scene, game.format, game.listing, game.delivered,
@@ -120,6 +123,7 @@ export function App() {
         <Title
           onContinue={started ? () => setPhase('login') : null}
           onNew={() => {
+            clearSave();
             act({ type: 'reset' });
             setPhase('intro');
           }}

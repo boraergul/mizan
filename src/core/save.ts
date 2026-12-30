@@ -4,6 +4,7 @@ import {
 } from './content';
 import { leastRam, newMachine, nextPart, ramTotal } from './rules';
 import { newGame, withGifts, type GameState } from './game';
+import { gameVersion, isNewer } from './version';
 
 const VERSION = 3;
 const count = z.number().int().min(0).max(100_000);
@@ -48,6 +49,7 @@ type Save = z.infer<typeof saveSchema>;
 export function serialize(s: GameState): string {
   return JSON.stringify({
     version: VERSION,
+    game: gameVersion,
     name: s.name,
     mode: s.mode,
     credits: s.credits,
@@ -130,7 +132,24 @@ function machineOf(saved: Record<string, number>): Machine {
 
 const isApp = (id: string): id is AppId => appDefs.some((a) => a.id === id);
 
-/** Kayıt yoksa ya da bozuksa null döner. */
+const stampSchema = z.object({ version: z.number(), game: z.string().optional() });
+
+/**
+ * Kaydın neden açılmadığı: `newer` daha yeni bir sürümün kaydı, `broken` okunamayan kayıt.
+ * Kayıt yoksa ya da açılıyorsa null döner.
+ */
+export function saveProblem(text: string | null): 'newer' | 'broken' | null {
+  if (!text) return null;
+  try {
+    const { version, game } = stampSchema.parse(JSON.parse(text));
+    if (version > VERSION || (game && isNewer(game))) return 'newer';
+  } catch {
+    return 'broken';
+  }
+  return restore(text) ? null : 'broken';
+}
+
+/** Kayıt yoksa, bozuksa ya da daha yeni bir biçimdeyse null döner. */
 export function restore(text: string | null): GameState | null {
   if (!text) return null;
   try {
