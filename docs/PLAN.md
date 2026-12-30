@@ -63,6 +63,16 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 
 Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Aynı işte her yakalanmada bir tüyo daha açılır, üçüncüde çözüm yolu yazılır. Kazanılanlar tarayıcının `localStorage` alanına yazılır; açık bağlantı kaydedilmez. Eski kayıtlar yeni hikâyedeki karşılığına taşınır. Kayıt sürümü 3'tür: sürüm 2'de 33. görevi geçmiş kayıt 6. bölümün başına gelir; parası, uygulamaları ve parçaları kalır, uygulamaları sığmıyorsa makinesi bedava büyür.
 
+## Sürümler
+
+- Oyunun sürümü `src/data/releases.json` içindeki ilk kayıttır. `package.json` ve `package-lock.json` aynı numarayı taşır; birim testi denetler.
+- Oyuncunun göreceği yeni bir şey ortadaki numarayı, düzeltme sondakini artırır. Tam numara (1.0.0) ne zaman verileceğine Bora karar verir. 0.14.0 öncesi numaralar geriye dönük verildi: ortadaki sayı o işin PR numarasıdır.
+- Her kayıt, yazan oyunun sürümünü taşır (`game`). Kayıt biçiminin sürümü (`version`, şimdi 3) ayrıdır ve yalnız biçim değişince artar.
+- **Eski kayıt** yeni sürüme taşınır. Damgasız kayıt eskidir.
+- **Daha yeni sürümün kaydı** açılmaz ve ezilmez: önbellekte kalmış eski sayfa bilmediği uygulamaları silerdi. Oyuncu sayfayı yenilemeye çağrılır. Oyun açıkken başka sekmede yeni sürüm oynanırsa eski sekme de ilk kayıtta başlangıç ekranına döner. Yama numarası sayılmaz.
+- **Okunamayan kayıt** söylenir. İki durumda da kayıt, oyuncu yeni oyunu iki kez onaylayınca silinir.
+- Yayın geri alınacaksa eski kod daha büyük bir numarayla çıkarılır; yoksa oyuncuların kayıtları "daha yeni" sayılır.
+
 ## Varsayımlar
 
 - **Sınır 100, ilk görevlerde daha düşük.** Oyuncu yakalanma riskini en baştan hisseder.

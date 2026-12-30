@@ -1,0 +1,52 @@
+[
+  {
+    "version": "0.14.0",
+    "date": "2026-12-30",
+    "notes": [
+      ["Oyunun sürüm numarası ve bu yenilikler listesi geldi.", "The game now has a version number and this list of changes."],
+      ["Yeni bir sürümün kaydı eski sürümde açılmaz ve üzerine yazılmaz. Oyun sayfayı yenilemeni ister.", "A save from a newer version is not opened or overwritten by an older one. The game asks you to reload the page."],
+      ["Okunamayan kayıt artık sessizce yok sayılmaz, başlangıç ekranında söylenir.", "An unreadable save is no longer ignored in silence. The title screen tells you."]
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "date": "2026-12-30",
+    "notes": [
+      ["Bilgisayarın masaüstünden 8 işlemcili kabine büyüyor. Her parça başka görünüyor.", "Your computer grows from a desktop to an 8-processor rack. Every part looks different."],
+      ["Üç yeni bölüm ve üç yeni savunma: küme, yedek düğüm, hat kesici.", "Three new chapters and three new defences: cluster, standby node, line cutter."]
+    ]
+  },
+  {
+    "version": "0.12.0",
+    "date": "2026-12-30",
+    "notes": [
+      ["Neon cam arabirimi ve arkada yağmurlu yeni şehir.", "Neon glass interface with a new rainy city behind it."],
+      ["Yağmur ve radyo gürültüsüz. Videolardaki ekranlar okunuyor.", "Rain and radio without the noise. Screens in the videos are readable."]
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "date": "2026-12-29",
+    "notes": [["Her ses için ayrı ayar ve radyoda parça seçimi.", "Separate levels for every sound, and track selection on the radio."]]
+  },
+  {
+    "version": "0.9.0",
+    "date": "2026-12-29",
+    "notes": [["Doğal konuşma sesleri ve üç istasyonlu radyo.", "Natural voices and a radio with three stations."]]
+  },
+  {
+    "version": "0.8.0",
+    "date": "2026-12-29",
+    "notes": [["Videolar, müzik ve konuşmalar.", "Videos, music and speech."]]
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-12-29",
+    "notes": [["Baştan sona hikâye, bütün savunmalar, pazar ve topluluklar.", "The full story, all defences, the market and the communities."]]
+  },
+  {
+    "version": "0.6.0",
+    "date": "2026-12-29",
+    "notes": [["Oynanabilir prototip: tüyolar, honeypot, sınırsız işler ve otomatik kayıt.", "Playable prototype: hints, honeypot, endless jobs and autosave."]]
+  }
+]

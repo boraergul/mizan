@@ -17,5 +17,13 @@ export function writeItem(key: string, text: string): void {
   }
 }
 
+export function clearSave(): void {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Depolama kapalı; silinecek kayıt da yok.
+  }
+}
+
 export const readSave = () => readItem(KEY);
 export const writeSave = (text: string) => writeItem(KEY, text);

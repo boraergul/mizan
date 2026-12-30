@@ -3,6 +3,7 @@ import { missions } from '../../src/core/content';
 import { newGame, type GameState } from '../../src/core/game';
 import { serialize } from '../../src/core/save';
 import { doneBefore } from '../../src/core/testkit';
+import { gameVersion } from '../../src/core/version';
 import { accept, log, open, press, start, type, wait } from './steps';
 
 /** Oyunu hazır bir kayıttan açar. */
@@ -222,4 +223,41 @@ test('ses, müzik ve videolar sürümlü adresle istenir, eskisi önbellekten ç
   await page.getByRole('button', { name: 'Yeni oyun' }).click();
   await expect.poll(() => asked.filter((u) => u.includes('/voice/')).length, { timeout: 30_000 }).toBeGreaterThan(0);
   expect(asked.filter((u) => !/\?v=[0-9a-f]{10}$/.test(u))).toEqual([]);
+});
+
+test('daha yeni sürümün kaydı açılmaz ve ezilmez, oyuncuya söylenir', async ({ page }) => {
+  await resume(page, { credits: 80, completed: doneBefore('klinik') });
+  // Başka sekmede yeni sürüm oynanmış gibi kaydın damgası ileri alınır.
+  const newer = await page.evaluate(() => {
+    const save = JSON.stringify({ ...JSON.parse(localStorage.getItem('kod-adi')!), game: '999.0.0', credits: 5000 });
+    localStorage.setItem('kod-adi', save);
+    return save;
+  });
+  const stored = () => page.evaluate(() => localStorage.getItem('kod-adi'));
+  await press(page, 'Radyo uygulamasını kapat');
+  await expect(page.getByRole('alert')).toContainText('daha yeni bir sürümünden');
+  expect(await stored()).toBe(newer);
+  await press(page, 'Sayfayı yenile');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Devam et/ })).toBeHidden();
+  await press(page, 'Yeni oyun');
+  expect(await stored()).toBe(newer);
+  await press(page, 'Kaydın silinecek. Emin misin?');
+  await press(page, 'Geç');
+  await page.getByLabel('Kod adın').fill('yeni');
+  await press(page, 'Oturumu aç');
+  await expect(page.getByTestId('credits')).toHaveText('200 ₵');
+  expect(JSON.parse((await stored())!)).toMatchObject({ name: 'yeni', game: gameVersion });
+});
+
+test('okunamayan kayıt söylenir; sürüm ve yenilikler başlangıç ekranındadır', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kod-adi', '{bozuk'));
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('Kaydın okunamadı');
+  await press(page, `Sürüm ${gameVersion}`);
+  const notes = page.getByRole('dialog', { name: 'Yenilikler' });
+  await expect(notes.getByRole('heading', { level: 3 }).first()).toContainText(gameVersion);
+  await expect(notes.getByRole('heading', { name: 'Yenilikler' })).toBeInViewport();
+  await notes.getByRole('button', { name: 'Kapat' }).click();
+  await expect(notes).toBeHidden();
 });

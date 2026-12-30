@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levelOf, newGame } from './game';
 import { leastRam, ramTotal } from './rules';
-import { restore, serialize } from './save';
+import { restore, saveProblem, serialize } from './save';
 import { doneBefore, play, rich } from './testkit';
 
 describe('kayıt', () => {
@@ -46,6 +46,18 @@ describe('kayıt', () => {
     expect(leastRam(state.apps)).toBeLessThanOrEqual(ramTotal(state.machine));
     const early = restore(JSON.stringify({ ...old, story: 12, apps: newGame().apps }))!;
     expect(early.machine).toEqual({ kasa: 1, fiber: 0, ...old.machine });
+  });
+  it('daha yeni sürümün kaydını bozuk kayıttan ayırır', () => {
+    const save = JSON.parse(serialize(newGame()));
+    const problem = (change: object) => saveProblem(JSON.stringify({ ...save, ...change }));
+    expect(saveProblem(null)).toBeNull();
+    expect(problem({})).toBeNull();
+    expect(problem({ game: undefined })).toBeNull();
+    expect(problem({ game: '0.13.0' })).toBeNull();
+    expect(problem({ game: '999.0.0' })).toBe('newer');
+    expect(problem({ version: 99, credits: 'başka biçim' })).toBe('newer');
+    expect(problem({ credits: -1 })).toBe('broken');
+    expect(saveProblem('{')).toBe('broken');
   });
   it('bozuk kaydı yok sayar', () => {
     for (const text of [null, '', '{', '{}', serialize(newGame()).replace('"version":3', '"version":9')]) expect(restore(text)).toBeNull();
