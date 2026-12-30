@@ -7,7 +7,9 @@ import { useGame } from './context';
 export function Bay() {
   const { game, t, act, locale } = useGame();
   const at = locale === 'tr' ? 0 : 1;
-  const shown = news.filter((n) => n.after === null || game.completed.includes(n.after)).reverse();
+  const shown = news
+    .filter((n) => (n.after === null || game.completed.includes(n.after)) && (!n.when || game.choices[n.when[0]] === n.when[1]))
+    .reverse();
 
   return (
     <div className="page split">
@@ -15,7 +17,7 @@ export function Bay() {
         <h3>{t('bay.news')}</h3>
         <ul className="news">
           {shown.map((n) => (
-            <li key={n.after ?? 'ilk'}>
+            <li key={n.title[0]}>
               <small>{n.source[at]}</small>
               <strong>{n.title[at]}</strong>
               <p>{n.body[at]}</p>

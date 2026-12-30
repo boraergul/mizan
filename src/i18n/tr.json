@@ -65,6 +65,7 @@
   "shell.output": "Shell çıktısı",
   "shell.options": "{options}",
   "shell.boot": "Körfez OS 4.2 açıldı.",
+  "shell.note": "Defter’e göre Deniz diye biri hiç yaşamadı. Ben öyle demediğim için güven puanım düştü, kimse bana iş vermiyor. Nermin Hanım puanımı sormadı. Çekmecedeki bu cihaz Deniz’indi. Çalışacağını sanmıyordum.",
   "shell.bootMail": "1 yeni posta. Okumak için: posta. Komut listesi için: yardim",
   "shell.seconds": "{seconds} sn",
   "shell.quick": "Hızlı komutlar",

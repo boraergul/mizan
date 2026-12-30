@@ -87,9 +87,9 @@ export const chapter6 = [
       'The city collected old documents from our homes. “They’re already in the Ledger,” they said. My mother’s marriage certificate went too. I hear they are going to burn them.\n\nThe trucks’ load lists are at the collection centre. Bring me the list of the truck that took our street’s papers. We will stop it. The whole street is ready.\n\nElif saw the file called “full list”. She says it is a trap.',
     ],
     done: ['Kamyon köprüde durduruldu. İçinden dört ton kâğıt ve bir kedi çıktı.', 'The truck was stopped on the bridge. Inside were four tons of paper and one cat.'],
-    wrong: ['İndi ama bu kamyon bizim sokağa uğramamış. Sokağın adını biliyorsun: İncir Sokak hangi mahallede?', 'Downloaded, but this truck never came to our street. Which district is Fig Street in?'],
+    wrong: ['İndi ama bu kamyon bizim sokağa uğramamış. Sokağın adını biliyorsun: Kırlangıç Sokak hangi mahallede?', 'Downloaded, but this truck never came to our street. Which district is Kırlangıç Street in?'],
     files: [
-      ['guzergah.txt', 0.1, ['Pınar Ay, İncir Sokak.\nkamyon 1: Hal, Tersane\nkamyon 2: Çarşı, Kule\nkamyon 3: Sahil, sonra kamyon 1’in yarısını devraldı\nİncir Sokak, Sahil’dedir.\n\nyakilacaklar-tam.xls bizim değil.', 'Pınar Ay, Fig Street.\ntruck 1: Wholesale market, Shipyard\ntruck 2: Market, Tower\ntruck 3: Shore, then took over half of truck 1\nFig Street is on the Shore.\n\nyakilacaklar-tam.xls was not made by us.']],
+      ['guzergah.txt', 0.1, ['Pınar Ay, Kırlangıç Sokak.\nkamyon 1: Hal, Tersane\nkamyon 2: Çarşı, Kule\nkamyon 3: Sahil, sonra kamyon 1’in yarısını devraldı\nKırlangıç Sokak, Sahil’dedir.\n\nyakilacaklar-tam.xls bizim değil.', 'Pınar Ay, Kırlangıç Street.\ntruck 1: Wholesale market, Shipyard\ntruck 2: Market, Tower\ntruck 3: Shore, then took over half of truck 1\nKırlangıç Street is on the Shore.\n\nyakilacaklar-tam.xls was not made by us.']],
       ['kamyon-1.csv', 10000, ['Tersane, 900 kilo', 'Shipyard, 900 kilos']],
       ['kamyon-2.csv', 10000, ['Çarşı, 1.200 kilo', 'Market, 1,200 kilos']],
       ['kamyon-3.csv', 10000, ['Sahil, 4 ton. Varış: fırın 2, sabah 06:00', 'Shore, 4 tons. Destination: furnace 2, 06:00']],
@@ -116,7 +116,7 @@ export const chapter6 = [
     files: [
       ['yonler.txt', 0.1, ['Eski merkez, meydanın kuzeyindedir.\nkam-1: meydanın kuzeyinde, güneye bakar\nkam-2: meydanın güneyinde, kuzeye bakar\nkam-3: meydanın doğusunda, doğuya bakar\nkam-4: meydanın güneyinde, batıya bakar', 'The old centre is north of the square.\nkam-1: north of the square, facing south\nkam-2: south of the square, facing north\nkam-3: east of the square, facing east\nkam-4: south of the square, facing west']],
       ['kam-1.mp4', 12000, ['Meydan. Güvercinler.', 'The square. Pigeons.']],
-      ['kam-2.mp4', 12000, ['Eski merkezin kapısı. Kapıda iki kupa taşıyan biri.', 'The door of the old centre. Someone at the door carrying two mugs.']],
+      ['kam-2.mp4', 12000, ['03:05  Eski merkezin kapısında iki kupa taşıyan biri. On bir dakika bekliyor, kapıyı çalmıyor.\n03:16  Kapı içeriden açılıyor. Açan sensin.\n03:17  Kupalardan biri el değiştiriyor. İkiniz de konuşmuyorsunuz.\n03:40  Hâlâ kapıdasınız.', '03:05  Someone at the door of the old centre, carrying two mugs. Eleven minutes go by. They don’t knock.\n03:16  The door opens from inside. It is you.\n03:17  One of the mugs changes hands. Neither of you says anything.\n03:40  You are both still at the door.']],
       ['kam-3.mp4', 12000, ['Sis ve bir vapur.', 'Fog and a ferry.']],
       ['kam-4.mp4', 12000, ['Otopark.', 'A car park.']],
     ],
@@ -146,8 +146,8 @@ export const chapter6 = [
     from: ['Cihazdan, yeni not', 'From the device, new note'],
     subject: ['Bir satır yazdık', 'We wrote one line'],
     body: [
-      'Bu gece ilk denemeyi yaptık. Merkezden Defter’e tek bir gerçek satır yazdım: Nermin Hanım’ın kalem borcu. Ekranda göründü. Saydım. Sekiz saniye sonra silindi.\n\nBen silmedim. Kule de silmedi, orada artık kimse yok. Birisi ya da bir şey, her düzeltmeyi geri alıyor.\n\nGiriş kayıtlarında silme emrinin nereden geldiği yazar. O satırın kaydını getir.\n\nD.',
-      'Tonight we ran the first test. From the centre I wrote a single true line into the Ledger: the pen I owe Nermin. It showed up. I counted. Eight seconds later it was gone.\n\nI didn’t delete it. Neither did the tower. Nobody is there any more. Someone, or something, undoes every correction.\n\nThe entry logs show where the order came from. Bring me the log for that line.\n\nD.',
+      'Kapıda söyleyemedim: özür dilerim. Sen de bir şey demedin, çayı içtin. Soğuktu, biliyorum.\n\nBu gece merkezden Defter’e tek bir gerçek satır yazdım: Nermin Hanım’a olan kalem borcum. Göründü. Saydım. Sekiz saniye sonra silindi.\n\nBen silmedim. Kule de silmedi, orada artık kimse yok. Birisi ya da bir şey, her düzeltmeyi geri alıyor.\n\nGiriş kayıtlarında silme emrinin nereden geldiği yazar. O satırın kaydını getir.\n\nD.',
+      'I couldn’t say it at the door: I’m sorry. You didn’t say anything either, you just drank the tea. It was cold. I know.\n\nTonight I wrote a single true line into the Ledger: the pen I owe Nermin. Eight seconds later it was gone.\n\nI didn’t delete it. Neither did the tower. Nobody is there any more. Something undoes every correction.\n\nThe entry logs show where the order came from. Bring me the log for that line.\n\nD.',
     ],
     done: ['Silen makine şehirde değil. Adı “ayna-1”, adresi denizin öbür yakasında.', 'The machine that deleted it is not in the city. It is called “ayna-1”, and its address is across the sea.'],
     wrong: ['İndi ama bizim satır bu değil. Yazılmasıyla silinmesi arasında kaç saniye vardı?', 'Downloaded, but this is not our line. How many seconds passed between writing and deleting?'],

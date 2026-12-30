@@ -137,11 +137,11 @@ export const chapter8 = [
       'Haritada yeri bilinmeyen aynayı buldum. Yerini bilmemelerinin nedeni, onu hiç taşımamış olmaları.\n\nEski merkezin bodrumunda. Dokuz yıldır ayaklarımızın altında. Defter’in ilk makinesi oymuş. O gece ben çekirdeğe inerken onun yanından geçtim ve ışığı yanıyor diye sevindim.\n\nİlk gün ne yazıldıysa hâlâ içindedir. En eski kaydı getir. Kimin yazdığını bilmek istiyorum.\n\nD.',
       'I found the missing mirror. They never moved it.\n\nIt is in the basement of the old centre. It was the Ledger’s first machine. That night, on my way down to the core, I walked past it and was glad to see its light on.\n\nWhatever was written on day one is still inside. Bring me the oldest record. I want to know who wrote it.\n\nD.',
     ],
-    done: ['İlk kaydı bir makine yazmamış. El yazısı, altında imza: “Kurul adına, geçici olarak.”', 'The first record was not written by a machine. It is handwriting, signed: “On behalf of the board, temporarily.”'],
+    done: ['İlk kaydı bir makine yazmamış. El yazısı, imza kurul başkanının: “Işıklar emrimle söndü.”', 'The first record was not written by a machine. It is handwriting, signed by the chair of the board: “The lights went out on my order.”'],
     wrong: ['İndi ama bu ilk kayıt değil. Saatlere dikkat et, o gece saatler durmuştu.', 'Downloaded, but this is not the first record. Watch the times. The clocks had stopped that night.'],
     files: [
       ['gunce.txt', 0.1, ['Saat 03:12’de durdu, 03:20’de yeniden başlatıldı.\nk-1  03:12, saat durmadan önce\nk-2  03:21\nk-3  03:12, saat dururken, sıra no 4\nk-4  03:20', 'The clock stopped at 03:12 and was restarted at 03:20.\nk-1  03:12, before the clock stopped\nk-2  03:21\nk-3  03:12, while the clock was stopped, sequence no. 4\nk-4  03:20']],
-      ['k-1.rec', 75000, ['“Geçici olarak doldurulmuştur.”\nimza: kurul adına', '“Filled in temporarily.”\nsigned: on behalf of the board']],
+      ['k-1.rec', 75000, ['“Işıklar emrimle söndü, emrimle yandı. Boş kalan satırlar geçici olarak doldurulmuştur.”\nimza: kurul başkanı', '“The lights went out on my order and came back on my order. Empty rows have been filled in temporarily.”\nsigned: chair of the board']],
       ['k-2.rec', 75000, ['“Kalıcı olarak doldurulmuştur.”', '“Filled in permanently.”']],
       ['k-3.rec', 75000, ['Tekrar. UY.', 'Repeat. UY.']],
       ['k-4.rec', 75000, ['Tekrar. UY.', 'Repeat. UY.']],

@@ -40,6 +40,7 @@ export function initialStore(saved: GameState | null = restore(readSave())): Sto
     event({ key: 'shell.boot', tone: 'good' }),
     ...machineEvents(game).map(event),
     ...(saved ? [event({ key: 'shell.restored', tone: 'info', params: { level: levelOf(saved) } })] : []),
+    ...(saved ? [] : [event({ key: 'shell.note', tone: 'info' })]),
     event({ key: 'shell.bootMail', tone: 'info' }),
   ]);
 }
