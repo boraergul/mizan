@@ -54,6 +54,12 @@ python tools/audio/radio.py public/sound/radio son-vapur  # yalnız bu parça
 
 Çekim süresi değişirse `video/render_times.py` ile `src/story/videos.ts` de değişmelidir.
 
+## Dış kayıt
+
+Yağmur, npm'deki `game-sound-effects` paketinin `opengameart/rain-2` kaydıdır (CC0, atıf gerekmez); kopyası `audio/kaynak/yagmur-cam.mp3`. Süresine göre OpenGameArt'taki [Rain on Window Loop](https://opengameart.org/content/rain-on-window-loop) (alxl, CC0) ile aynı kayıt görünüyor, ama paket bunu yazmıyor. Başka dış ses kullanılmaz.
+
+Yalnız bir videonun sesi değişecekse görüntü yeniden kodlanmaz: `score.py` içindeki `soundtrack` ile ses üretilir, `ffmpeg -c:v copy` ile videoya konur.
+
 ## Ses motoru
 
 Konuşmaları [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) söyler (kodu MIT, modeli OpenRAIL-M; sherpa-onnx biçiminde). Her cümle birkaç kez söyletilir, Whisper small dinler ve en doğru anlaşılan kayıt seçilir. Modeller depoda durmaz.

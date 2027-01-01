@@ -1,7 +1,7 @@
 """Oyunun döngüleri: yağmur, tema ve bağlantı gerilimi. python loops.py <çıktı klasörü>"""
 import sys
 import numpy as np
-from synth import SR, bass, hat, kick, looped, note, pad, place, pluck, rain, reverb, save
+from synth import SR, bass, hat, kick, looped, loud, note, pad, place, pluck, rain, reverb, save
 
 out = sys.argv[1]
 
@@ -15,11 +15,11 @@ def chord(*names):
 
 
 # Yağmur: baş ve son birbirine karışır.
-x = rain(27)
+x = rain(51)
 fade = int(3 * SR)
 w = np.linspace(0, 1, fade)[:, None]
 x[:fade] = x[:fade] * np.sqrt(w) + x[-fade:] * np.sqrt(1 - w)
-save(x[:-fade], f'{out}/yagmur.mp3', 0.5, 80)
+loud(x[:-fade], f'{out}/yagmur.mp3', -27, 112)
 
 # Tema: Deniz'in motifi, altı nota ve bir eksik.
 L = 48

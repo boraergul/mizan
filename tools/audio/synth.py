@@ -1,4 +1,5 @@
-"""Oyunun bütün sesleri burada numpy ile üretilir; dışarıdan örnek ses kullanılmaz."""
+"""Oyunun sesleri burada numpy ile üretilir. Tek dış kayıt yağmurdur (kaynak/, CC0)."""
+import os
 import subprocess
 import numpy as np
 
@@ -86,25 +87,30 @@ def boom(seconds=5.0):
 
 
 def rain(seconds, level=1.0):
-    """Pencereden duyulan yağmur: tek tek damlalar. Sürekli gürültü tabanı yoktur, ne hışırtı ne uğultu."""
-    n = int(seconds * SR)
-    out = np.zeros((n + SR, 2))
+    """Cama yağan gerçek yağmur. Kısa kayıt rastgele yerlerden alınıp yumuşak geçişlerle uzatılır; iki kulağa giden ayrı katmanlar genişlik verir."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kaynak/yagmur-cam.mp3'),
+                          '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    source = np.frombuffer(raw, np.float32).astype(float)[int(0.1 * SR):-int(0.1 * SR)]
+    n, fade = int(seconds * SR), int(1.5 * SR)
 
-    def fall(count, low, high, decay, gain, body=0.0):
-        """Rastgele tonda, hızla sönen damla vuruşları; `body` vuruşun ardından gelen su sesidir."""
-        for _ in range(int(count * seconds)):
-            f, d = np.exp(rng.uniform(np.log(low), np.log(high))), decay * rng.uniform(0.6, 1.6)
-            t = times(min(0.25, 6 / d))
-            x = np.sin(2 * np.pi * f * t * (1 + body * t * 6) + rng.random() * 6.28) * np.exp(-t * d) * np.minimum(1, t / 0.0012)
-            loud_, pan, at = gain * rng.random() ** 2.2, rng.uniform(0.15, 0.85), rng.integers(0, n)
-            out[at:at + len(t), 0] += x * loud_ * np.sqrt(1 - pan)
-            out[at:at + len(t), 1] += x * loud_ * np.sqrt(pan)
-
-    fall(60, 260, 1500, 95, 0.10)             # uzak çatılar: alçak, seyrek
-    fall(20, 700, 2600, 150, 0.20)            # cam ve pervaz
-    fall(2, 420, 980, 34, 0.55, 1.0)          # saçaktan düşen iri damlalar
-    out = np.stack([band(out[:, c], 60, 3200) for c in (0, 1)], 1)
-    return out[:n] * level
+    def layer():
+        out, at = np.zeros(n + 2 * len(source)), -int(rng.uniform(0, 2) * SR)
+        while at < n:
+            size = int(rng.uniform(4.5, 7.5) * SR)
+            first = rng.integers(0, len(source) - size)
+            x = source[first:first + size].copy()
+            ramp = np.sin(np.linspace(0, np.pi / 2, fade))
+            x[:fade] *= ramp
+            x[-fade:] *= ramp[::-1]
+            cut = max(0, -at)
+            out[at + cut:at + size] += x[cut:]
+            at += size - fade
+        return out[:n]
+    mid, left, right = layer(), layer(), layer()
+    # Tiz hışırtı ve camın boğuk uğultusu kısılır; damlaların tıkırtısı kalır.
+    out = np.stack([band(mid * 0.75 + side * 0.66, 140, 6500) for side in (left, right)], 1)
+    swell = 1 + 0.12 * np.sin(times(seconds) * 2 * np.pi / max(8, seconds / 3))[:n, None]
+    return out * swell * (0.0241 / np.sqrt((out ** 2).mean())) * level
 
 
 def hum(seconds, f=50):

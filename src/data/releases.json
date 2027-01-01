@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.23.1",
+    "date": "2027-01-01",
+    "notes": [
+      ["Yağmur artık gerçek bir kayıt: cama yağan yağmur. Radyonun yanındaki düğme de videolar da aynı sesi kullanıyor.", "The rain is now a real recording of rain on a window, used both by the button next to the radio and in the videos."]
+    ]
+  },
+  {
     "version": "0.23.0",
     "date": "2027-01-01",
     "notes": [
