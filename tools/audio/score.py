@@ -2,7 +2,7 @@
 import numpy as np
 from synth import SR, boom, hat, hum, note, pad, place, pluck, rain, reverb, save
 
-LENGTH = {'acilis': 75, 'imza': 25, 'dun': 40, 'satilik': 30, 'emir': 35, 'bekci': 45, 'finalsehir': 60, 'finaldeniz': 60, 'kapi': 26, 'teklif': 30}
+LENGTH = {'acilis': 75, 'songece': 34, 'imza': 25, 'dun': 40, 'satilik': 30, 'emir': 35, 'bekci': 45, 'finalsehir': 60, 'finaldeniz': 60, 'kapi': 26, 'teklif': 30}
 
 
 def ch(*names):
@@ -49,6 +49,14 @@ def soundtrack(video, path):
         chords(37.5, [COLD, COLD], 7, 0.5, 1500)
         place(dry, hum(13), 52, 0.08); chords(52, [AM], 11, 0.3); clicks(56, 26); place(wet, boom(4), 60.5, 0.6)
         chords(64.5, [F, C], 5, 0.42, 1200); motif(66, 0.32, 6, 1.2); clicks(68.5, 40, 0.07)
+    elif video == 'songece':
+        # Karanlık şehirde tek fener; ezgi hiç tamamlanmaz. Işıklar gelince uyum açılır, telsiz kısa bir cızırtıyla susar.
+        place(dry, hum(21), 0, 0.06); chords(0, [AM, F, DM], 7, 0.34); motif(1.2, 0.26, 4, 1.3); motif(13, 0.22, 3, 1.5)
+        place(dry, hum(9, 60), 12, 0.1)
+        for i in range(5):
+            place(wet, boom(2.6), 24.9 + i * 0.85, 0.3)
+        chords(21, [E], 4, 0.3); chords(24.8, [F, C], 4.6, 0.42, 1300)
+        place(dry, hat(0.5, 900), 27.9, 0.16); place(dry, hat(0.12, 1400), 28.5, 0.14); motif(29.2, 0.3, 2, 1.5)
     elif video == 'imza':
         chords(0, [AM, F, DM], 7, 0.36); motif(1.5, 0.28); clicks(11, 60, 0.07, 0.08); motif(16.5, 0.34, 6, 1.1)
     elif video == 'dun':

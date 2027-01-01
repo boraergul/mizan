@@ -47,3 +47,17 @@ export const stations: readonly Station[] = [
     ],
   },
 ];
+
+/**
+ * Liman telsizi: 3. bölümden sonra her bölüm başında bir kez okunur ve proxy'lerin yeni türlerini söyler.
+ * Sesi kayıtlı olduğu için yazı elle durur; `kindsIn` değişirse test uyarır, sesler yeniden üretilir.
+ */
+export const harbour: Readonly<Record<number, Ident>> = {
+  3: { id: 'liman-3', text: ['Liman telsizi. Hızlı hatlar Tuzburnu ve Gökliman. Dayanıklılar Uzunkaya ve Demirhan. Kalan ikisi dengeli. Eski rotanıza güvenmeyin.', 'Harbour radio. Fast lines: Tuzburnu and Gökliman. Sturdy: Uzunkaya and Demirhan. The other two are balanced. Do not trust your old route.'] },
+  4: { id: 'liman-4', text: ['Liman telsizi. Hızlı hatlar Akfener ve Gökliman. Dayanıklılar Tuzburnu ve Kırlangıç. Kalan ikisi dengeli. Dün işe yarayan yolu bugün herkes biliyor.', 'Harbour radio. Fast lines: Akfener and Gökliman. Sturdy: Tuzburnu and Kırlangıç. The other two are balanced. Everyone knows the way that worked yesterday.'] },
+  5: { id: 'liman-5', text: ['Liman telsizi. Hızlı hatlar Akfener ve Demirhan. Dayanıklılar Kırlangıç ve Uzunkaya. Kalan ikisi dengeli. Hat bu gece kalabalık, sıranızı bekleyin.', 'Harbour radio. Fast lines: Akfener and Demirhan. Sturdy: Kırlangıç and Uzunkaya. The other two are balanced. The line is busy tonight, so wait your turn.'] },
+  6: { id: 'liman-6', text: ['Liman telsizi. Hızlı hatlar Tuzburnu ve Kırlangıç. Dayanıklılar Akfener ve Uzunkaya. Kalan ikisi dengeli. Yeni yılınız kutlu olsun.', 'Harbour radio. Fast lines: Tuzburnu and Kırlangıç. Sturdy: Akfener and Uzunkaya. The other two are balanced. Happy New Year.'] },
+  7: { id: 'liman-7', text: ['Liman telsizi. Hızlı hatlar Uzunkaya ve Demirhan. Dayanıklılar Tuzburnu ve Kırlangıç. Kalan ikisi dengeli. Körfezde sis var, yavaş gidin.', 'Harbour radio. Fast lines: Uzunkaya and Demirhan. Sturdy: Tuzburnu and Kırlangıç. The other two are balanced. There is fog in the bay, so go slowly.'] },
+  8: { id: 'liman-8', text: ['Liman telsizi. Hızlı hatlar Gökliman ve Uzunkaya. Dayanıklılar Tuzburnu ve Akfener. Kalan ikisi dengeli. Kısa konuşun, dinleyen var.', 'Harbour radio. Fast lines: Gökliman and Uzunkaya. Sturdy: Tuzburnu and Akfener. The other two are balanced. Keep it short, someone is listening.'] },
+  9: { id: 'liman-9', text: ['Liman telsizi. Hızlı hatlar Kırlangıç ve Demirhan. Dayanıklılar Akfener ve Gökliman. Kalan ikisi dengeli. Bu son duyurumuz. Yolunuz açık olsun.', 'Harbour radio. Fast lines: Kırlangıç and Demirhan. Sturdy: Akfener and Gökliman. The other two are balanced. This is our last announcement. Safe travels.'] },
+};

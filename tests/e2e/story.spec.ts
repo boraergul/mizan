@@ -69,7 +69,7 @@ for (const n of [1, 2]) {
     if (n === 2) {
       await expect(page.getByRole('banner')).toContainText('Seviye 65');
       await open(page, 'Arşiv');
-      await expect(page.getByRole('button', { name: /^İzle:/ })).toHaveCount(12);
+      await expect(page.getByRole('button', { name: /^İzle:/ })).toHaveCount(13);
       await open(page, 'Posta');
       await expect(page.getByRole('main')).toContainText('sözleşme');
     }

@@ -73,6 +73,10 @@ button:focus-visible { outline-offset: -4px; }
 .sky { justify-content: start; }
 .sky .next { margin-left: auto; }
 .track { min-width: 180px; }
+.harbour { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: start; width: min(470px, 40%); border-left: 3px solid var(--cold); }
+.harbour h2 { align-self: center; }
+.harbour button { grid-area: 1 / 2; padding: 2px 12px; }
+.trace.harbour p { grid-area: 2 / 1 / auto / -1; color: inherit; line-height: 1.35; }
 .trace > p:last-child { color: var(--quiet); }
 .trace-value { font: 700 clamp(32px, 4.6vh, 40px)/1.05 var(--sans); font-variant-numeric: tabular-nums; color: var(--neon); text-shadow: 0 0 22px rgb(125 240 238 / 0.5); }
 .warm .trace-value { color: var(--amber); text-shadow: 0 0 22px rgb(255 174 69 / 0.5); }

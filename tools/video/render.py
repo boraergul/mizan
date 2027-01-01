@@ -109,6 +109,41 @@ def board(a, b, aim_a, aim_b, focus=None, lens=30):
     return build
 
 
+def east(a, b, aim_a, aim_b, lights=False, lens=35):
+    """Doğu hattındaki dam. `lights`: şehrin ışıkları sırayla gelir, telsizin ışığı söner."""
+    def build():
+        e = sets.eastline()
+        cam = camera(lens, 1.0, 4.0)
+
+        def frame(t):
+            move(cam, a, b, aim_a, aim_b, t)
+            on = ease((t - 0.3) / 0.4) if lights else 0
+            for i, power in enumerate(e['city']):
+                power.default_value = 7 * ease((t - 0.3 - i * 0.024) / 0.05) if lights else 0
+            e['sky'].data.energy = 90 + 130 * on
+            # Ses gelirken telsizin ışığı yanıp söner; ışıklar gelince telsiz susar.
+            quiet = lights and t > 0.56
+            e['led'].default_value = 0 if quiet else 60 if int(t * 24) % 2 else 2
+            e['lcd'].default_value = 0.12 if lights and t > 0.6 else 1.5
+            e['lamp'].data.energy = 2.6 * (0.92 if int(t * 37) % 3 else 1)
+        return frame
+    return build
+
+
+def old(a, b, aim_a, aim_b, lens=35):
+    def build():
+        o = sets.oldcore()
+        cam = camera(lens)
+
+        def frame(t):
+            move(cam, a, b, aim_a, aim_b, t)
+            o['led'].default_value = 60 if int(t * 20) % 2 else 2
+            # Elfeneri rafları tarar.
+            o['beam'].location.x = -0.1 + 0.25 * math.sin(t * 5)
+        return frame
+    return build
+
+
 SCREEN = ((0.1, -0.35, 1.3), (-0.05, 0.1, 1.16), (-0.1, 1.1, 1.0), (-0.1, 1.15, 0.99))
 DEVICE = ((0.35, 0.05, 1.45), (0.47, 0.42, 1.12), (0.5, 0.8, 0.8), (0.5, 0.74, 0.8))
 # ad: (saniye, kare/sn, kurulum)
@@ -119,6 +154,9 @@ SHOTS = {
     'a6': (10, 2, room(*DEVICE, 0.5, 'wake', 40)),
     'i1': (10, 2, room((1.1, -0.2, 1.25), (0.85, 0.15, 1.1), (0.5, 0.75, 0.8), (0.5, 0.74, 0.8), 0.75, 'blank', 45)),
     'i2': (15, 2, room((0.44, 0.35, 1.18), (0.48, 0.55, 1.0), (0.5, 0.74, 0.8), (0.5, 0.74, 0.8), 0.3, 'blank', 45)),
+    'n1': (12, 2, east((1.0, -0.75, 1.5), (0.5, -0.12, 1.12), (-0.25, 1.4, 0.85), (0.1, 0.9, 0.84))),
+    'n2': (9, 2, old((0.55, -0.5, 1.75), (0.3, 0.7, 1.6), (0, 3.2, 1.3), (0.05, 3.2, 1.35))),
+    'n3': (13, 2, east((0.3, 0.0, 0.98), (0.34, -0.3, 1.16), (0.12, 0.86, 0.87), (0.12, 1.1, 0.93), True)),
     'd3': (12, 2, room(*SCREEN, 1.1)),
     's1': (14, 2, core((0.5, -3.6, 1.5), (-0.3, 1.5, 1.45), (0, 12, 1.2), (0, 14, 1.2), 'empty')),
     's2': (16, 2, room((-0.6, -0.3, 1.35), (-0.25, 0.1, 1.2), (-0.1, 1.1, 1.0), (-0.1, 1.15, 0.99), 1.15)),

@@ -6,7 +6,7 @@ Gerekenler: Python 3.13, `pip install bpy numpy scipy opencv-python-headless Ope
 
 ```sh
 # 1. Oda, ağ merkezi ve çekirdek kareleri. Var olan kare yeniden çizilmez.
-python tools/video/render.py /tmp/kare a2 a3 a5 a6 i1 i2 d3 s1 s2 e2 b1 b2 b3 f1 g1 g2 g4 h1 h2 t1 t2
+python tools/video/render.py /tmp/kare a2 a3 a5 a6 n1 n2 n3 i1 i2 d3 s1 s2 e2 b1 b2 b3 f1 g1 g2 g4 h1 h2 t1 t2
 python tools/video/render.py /tmp/onizleme a2 --kare 0.6   # çekimin %60'ındaki tek kare
 python tools/video/depth.py /tmp/derinlik                  # 24 kare/sn uzaklık haritası: ara kareler ve ekran yazıları buna oturur
 
@@ -15,7 +15,7 @@ python tools/city/signs.py
 python tools/city/film.py /tmp/kare                        # a1 a4 d1 d2 e1 f2 f3 f4 g3 ve pencerelerden görünen şehir
 
 # 3. Kurgu, müzik ve kodlama
-python tools/video/compose.py /tmp/kare /tmp/derinlik public/video acilis imza dun satilik emir bekci finalsehir finaldeniz kapi teklif
+python tools/video/compose.py /tmp/kare /tmp/derinlik public/video acilis songece imza dun satilik emir bekci finalsehir finaldeniz kapi teklif
 
 # 3b. 6, 7 ve 8. bölümlerin videoları: oyunun makine sahneleri, tarayıcıda çizilir (video başına birkaç dakika)
 node tools/machine/film.mjs public/video merkez
@@ -23,7 +23,7 @@ node tools/machine/film.mjs public/video omurga
 node tools/machine/film.mjs public/video ayna
 node tools/machine/film.mjs /tmp/onizleme ayna --kare 6,14   # yalnız bu saniyeler
 
-# 4. Konuşmalar ve radyo anonsları: yazılar src/story/videos.ts ve src/story/radio.ts dosyalarından gelir
+# 4. Konuşmalar, radyo anonsları ve liman telsizi: yazılar src/story/videos.ts ve src/story/radio.ts dosyalarından gelir
 node tools/audio/lines.mjs > /tmp/metinler.json
 python tools/audio/voices.py /tmp/metinler.json public/voice <supertonic klasörü> <whisper klasörü>
 
@@ -39,7 +39,7 @@ python tools/audio/radio.py public/sound/radio son-vapur  # yalnız bu parça
 
 | Dosya | İşi |
 | --- | --- |
-| `video/sets.py` | Ağ merkezi, oda, çekirdek, eski merkezin kapısı ve kurul odası setleri |
+| `video/sets.py` | Ağ merkezi, oda, çekirdek, eski merkezin kapısı, kurul odası, doğu hattındaki dam ve Kesinti gecesi eski çekirdek |
 | `video/render.py` | Çekimler: süre, kare sayısı, kamera yolu, ışık değişimi |
 | `video/depth.py` | Kameranın her karedeki yeri, uzaklık haritası, ekranların köşeleri |
 | `video/screens.py` | Ekranlarda akan yazılar |

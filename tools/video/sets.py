@@ -405,3 +405,101 @@ def boardroom():
     rim = light('AREA', (0.8, 3.6, 2.6), (0.5, 0.68, 1), 150, 2.2, aim=(-0.4, 1.2, 0.9))
     rim.visible_glossy = False
     return {'lamp': lamp, 'rim': rim, 'who': who}
+
+
+def eastline():
+    """Doğu hattı: karanlık şehre bakan bir dam, açık hat dolabı, sandığın üstünde el telsizi ve fener. `city`: pencere öbekleri, sırayla yanar."""
+    rnd = random.Random(21)
+    shell = simple('metal', (0.05, 0.055, 0.065), 0.45, 0.6)
+    wood = simple('ahsap', (0.1, 0.055, 0.03), 0.6)
+    wet = simple('zemin', (0.03, 0.033, 0.04), 0.14)
+    box('dam', (0, 0.4, -0.1), (9, 4.4, 0.1), wet)
+    box('korkuluk', (0, 2.45, 0), (9, 0.16, 0.5), simple('beton', (0.055, 0.057, 0.065), 0.85), bevel=0.01)
+    box('korkulukust', (0, 2.45, 0.5), (9, 0.24, 0.05), shell, bevel=0.008)
+    # Hat dolabı: kapağı açık, içinde yanıp sönen birkaç ışık.
+    box('dolap', (-1.5, 1.5, 0), (0.95, 0.5, 1.65), shell, 0.35, bevel=0.01)
+    leds = led_set([AMBER, AMBER, (1, 0.12, 0.05)], 22)
+    face = bpy.data.objects.new('yuz', None)
+    bpy.context.collection.objects.link(face)
+    parts = [box('ic', (0, -0.253, 0.12), (0.82, 0.01, 1.42), leds['face'])]
+    for r in range(9):
+        parts.append(box('raf', (0, -0.262, 0.2 + r * 0.145), (0.76, 0.02, 0.1), shell, bevel=0.003))
+        for q in range(9):
+            if rnd.random() < 0.55:
+                parts.append(box('led', (-0.33 + q * 0.08, -0.276, 0.245 + r * 0.145), (0.014, 0.006, 0.014), rnd.choice(leds['lamps'])))
+    cables = [simple(f'kablo{i}', c, 0.5) for i, c in enumerate([(0.3, 0.12, 0.03), (0.04, 0.12, 0.2), (0.12, 0.12, 0.12)])]
+    for q in range(8):
+        parts.append(tube('kablo', (-0.3 + q * 0.085, -0.3, rnd.uniform(0.5, 1.1)), 0.008, rnd.uniform(0.3, 0.8), cables[q % 3], turn=(0, rnd.uniform(-0.3, 0.3), 0), sides=10))
+    for p in parts:
+        p.parent = face
+    face.location, face.rotation_euler[2] = (-1.5, 1.5, 0), 0.35
+    box('kapak', (-0.86, 1.42, 0.1), (0.04, 0.42, 1.45), shell, -0.75, bevel=0.006)
+    box('sandik', (0.15, 0.95, 0), (0.95, 0.6, 0.72), wood, 0.05, bevel=0.01)
+    for z in (0.18, 0.42, 0.62):
+        box('cita', (0.15, 0.64, z), (0.95, 0.02, 0.05), shell, 0.05)
+    led = walkie((0.12, 0.84, 0.72), 0.16)
+    lcd = bpy.data.materials['tlcd'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+    mug((0.42, 0.9, 0.72), (0.08, 0.2, 0.35))
+    # Fener: cam gövde ve içindeki sıcak ışık.
+    tube('fenerdip', (-0.2, 1.0, 0.745), 0.055, 0.05, shell)
+    tube('fener', (-0.2, 1.0, 0.82), 0.032, 0.1, simple('alev', (0, 0, 0), glow=(1, 0.5, 0.16), power=7))
+    tube('fenerust', (-0.2, 1.0, 0.895), 0.058, 0.04, shell, 0.03)
+    for a in range(4):
+        tube('tel', (-0.2 + math.cos(a * 1.57 + 0.4) * 0.05, 1.0 + math.sin(a * 1.57 + 0.4) * 0.05, 0.82), 0.003, 0.12, shell, sides=8)
+    lamp = light('AREA', (-0.25, 0.62, 1.12), (1, 0.55, 0.22), 2.6, 0.16, aim=(0.12, 0.86, 0.82))
+    sky = light('AREA', (2.4, 3.2, 3.6), (0.35, 0.5, 1), 90, 2.4, aim=(0, 1, 0.6))
+    light('AREA', (1.3, 1.9, 1.5), (0.5, 0.68, 1), 7, 0.5, aim=(0.12, 0.84, 0.85))
+    # Karanlık şehir: her pencere bir öbeğe bağlıdır, öbekler videonun sonunda sırayla yanar.
+    dark = simple('uzak', (0.012, 0.016, 0.03), 0.8, glow=(0.016, 0.026, 0.065), power=0.5)
+    city = []
+    groups = []
+    for i in range(14):
+        m = simple(f'sehir{i}', (0, 0, 0), glow=[(1, 0.55, 0.2), (1, 0.72, 0.4), COLD, (1, 0.62, 0.3)][i % 4], power=0)
+        groups.append(m)
+        city.append(m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'])
+    glass = [[] for _ in groups]
+    for i in range(110):
+        y = rnd.uniform(20, 70)
+        x = rnd.uniform(-0.75, 0.75) * y
+        w, top = rnd.uniform(2, 4.5), rnd.uniform(-6, 0.5) + y * 0.1 * rnd.random()
+        box('bina', (x, y, -22), (w, 2, 22 + top), dark)
+        # Işık mahalle mahalle gelir: soldan sağa, komşu binalar yakın anlarda yanar.
+        group = min(13, max(0, int((x / y + 0.75) / 1.5 * 14 + rnd.uniform(-1.2, 1.2))))
+        lit = rnd.uniform(0.25, 0.7)
+        for r in range(int((top + 10) / 0.55)):
+            for q in range(int((w - 0.3) / 0.36)):
+                if rnd.random() < lit:
+                    glass[group].append((x - w / 2 + 0.3 + q * 0.36, y - 1.02, top - 0.6 - r * 0.55))
+    for m, spots in zip(groups, glass):
+        # Bir öbeğin bütün pencereleri tek nesnedir.
+        me = bpy.data.meshes.new('pencere')
+        me.from_pydata([(x + a, y, z + b) for x, y, z in spots for a, b in ((-0.09, 0), (0.09, 0), (0.09, 0.26), (-0.09, 0.26))], [],
+                       [tuple(range(k * 4, k * 4 + 4)) for k in range(len(spots))])
+        me.materials.append(m)
+        bpy.context.collection.objects.link(bpy.data.objects.new('pencere', me))
+    return {'led': led.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], 'lcd': lcd, 'city': city, 'lamp': lamp, 'sky': sky}
+
+
+def oldcore():
+    """Kesinti gecesi eski çekirdek: yarısı sönük iki kabin sırası, aralarında elinde telsizle sırtı dönük biri."""
+    rnd = random.Random(17)
+    shell = simple('metal', (0.05, 0.05, 0.055), 0.4, 0.6)
+    coat = simple('siluet', (0.03, 0.028, 0.03), 0.85)
+    leds = led_set([AMBER, AMBER, (1, 0.12, 0.05)], 26)
+    off = {'face': leds['face'], 'lamps': [simple('sonuk', (0.03, 0.02, 0.015), 0.5)]}
+    box('zemin', (0, 3, -0.1), (8, 14, 0.1), simple('zemin', (0.045, 0.042, 0.045), 0.2))
+    box('tavan', (0, 3, 2.9), (8, 14, 0.1), simple('tavan', (0.03, 0.03, 0.033), 0.9))
+    box('duvar', (0, 7.4, 0), (8, 0.2, 3), simple('duvar', (0.05, 0.05, 0.058), 0.8))
+    for k in range(10):
+        for s in (-1, 1):
+            rack((s * 1.35, -0.8 + k * 0.8, 0), s * -math.pi / 2, None, rnd, shell, leds if rnd.random() < 0.6 else off)
+    for k in range(5):
+        tube('kablo', (-0.6 + k * 0.3, 3 + k * 0.2, 2.82), 0.02, 9, simple('boru', (0.02, 0.02, 0.022), 0.6), turn=(math.pi / 2, 0, 0), sides=10)
+    who = figure((0.05, 3.1, 0), 0.0, coat, [(0.2, 3.22, 1.56), (-0.26, 3.16, 0.84)], hood=False)
+    led = walkie((0.215, 3.2, 1.47), 0.5)
+    # Elfeneri arka duvarı aydınlatır, siluet onun önünde okunur.
+    torch = light('AREA', (-0.2, 4.6, 1.5), (1, 0.66, 0.34), 6, 0.5, aim=(0.05, 3.1, 1.4))
+    beam = light('AREA', (-0.1, 3.9, 1.5), (1, 0.72, 0.42), 110, 0.2, aim=(0.1, 7.2, 1.3))
+    torch.data.spread = 1.0
+    light('AREA', (0.9, 0.4, 2.6), (0.35, 0.5, 1), 22, 1.2, aim=(0.1, 3.1, 1.2))
+    return {'who': who, 'led': led.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], 'torch': torch, 'beam': beam}

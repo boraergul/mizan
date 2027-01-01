@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.23.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["İlk işinden sonra yeni bir video var: Kesinti’nin son gecesi ve Deniz’in telsizi.", "There is a new video after your first job: the last night of the Outage, and Deniz on the radio."],
+      ["Liman telsizi 3. bölümden sonra her bölümün başında proxy’lerin yeni türlerini okuyor.", "From chapter 3 on, Harbour radio reads out the new proxy types at the start of each chapter."],
+      ["Yanlış dosyanın, yanan proxy’nin ve kaybolan özel proxy’nin artık kendi sesi var.", "A wrong file, a burned proxy and a lost private proxy now each have their own sound."]
+    ]
+  },
+  {
     "version": "0.22.0",
     "date": "2027-01-01",
     "notes": [

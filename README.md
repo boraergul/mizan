@@ -14,8 +14,8 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 - İç katmanları ve dosyaları her görevde başka sırada gelen hedefler; yanlış araç ve yanlış dosya iz bırakır
 - 15 hikâye seçimi, üç topluluk, iki final, üç zorluk; haberler verilen kararları anar
 - Neon cam arabirimi: arkada iz arttıkça soğuk ışığa dönen yağmurlu şehir
-- On üç video ve dokuz bölüm açılışı, Türkçe ve İngilizce konuşmalar
-- Üç istasyon ve 11 parçalı radyo, ayrıntılı ses ayarları
+- On dört video ve dokuz bölüm açılışı, Türkçe ve İngilizce konuşmalar
+- Üç istasyon ve 11 parçalı radyo, bölüm başlarında liman telsizi, ayrıntılı ses ayarları
 
 Oyna: https://boraergul.github.io/mizan/ (`main`’e her birleşmede kendiliğinden güncellenir)
 
@@ -49,7 +49,7 @@ npm run dev
 | `src/story/factions.ts` | Topluluk görevleri |
 | `src/story/news.ts`, `endings.ts`, `videos.ts` | Haberler, son sözler, videoların altyazıları |
 | `src/story/people.ts` | Kişiler ekranının kartları ve hangi görevden sonra değiştikleri |
-| `src/story/radio.ts` | Radyo istasyonları, parçalar ve anonslar |
+| `src/story/radio.ts` | Radyo istasyonları, parçalar, anonslar ve liman telsizi |
 | `src/data/hardware.json` | Dört kasa; her birinin anakart, işlemci, bellek, ethernet ve fiber seviyeleri, fiyatları. Kartlardaki etki satırı `src/core/effects.ts` içinde hesaplanır, gerekçeler sözlüklerdeki `why.*` ve `apps.why.*` anahtarlarındadır |
 | `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
 | `src/data/orders.json` | Pazardaki özel siparişler |

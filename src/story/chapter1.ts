@@ -19,7 +19,7 @@ export const chapter1 = [
       ['yedek-13-kasim.csv', 10, ['tarih: 13 Kas 21:40\nkayıt: 212\ntoplam borç: 18.965\nson satır: D., bir kalem', 'date: 13 Nov 21:40\nrecords: 212\ntotal owed: 18,965\nlast row: D., one pen']],
       ['yedek-14-kasim.csv', 10, ['tarih: 14 Kas 03:15\nkayıt: 212\ntoplam borç: 0', 'date: 14 Nov 03:15\nrecords: 212\ntotal owed: 0']],
     ],
-    goal: 'yedek-13-kasim.csv', clue: 'notlar.txt',
+    goal: 'yedek-13-kasim.csv', clue: 'notlar.txt', video: 'songece',
   }),
   job({
     id: 'okul', chapter: 1, host: 'korfez-lisesi', address: '203.0.113.31', at: [82, 50], limit: 45, layers: [1, 1],

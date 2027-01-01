@@ -39,6 +39,8 @@ test('fareyle: işi al, bellekte yer aç, yedeği indir, çık', async ({ page }
   await press(page, 'cikis');
   await expect(page.getByRole('dialog')).toContainText('Görev tamam');
   await press(page, 'Raporu kapat');
+  await expect(page.getByRole('dialog', { name: 'Video: Son gece' })).toBeVisible();
+  await press(page, 'Geç');
   await expect(page.getByTestId('credits')).toHaveText('300 ₵');
 });
 
@@ -82,6 +84,21 @@ test('bölüm açılışı, önceki bölümün videosundan sonra bir kez görün
   await press(page, /^Devam et/);
   await press(page, 'Oturumu aç');
   await expect(page.getByLabel('Komut satırı')).toBeVisible();
+});
+
+test('3. bölüm başında liman telsizi proxy türlerini okur, kapatılınca susar', async ({ page }) => {
+  await resume(page, { completed: missions.filter((m) => m.chapter < 3).map((m) => m.id), scene: 'dun' });
+  await press(page, 'Geç');
+  await startChapter(page);
+  const radio = page.getByRole('region', { name: 'Liman telsizi' });
+  await expect(radio).toContainText('Hızlı hatlar Tuzburnu ve Gökliman');
+  await radio.getByRole('button', { name: 'Kapat' }).click();
+  await expect(radio).toBeHidden();
+  await page.reload();
+  await press(page, /^Devam et/);
+  await press(page, 'Oturumu aç');
+  await expect(page.getByLabel('Komut satırı')).toBeVisible();
+  await expect(radio).toBeHidden();
 });
 
 test('seçim yapılmadan pencere kapanmaz, sayfa yenilenince yine sorulur', async ({ page }) => {

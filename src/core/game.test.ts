@@ -50,7 +50,7 @@ describe('görev akışı', () => {
     expect(state.report).toBeNull();
   });
   it('tekrar oynanan iş ödülün %20 sini verir, yakalanınca ceza yoktur', () => {
-    const done = play([...win, { type: 'closeReport' }]).state;
+    const done = play([...win, { type: 'closeReport' }, { type: 'sceneDone' }]).state;
     expect(play(win, done).state.credits).toBe(320);
     expect(play([...inside, tick(1000)], done).state.credits).toBe(300);
   });

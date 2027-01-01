@@ -5,6 +5,7 @@ import { factionIds } from '../core/content';
 import { saveProblem, serialize } from '../core/save';
 import { soarTotal, traceOf } from '../core/session';
 import { translate } from '../i18n';
+import { harbour } from '../story/radio';
 import { AppsView } from './AppsView';
 import { Archive } from './Archive';
 import { Bay } from './Bay';
@@ -12,6 +13,7 @@ import { ChapterCard } from './ChapterCard';
 import { City } from './City';
 import { GameContext } from './context';
 import { Epilogue } from './Epilogue';
+import { Harbour } from './Harbour';
 import { Login } from './Login';
 import { MachineView } from './MachineView';
 import { MapView } from './MapView';
@@ -59,7 +61,13 @@ export function App() {
   const [opened, setOpened] = useState(0);
   const chapter = chapterNow(game);
   const card = phase === 'game' && !video && !epilogue && !game.report && !game.asking && chapter > opened;
-  useSound(video ? 'video' : phase === 'intro' ? 'video' : phase, game, settings);
+  // Liman telsizinin okuduğu bölüm; kart kapanınca başlar, araya giren her ekran onu susturur.
+  const [harbourAt, setHarbour] = useState<number | null>(null);
+  const talking = harbourAt !== null && phase === 'game' && !video && !card && !game.session;
+  useSound(video ? 'video' : phase === 'intro' ? 'video' : phase, game, settings, talking);
+  useEffect(() => {
+    if (!talking) setHarbour(null);
+  }, [talking]);
 
   const t = useCallback((key: string, params?: Record<string, Param>) => translate(locale, key, params), [locale]);
   const submit = useCallback((text: string) => dispatch({ type: 'submit', text, locale }), [locale]);
@@ -159,7 +167,10 @@ export function App() {
         />
       )}
       {epilogue && <Epilogue onDone={() => act({ type: 'sceneDone' })} />}
-      {card && <ChapterCard key={chapter} chapter={chapter} onDone={() => setOpened(chapter)} />}
+      {card && <ChapterCard key={chapter} chapter={chapter} onDone={() => {
+        setOpened(chapter);
+        if (harbour[chapter]) setHarbour(chapter);
+      }} />}
       {phase === 'game' && !video && !epilogue && !card && (
       <>
       <City share={share} connected={session !== null} />
@@ -219,6 +230,7 @@ export function App() {
               <p>{t('target.track', { alarm: session.alarmAt })}</p>
             </section>
           )}
+          {talking && <Harbour key={harbourAt} chapter={harbourAt} onDone={() => setHarbour(null)} />}
           <p className="next" role="status">
             <span>{t('next.label')}</span>
             <strong>{t(game.paused ? 'ui.paused' : `next.${nextStep(game)}`)}</strong>
