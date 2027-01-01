@@ -54,6 +54,7 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 | --- | --- | --- | --- |
 | 1 | Güvenlik duvarı, kimlik | Sırayla geçilen katmanlar | Tünel, Kırıcı |
 | 3 | Kayıt | Katman | Temizleyici |
+| 6 | Karışık katmanlar | İçteki katmanların sırası hedefe göre değişir, uymayan uygulama 4 iz | Taramayı ve Hedef listesini okumak |
 | 6 | EDR | Uzun çalışan uygulamayı kapatır, 5 iz ekler | Kılıf ya da hızlı işlemci |
 | 8 | Takip | İz eşiğinde başlar, proxy zincirini geriye izler | Zincir, Gözcü |
 | 10 | Honeypot | Dokunana 20 iz | Belgeleri okumak, Dedektör |
@@ -108,7 +109,9 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Yağmur kapalı başlar.** Oyuncu radyonun yanındaki düğmeyle açar. Eski ayarda %100’de duran yağmur bir kez kapatılır (`revision`, `src/ui/settings.ts`).
 - **Pencereden yapılan iş o pencerede biter.** Pazarda geliştirilen uygulamanın fiyatı, sonucu ve siparişe etkisi Pazar’da yazar. Neden yazılamadığını `developProblem` söyler; kural da aynı fonksiyonu kullanır.
 - **Ses ayarları ayrı kanallardır.** Genel ses, radyo (%60), müzik, video konuşmaları, yağmur ve efektler ayrı ayarlanır (`src/ui/SoundPanel.tsx`); 11 parçadan istenen seçilir. Bağlantı sürerken pencere açılınca oyun duraklar.
-- **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
+- **Katmanlar dıştan içe geçilir.** Güvenlik duvarı hep dıştadır, çünkü Tünel bağlantıyı açık tutar. İçteki katmanların sırası 2. bölümden sonra görev kimliğinden üretilen sabit bir karışımdır (`src/core/order.ts`); seviye ve kapı sayısı katmanla birlikte taşınır, çünkü metinler “kayıt katmanında altı kapı” diye anlatır.
+- **Yanlış uygulama 4 iz bırakır** ve doğrusunun adı söylenmez. 1. bölümde bedeli yoktur, adı da söylenir. Yanlış kararların izi Hikâye zorluğunda yarısıdır (`penaltyOf`).
+- **Hızlı düğmeler sıradaki uygulamayı ele vermez.** 2. bölümden sonra kurulu bütün geçiş uygulamaları sabit sırada durur.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
 - **Haberler seçimleri anar.** `src/story/news.ts` içindeki `when: [görev, seçenek]` alanı olan haber yalnız o kararı veren oyuncuya çıkar. Finalden sonra da iki haber gelir, hangi final seçildiyse onunkiler.
 - **Hikâye 13 Kasım ile 28 Ocak arasında geçer.** 2. bölüm 28 Aralık'ta biter, son bakım gecesi 28 Ocak'tır (ayın son perşembesi). Yeni bir tarih yazılırken bu sıraya bakılır.

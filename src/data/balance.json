@@ -18,6 +18,8 @@
   "siemTrace": 8,
   "wafTrace": 6,
   "hopTrace": 10,
+  "wrongAppTrace": 4,
+  "storyPenalty": 0.5,
   "soarSeconds": 15,
   "stallSeconds": 45,
   "bekciNoise": 1.5,

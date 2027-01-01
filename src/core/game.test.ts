@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { doneBefore, perfect, play, rich, tick, topMachine } from './testkit';
+import { contract } from './contracts';
+import { doneBefore, everyJob, perfect, play, rich, tick, topMachine } from './testkit';
 import { appDef, appDefs, balance, cases, missions, proxies } from './content';
 import { newGame, nextStep, openMissions, ramFree, reduce, type Action, type GameState } from './game';
 import { traceOf } from './session';
@@ -93,12 +94,46 @@ describe('uygulamalar ve bellek', () => {
     const { state } = play([...inside.slice(0, -1), { type: 'kill', app: 'kirici' }, tick(20)]);
     expect(state.session).toMatchObject({ passed: 1, task: null });
   });
-  it('yanlış uygulamada doğrusunun adını söyler', () => {
+  it('1. bölümde yanlış uygulama iz bırakmaz, doğrusunun adı söylenir', () => {
     const step = reduce(play(connect).state, { type: 'run', app: 'kirici' });
     expect(step.events[0]).toMatchObject({
       key: 'error.wrongApp',
       params: { app: { key: 'app.tunel' }, layer: { key: 'layer.duvar' } },
     });
+    expect(step.state.session?.trace).toEqual({});
+  });
+});
+
+describe('araç sırası', () => {
+  const inner = (m: { layers: { type: string }[] }) => m.layers.slice(1).map((l) => l.type).join(' ');
+  const late = everyJob.filter((m) => m.chapter > 1);
+  it('güvenlik duvarı hep dıştadır, içerideki katmanlar görevden göreve karışır', () => {
+    for (const m of everyJob) expect(m.layers[0]!.type, m.id).toBe('duvar');
+    for (const m of everyJob.filter((m) => m.chapter === 1)) expect('kimlik kayit'.startsWith(inner(m)), m.id).toBe(true);
+    expect(new Set(late.map(inner)).size).toBeGreaterThanOrEqual(15);
+    const most = Math.max(...late.map((m) => late.filter((o) => inner(o) === inner(m)).length));
+    expect(most / late.length).toBeLessThan(0.2);
+    const contracts = Array.from({ length: 60 }, (_, i) => inner(contract(i + 1, 6, false)));
+    expect(new Set(contracts).size).toBeGreaterThanOrEqual(15);
+  });
+  const wrong = (mode: GameState['mode']) => {
+    const start: Action[] = [{ type: 'accept', mission: 'nakliye' }, { type: 'scan' }, { type: 'connect' }];
+    return play([...start, { type: 'run', app: 'kirici' }], rich({ mode, completed: doneBefore('nakliye'), running: [] }));
+  };
+  it('2. bölümden sonra yanlış uygulama 4 iz bırakır, Hikâye zorluğunda 2; doğrusunun adı söylenmez', () => {
+    const { state, keys } = wrong('operator');
+    expect(keys).toEqual(['event.wrongApp']);
+    expect(state.session).toMatchObject({ task: null, trace: { wrongApp: 4 } });
+    expect(state.running).toEqual([]);
+    expect(wrong('hikaye').state.session?.trace.wrongApp).toBe(2);
+    const step = reduce(state, { type: 'run', app: 'kirici' });
+    expect(JSON.stringify(step.events)).not.toContain('app.tunel');
+  });
+  it('yanlış uygulamayla sınıra ulaşan yakalanır ve tüyosunu alır', () => {
+    let { state } = wrong('operator');
+    while (!state.report) state = play([{ type: 'run', app: 'kirici' }, tick(0.1)], state).state;
+    expect(state.report).toMatchObject({ kind: 'trace' });
+    expect(state.report.hints[0]?.key).toBe('hint.wrongApp');
   });
 });
 
@@ -143,7 +178,7 @@ describe('yeni makineler', () => {
   it('Dağıtıcı kapıları bölüştürür; bellek yetmezse yettiği kadarıyla başlar', () => {
     const go = (over: Partial<GameState>) =>
       play([{ type: 'accept', mission: 'kamera' }, { type: 'scan' }, { type: 'connect' }], at(39, { apps: Object.fromEntries(appDefs.map((a) => [a.id, a.faction ? 0 : Math.min(6, a.versions.length)])) as GameState['apps'], running: ['dagitici'], ...over })).state;
-    const at4 = (s: GameState): GameState => ({ ...s, session: { ...s.session!, passed: 3 }, running: [...s.running, 'tunel'] });
+    const at4 = (s: GameState): GameState => ({ ...s, session: { ...s.session!, passed: s.session!.layers.findIndex((l) => l.type === 'sifre') }, running: [...s.running, 'tunel'] });
     const full = play([{ type: 'run', app: 'cozucu' }], at4(go({ machine: topMachine(3) })));
     expect(full.keys).toEqual(['event.started.cozucu', 'event.crew']);
     expect(full.state.session?.task).toMatchObject({ gates: 4 });
@@ -229,9 +264,9 @@ describe('zincir ve takip', () => {
     const { state, keys } = play(
       [
         { type: 'accept', mission: 'nakliye' }, { type: 'scan' }, { type: 'connect' },
-        { type: 'run', app: 'tunel' }, tick(10), { type: 'run', app: 'kirici' }, tick(9),
+        { type: 'run', app: 'tunel' }, tick(10), { type: 'run', app: 'temizleyici' }, tick(9),
       ],
-      ready({ completed: doneBefore('nakliye') }),
+      ready({ completed: doneBefore('nakliye'), apps: { ...newGame().apps, temizleyici: 1 } }),
     );
     expect(keys).toEqual(['event.edr']);
     expect(state.running).toEqual(['tunel']);

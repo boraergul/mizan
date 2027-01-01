@@ -244,6 +244,19 @@ test('yağmur kapalı başlar, radyonun yanındaki düğmeyle açılır ve ayar 
   await expect(rain).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('2. bölümde hızlı düğmeler sıradaki uygulamayı ele vermez, yanlış uygulama iz bırakır', async ({ page }) => {
+  await resume(page, { completed: doneBefore('nakliye'), apps: { ...newGame().apps, temizleyici: 1 } });
+  await accept(page);
+  await type(page, 'kapat radyo', 'tara', 'baglan', 'tunel');
+  await wait(page, 17);
+  const buttons = page.getByRole('group', { name: 'Hızlı komutlar' }).getByRole('button');
+  await expect(buttons).toContainText(['tunel', 'kirici', 'temizleyici', 'cikis']);
+  await press(page, 'kirici');
+  await expect(log(page)).toContainText('Kırıcı bu katmanı geçemedi ve 4 iz bıraktı. Sıradaki katman: Kayıt.');
+  await press(page, 'temizleyici');
+  await expect(log(page).getByRole('progressbar', { name: 'Temizleyici' })).toBeVisible();
+});
+
 test('pazarda geliştirince pazarda kalınır; fiyat, sonuç ve siparişin durumu yazar', async ({ page }) => {
   const order = orders.find((o) => o.chapter === 2)!;
   const [first, second] = order.needs;

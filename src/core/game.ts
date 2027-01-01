@@ -241,6 +241,9 @@ export const MARKET_CHAPTER = 2;
 export const orderOf = (state: GameState) => orders.find((o) => o.chapter === chapterNow(state) && !state.delivered.includes(o.chapter)) ?? null;
 export const orderReward = (chapter: number): number => Math.round(chapterData(chapter).baseReward * balance.orderRate);
 
+/** Yanlış kararların izi; Hikâye zorluğunda yarısı yazılır. */
+export const penaltyOf = (state: GameState, trace: number): number => trace * (state.mode === 'hikaye' ? balance.storyPenalty : 1);
+
 /** Bekçi'nin bu işte tanıyacağı uygulamalar. */
 export const knownApps = (state: GameState, mission: Mission | null): AppId[] =>
   mission?.bekci ? state.lastApps.filter((id) => !state.renewed.includes(id)) : [];
@@ -434,8 +437,13 @@ function run(state: GameState, app: AppId): Step {
     if (!layer) return fail('error.alreadyInside');
     if (atPivot(session)) return fail('error.jumpFirst');
     if (!passes.includes(layer.type)) {
-      // Doğru uygulama her zaman adıyla söylenir; oyuncu neden takıldığını tahmin etmez.
-      return fail('error.wrongApp', { layer: layerName(layer.type), app: appName(appFor(layer.type)) });
+      // Doğru uygulama yalnızca 1. bölümde adıyla söylenir; sonra katmanı okumayan iz bırakır.
+      if (currentMission(state)?.chapter === 1) return fail('error.wrongApp', { layer: layerName(layer.type), app: appName(appFor(layer.type)) });
+      const trace = penaltyOf(state, balance.wrongAppTrace);
+      return {
+        state: { ...state, session: addTrace(session, 'wrongApp', trace) },
+        events: [bad('event.wrongApp', { app: appName(app), layer: layerName(layer.type), trace })],
+      };
     }
   }
   const needs = appRam(app, level);

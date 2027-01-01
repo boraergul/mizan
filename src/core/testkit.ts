@@ -29,6 +29,8 @@ export const rich = (over: Partial<GameState> = {}): GameState => ({ ...newGame(
 export function doneBefore(missionId: string): string[] {
   return missions.slice(0, missions.findIndex((m) => m.id === missionId)).map((m) => m.id);
 }
+/** İşin katmanlarını sırasıyla geçen uygulamalar. */
+export const appsOf = (missionId: string): AppId[] => everyJob.find((m) => m.id === missionId)!.layers.map((l) => appFor(l.type));
 export const everyJob: Mission[] = [...missions, ...factionMissions];
 
 /**

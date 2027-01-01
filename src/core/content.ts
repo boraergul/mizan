@@ -34,6 +34,9 @@ const balanceSchema = z.object({
   siemTrace: z.number().positive(),
   wafTrace: z.number().positive(),
   hopTrace: z.number().positive(),
+  /** Katmana uymayan uygulamanın izi; 1. bölümde sayılmaz. Hikâye zorluğunda bu cezalar `storyPenalty` ile çarpılır. */
+  wrongAppTrace: z.number().positive(),
+  storyPenalty: share,
   /** SOAR'ın tüneli kesmesi için geçen süre; ikincisi Oyalayıcı açıkken. */
   soarSeconds: z.number().positive(),
   stallSeconds: z.number().positive(),

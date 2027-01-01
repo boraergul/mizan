@@ -5,7 +5,7 @@ export type Task =
   | { kind: 'pass'; app: AppId; /** Aynı anda geçilen kapı sayısı. */ gates: number; remaining: number; total: number }
   | { kind: 'download'; file: string; sizeMb: number; remaining: number; total: number };
 
-export type TraceSource = AppId | 'download' | 'time' | 'edr' | 'trap' | 'siem' | 'waf' | 'hop';
+export type TraceSource = AppId | 'download' | 'time' | 'edr' | 'trap' | 'siem' | 'waf' | 'hop' | 'wrongApp';
 
 /** Bağlantı boyunca değişmeyen değerler: hedeften, makineden ve proxy zincirinden gelir. */
 export type Setup = {

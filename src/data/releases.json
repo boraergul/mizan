@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.19.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Hedeflerin iç katmanları artık her görevde başka sırada. Hangi uygulamayı açacağını taramadan ve Hedef listesinden okuman gerekiyor.", "The inner layers of a target now come in a different order on every job. Read the scan and the Target list to know which app to run."],
+      ["2. bölümden sonra katmana uymayan uygulama 4 iz bırakıyor ve hızlı düğmeler sıradakini ele vermiyor. Hikâye zorluğunda bu iz yarıya iniyor.", "From chapter 2 on, an app that doesn’t match the layer leaves 4 trace, and the quick buttons no longer give away the next one. On Story difficulty the penalty is halved."]
+    ]
+  },
+  {
     "version": "0.18.0",
     "date": "2027-01-01",
     "notes": [
