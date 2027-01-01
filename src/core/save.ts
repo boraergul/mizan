@@ -4,6 +4,7 @@ import {
 } from './content';
 import { leastRam, newMachine, nextPart, ramTotal } from './rules';
 import { newGame, withGifts, type GameState } from './game';
+import { proxyKinds, slots } from './proxies';
 import { gameVersion, isNewer } from './version';
 
 const VERSION = 3;
@@ -15,6 +16,10 @@ const common = {
   apps: z.record(z.string(), z.number().int().min(0)),
   running: z.array(z.string()),
   route: z.array(z.string()),
+  /** 0.22.0'dan önceki kayıtlarda yoktur. */
+  tired: z.array(z.string()).default([]),
+  burned: z.string().nullable().default(null),
+  bought: z.partialRecord(z.enum(slots.map((s) => s.id)), z.enum(proxyKinds)).default({}),
   clock: z.number().min(0),
   firstInsideAt: z.number().nullable(),
   attempts: count,
@@ -57,6 +62,9 @@ export function serialize(s: GameState): string {
     apps: s.apps,
     running: s.running.filter((id) => appDefs.some((a) => a.id === id && a.passes.length === 0)),
     route: s.route,
+    tired: s.tired,
+    burned: s.burned,
+    bought: s.bought,
     story: s.completed.filter((id) => missions.some((m) => m.id === id)).length,
     factionJobs: s.completed.filter((id) => factionMissions.some((m) => m.id === id)),
     contracts: s.contracts,
@@ -172,7 +180,10 @@ export function restore(text: string | null): GameState | null {
       apps,
       credits: data.credits,
       running: data.running.filter((id): id is AppId => isApp(id) && apps[id] > 0),
-      route: data.route.filter((id) => proxies.some((p) => p.id === id)).slice(0, balance.maxHops),
+      route: data.route.filter((id) => id !== data.burned && (proxies.some((p) => p.id === id) || id in data.bought)).slice(0, balance.maxHops),
+      tired: data.tired,
+      burned: data.burned,
+      bought: data.bought,
       completed: [...story, ...data.factionJobs.filter((id) => factionMissions.some((m) => m.id === id))],
       contracts: data.contracts,
       after: data.after,

@@ -26,6 +26,7 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
   if (session.caught === 'track') {
     if (!has('zincir')) add('chainWrite');
     else if (state.route.length < 3) add('chainLonger', { count: state.route.length });
+    else if (state.route.some((id) => state.tired.includes(id))) add('chainTired');
     use('gozcu', 'watcher');
   }
   if (session.caught === 'soar') {

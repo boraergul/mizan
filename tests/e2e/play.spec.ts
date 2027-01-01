@@ -289,6 +289,21 @@ test('pazarda geliştirince pazarda kalınır; fiyat, sonuç ve siparişin durum
   await expect(main).toContainText('Bakiyen yetmiyor');
 });
 
+test('yorgun ve kapalı proxy haritada yazar; Pazar’dan alınan haritaya gelir ve rotaya girer', async ({ page }) => {
+  await resume(page, { credits: 300, completed: doneBefore('carsi'), apps: { ...newGame().apps, zincir: 1, temizleyici: 1 }, tired: ['akfener'], burned: 'gokliman' });
+  await accept(page);
+  await open(page, 'Harita');
+  await expect(page.getByRole('button', { name: 'Akfener zincire ekle' })).toContainText('yorgun');
+  await expect(page.getByRole('button', { name: 'Gökliman zincire ekle' })).toBeDisabled();
+  await open(page, 'Pazar');
+  await press(page, 'Dayanıklı proxy al: 45 ₵');
+  await expect(page.getByTestId('credits')).toHaveText('255 ₵');
+  await expect(page.getByRole('status').filter({ hasText: 'Özel 1' })).toContainText('Dayanıklı');
+  await open(page, 'Harita');
+  await press(page, 'Özel 1 zincire ekle');
+  await expect(page.getByRole('main')).toContainText('Takip süresi: 36 sn');
+});
+
 test('ses, müzik ve videolar sürümlü adresle istenir, eskisi önbellekten çalınmaz', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => {

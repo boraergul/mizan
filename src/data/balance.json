@@ -11,8 +11,13 @@
   "edrTrace": 5,
   "trapTrace": 20,
   "homeTrackSeconds": 10,
-  "hopSpeed": 0.85,
-  "maxHops": 5,
+  "maxHops": 4,
+  "proxyKinds": {
+    "hizli": { "seconds": 12, "speed": 0.95, "price": 0.1 },
+    "dengeli": { "seconds": 18, "speed": 0.85, "price": 0.15 },
+    "dayanikli": { "seconds": 26, "speed": 0.75, "price": 0.25 }
+  },
+  "tiredRate": 0.5,
   "startingCredits": 200,
   "systemRamMb": 600,
   "siemTrace": 8,

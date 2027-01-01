@@ -76,6 +76,7 @@ export function Report() {
               </ul>
             </>
           )}
+          {report && !answered && report.notes.map((n) => <p key={n.key + JSON.stringify(n.params)}>{t(n.key, n.params)}</p>)}
           {report && report.hints.length > 0 && (
             <div className="hints">
               <h3>{t('hint.title')}</h3>

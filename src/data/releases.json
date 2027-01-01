@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.22.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Proxy’ler artık üç türlü: hızlı, dengeli ve dayanıklı. Türler her bölümde değişiyor, Körfez haberleri yeni dağılımı yazıyor.", "Proxies now come in three types: fast, balanced and sturdy. The types change every chapter, and the Bay news reports the new layout."],
+      ["Her yeni işte rotanı yeniden kuruyorsun. Son işte kullandığın proxy’ler yorgun oluyor ve takibi yarı süre oyalıyor. Takibin ulaştığı proxy bir iş boyunca kapanıyor. Zincire en çok dört proxy giriyor.", "You build a new route for every job. Proxies you used last time are tired and hold tracking off for half as long. A proxy that tracking reaches closes for one job. A chain holds up to four proxies."],
+      ["Pazar’dan özel proxy alabilirsin. Yorulmaz, ama takip ulaşırsa kaybolur.", "You can buy private proxies in the Market. They never tire, but you lose them if tracking reaches them."]
+    ]
+  },
+  {
     "version": "0.21.0",
     "date": "2027-01-01",
     "notes": [

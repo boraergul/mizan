@@ -212,11 +212,16 @@ button:focus-visible { outline-offset: -4px; }
   position: absolute; transform: translate(-50%, -50%); min-height: 34px; padding: 4px 10px;
   border: 1px solid var(--line); clip-path: var(--cut); background: var(--cuts) #0a222c; white-space: nowrap;
 }
+.place small { display: block; }
+.place.tired small { color: var(--amber); }
+.place.burned small { color: var(--danger); }
+.place.bought { border-color: var(--neon); }
 .place b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 4px; border-radius: 50%; background: var(--amber); color: #1d1302; font-size: 14px; }
 .place[aria-pressed='true'] { border-color: var(--amber); }
 .place:disabled:not([aria-pressed='true']) { opacity: 1; color: var(--quiet); border-style: dashed; }
 .place[aria-pressed='true']:disabled { opacity: 1; }
 .home { background: var(--amber); border-color: var(--amber); color: #1d1302; font-weight: 600; }
+button.place { z-index: 1; }
 .target { background: var(--cold); border-color: var(--cold); color: var(--night); font-weight: 600; }
 .map-foot { display: grid; gap: 4px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
 .map-foot .mono { display: flex; flex-wrap: wrap; gap: 4px 24px; color: var(--amber); }

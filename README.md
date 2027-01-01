@@ -10,6 +10,7 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 - 20 uygulama, araç pazarı ve siparişler
 - Her parçanın ve yazılımın kartında ne işe yaradığı, neden gerektiği ve yükseltince ne değiştiği
 - Arşiv’de, hikâye ilerledikçe güncellenen Kişiler ekranı; postada gönderenin adına basınca kartı açılır
+- Her işte yeniden kurulan proxy rotası: türler bölümden bölüme değişir, kullanılan yorulur, takibin ulaştığı kapanır, Pazar’dan özel proxy alınır
 - İç katmanları ve dosyaları her görevde başka sırada gelen hedefler; yanlış araç ve yanlış dosya iz bırakır
 - 15 hikâye seçimi, üç topluluk, iki final, üç zorluk; haberler verilen kararları anar
 - Neon cam arabirimi: arkada iz arttıkça soğuk ışığa dönen yağmurlu şehir
@@ -52,7 +53,7 @@ npm run dev
 | `src/data/hardware.json` | Dört kasa; her birinin anakart, işlemci, bellek, ethernet ve fiber seviyeleri, fiyatları. Kartlardaki etki satırı `src/core/effects.ts` içinde hesaplanır, gerekçeler sözlüklerdeki `why.*` ve `apps.why.*` anahtarlarındadır |
 | `src/data/apps.json` | Uygulamalar, sürümleri, bellek kullanımları |
 | `src/data/orders.json` | Pazardaki özel siparişler |
-| `src/data/proxies.json` | Haritadaki proxy sunucuları ve takibi oyalama süreleri |
+| `src/data/proxies.json` | Haritadaki proxy sunucuları ve yerleri; türleri `balance.json` içindedir |
 | `src/data/releases.json` | Sürümler ve oyuncuya görünen yenilikler, iki dilde |
 | `src/data/balance.json` | Diğer denge sayıları |
 

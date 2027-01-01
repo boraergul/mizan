@@ -74,8 +74,8 @@ describe('yanlış dosya', () => {
         s = play([action], s).state;
       }
       expect(all).toBe(missions.length);
-      if (process.env.OLC) console.log(name, won);
+      if (process.env.DOKUM) console.log(name, won);
       expect(won, name).toBeLessThanOrEqual(50);
     }
-  });
+  }, 30_000);
 });

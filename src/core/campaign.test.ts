@@ -143,7 +143,7 @@ it('video oynarken oyun durur', () => {
 });
 
 it('SOAR kesintisi kendi tüyosunu verir', () => {
-  const s = play([...go('soarplan'), tick(3000)], at('soarplan', { running: [] , route: ['akfener', 'uzunkaya', 'tuzburnu', 'gokliman'] })).state;
+  const s = play([{ type: 'accept', mission: 'soarplan' }, ...['akfener', 'uzunkaya', 'tuzburnu', 'gokliman'].map((proxy): Action => ({ type: 'toggleHop', proxy })), ...go('soarplan'), tick(3000)], at('soarplan', { running: [] })).state;
   expect(s.report?.kind).toBe('soar');
   expect(s.report?.hints[0]?.key).toBe('hint.soar');
   expect(currentMission(s)?.id).toBe('soarplan');

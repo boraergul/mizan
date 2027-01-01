@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import type { AppId } from '../core/content';
-import { MARKET_CHAPTER, chapterNow, developProblem, orderOf, orderReward, saleOf, toolPower } from '../core/game';
+import { balance, type AppId } from '../core/content';
+import { MARKET_CHAPTER, buyProblem, chapterNow, developProblem, hopsOf, orderOf, orderReward, proxyPrice, saleOf, toolPower } from '../core/game';
+import { proxyKinds } from '../core/proxies';
 import { nextVersion } from '../core/rules';
 import { useGame } from './context';
 
@@ -11,6 +12,8 @@ export function Market() {
   const [written, setWritten] = useState<AppId | null>(null);
   if (chapterNow(game) < MARKET_CHAPTER) return <div className="page"><p className="quiet">{t('market.locked')}</p></div>;
 
+  const owned = hopsOf(game).filter((h) => h.bought);
+  const noProxy = buyProblem(game, 'hizli');
   const order = orderOf(game);
   const met = order?.needs.filter((n) => game.apps[n.app] >= n.version).length ?? 0;
   const ready = met === order?.needs.length;
@@ -50,6 +53,34 @@ export function Market() {
           {listing && fresh && <p className="ok">{t('market.fresh')}</p>}
           {!fresh && <p className="quiet">{t('market.stale')}</p>}
         </form>
+        <h3>{t('market.proxies')}</h3>
+        <p className="quiet">{t('market.proxyText')}</p>
+        <ul className="needs">
+          {proxyKinds.map((kind) => {
+            const problem = buyProblem(game, kind);
+            const { seconds, speed } = balance.proxyKinds[kind];
+            return (
+              <li key={kind}>
+                <strong>{t(`proxy.kind.${kind}`)}</strong>
+                <span className="quiet">{t('market.proxyEffect', { seconds, slower: (1 - speed).toLocaleString(locale, { style: 'percent' }) })}</span>
+                <button
+                  type="button"
+                  aria-label={t('market.proxyBuy', { kind: t(`proxy.kind.${kind}`), price: proxyPrice(game, kind) })}
+                  disabled={game.paused || problem !== null}
+                  onClick={() => act({ type: 'buyProxy', kind })}
+                >
+                  {t('market.buy', { price: proxyPrice(game, kind) })}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {owned.length > 0 && (
+          <p className="ok" role="status">
+            {t('market.proxyOwned', { list: owned.map((h) => t('market.proxyItem', { proxy: h.name, kind: t(`proxy.kind.${h.kind}`) })).join(', ') })}
+          </p>
+        )}
+        {noProxy && <p className="quiet">{t(noProxy.key, noProxy.params)}</p>}
       </section>
       <section>
         <h3>{t('market.order')}</h3>

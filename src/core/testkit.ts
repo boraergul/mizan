@@ -1,6 +1,7 @@
-import { appDefs, balance, cases, chapterOf, factionMissions, missions, partIds, proxies, type AppId, type FactionId, type Machine, type Mission } from './content';
-import { currentMission, isInvited, levelOf, newGame, openMissions, orderOf, reduce, type Action, type GameState } from './game';
+import { appDefs, balance, cases, chapterOf, factionMissions, missions, partIds, type AppId, type FactionId, type Machine, type Mission } from './content';
+import { currentMission, hopsOf, isInvited, levelOf, newGame, openMissions, orderOf, reduce, type Action, type GameState } from './game';
 import { appFor, nextPart, nextVersion, tooBig } from './rules';
+import type { Hop } from './proxies';
 import { atPivot, isInside, siemLeft } from './session';
 
 /** Testlerin ortak yardımcıları; oyunun kendisi kullanmaz. */
@@ -43,7 +44,8 @@ export function perfectFrom(from: GameState, missionId: string, reading = 45, lo
     log.push(...actions);
     state = play(actions, state).state;
   };
-  go({ type: 'accept', mission: missionId }, { type: 'scan' });
+  // İş kabul edilince rota boşalır; verilen rota yeniden kurulur.
+  go({ type: 'accept', mission: missionId }, ...from.route.filter(() => from.missionId !== missionId).map((proxy): Action => ({ type: 'toggleHop', proxy })), { type: 'scan' });
   const mission = openMissions(from).find((m) => m.id === missionId)!;
   if (mission.waf && state.apps.cevirici) go({ type: 'run', app: 'cevirici' }, { type: 'format', format: mission.waf });
   if (mission.bekci) go(...state.lastApps.slice(0, balance.renewals).map((app): Action => ({ type: 'renew', app })));
@@ -66,14 +68,23 @@ export const perfect = (missionId: string, over: Partial<GameState> = {}): GameS
 
 const helpers: readonly AppId[] = ['susturucu', 'gozcu', 'kilif', 'oyalayici', 'geciktirici', 'dagitici', 'cifthat', 'esleyici'];
 
-/** Açık uygulamaları ve zinciri istenen hâle getirir. */
-function setUp(from: GameState, running: readonly AppId[], hops: number): Action[] {
+/** Açık uygulamaları istenen hâle getirir; eski zincirin belleği de boşalır. */
+function setUp(from: GameState, running: readonly AppId[]): Action[] {
   return [
     ...from.route.map((proxy): Action => ({ type: 'toggleHop', proxy })),
     ...from.running.filter((id) => !running.includes(id)).map((app): Action => ({ type: 'kill', app })),
     ...running.filter((id) => !from.running.includes(id)).map((app): Action => ({ type: 'run', app })),
-    ...proxies.slice(0, hops).map((p): Action => ({ type: 'toggleHop', proxy: p.id })),
   ];
+}
+
+/** En uzun dayanan ve en az yavaşlatan rotalar. */
+function routes(from: GameState): string[][] {
+  const open = hopsOf(from).filter((h) => !h.burned);
+  const by = (score: (h: Hop) => number) => [...open].sort((a, b) => score(b) - score(a)).map((h) => h.id);
+  const long = by((h) => h.seconds);
+  const light = by((h) => h.seconds / -Math.log(h.speed));
+  const all = [4, 3, 2, 1].flatMap((n) => [long.slice(0, n), light.slice(0, n)]);
+  return all.filter((route, i) => all.findIndex((r) => r.join() === route.join()) === i);
 }
 
 /** Eldeki donanımla işi bitiren ilk hazırlığı bulur ve oynar. */
@@ -81,9 +92,9 @@ function attempt(from: GameState, mission: Mission): { state: GameState; log: Ac
   const owned = helpers.filter((id) => from.apps[id] > 0);
   const sets = [owned, ...owned.map((id) => owned.filter((x) => x !== id)), owned.slice(0, 2), owned.slice(0, 1), []];
   for (const running of sets) {
-    for (const hops of from.apps.zincir && mission.alarmAt ? [4, 3, 2, 1, 0] : [0]) {
-      const log = setUp(from, running, hops);
-      const ready = play(log, from).state;
+    for (const route of from.apps.zincir && mission.alarmAt ? [...routes(from), []] : [[]]) {
+      const log = setUp(from, running);
+      const ready = { ...play(log, from).state, route };
       // Kıl payı geçilen iş sayılmaz: 5 saniye fazla okuyan da çıkabilmeli.
       if (!perfectFrom(ready, mission.id, 50).hasObjective) continue;
       const state = perfectFrom(ready, mission.id, 45, log);

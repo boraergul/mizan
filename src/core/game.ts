@@ -9,7 +9,6 @@ import {
   formats,
   missions,
   orders,
-  proxies,
   type AppId,
   type Apps,
   type FactionId,
@@ -42,6 +41,7 @@ import {
   routeRam,
   trackSeconds,
 } from './rules';
+import { hopsIn, reached, slots, type Hop, type Network, type ProxyKind } from './proxies';
 import {
   addTrace, advance, atPivot, isInside, openSession, siemLeft, soarTotal, startDownload, startPass, windowTotal, type Cover, type Session,
 } from './session';
@@ -62,12 +62,20 @@ export type Report = {
   /** Bu işle kurulan uygulamalar. */
   gained: AppId[];
   hints: GameEvent[];
+  /** Takibin ulaştığı proxy'ler. */
+  notes: GameEvent[];
 };
 
 /** Pazardaki araç: `power` yayınlanan sürümün toplam gücü, `value` 1'den başlayıp her satışta düşer. */
 export type Listing = { name: string; version: number; power: number; value: number; earned: number };
 
 export type GameState = {
+  /** Son başarılı işte kullanılan şehir proxy'leri; bu iş boyunca yarı süre dayanır. */
+  tired: string[];
+  /** Takibin yaktığı şehir proxy'si; bir iş bitene kadar kapalıdır. */
+  burned: string | null;
+  /** Pazardan alınan proxy'ler ve türleri. */
+  bought: Network['bought'];
   /** Oyuncunun kod adı; boşsa henüz giriş yapılmamıştır. */
   name: string;
   mode: Mode;
@@ -125,6 +133,7 @@ export type Action =
   | { type: 'upgrade'; part: PartId }
   | { type: 'develop'; app: AppId }
   | { type: 'toggleHop'; proxy: string }
+  | { type: 'buyProxy'; kind: ProxyKind }
   | { type: 'list' }
   | { type: 'read'; file: string }
   | { type: 'download'; file: string }
@@ -154,6 +163,9 @@ export function newGame(): GameState {
     apps: Object.fromEntries(appDefs.map((a) => [a.id, a.installed ? 1 : 0])) as Apps,
     running: ['radyo'],
     route: [],
+    tired: [],
+    burned: null,
+    bought: {},
     missionId: null,
     scanned: false,
     completed: [],
@@ -292,8 +304,49 @@ export function machineEvents(state: GameState): GameEvent[] {
   ];
 }
 
+/** Haritadaki bütün proxy'ler ve zincirdekiler, oyuncudan hedefe doğru. */
+export const hopsOf = (state: GameState): Hop[] => hopsIn(chapterNow(state), state);
+export const routeOf = (state: GameState): Hop[] => state.route.flatMap((id) => hopsOf(state).find((h) => h.id === id) ?? []);
+export const proxyPrice = (state: GameState, kind: ProxyKind): number =>
+  Math.round(chapterData(chapterNow(state)).baseReward * balance.proxyKinds[kind].price);
+
+/**
+ * Takip zincirde yürüdüyse iz bırakır: hedefe en yakın şehir proxy'si bir iş boyunca kapanır, ulaşılan
+ * satın alınmış proxy'ler kaybolur. Aynı anda tek şehir proxy'si kapalıdır; yoksa yakalanan oyuncu yolsuz kalırdı.
+ */
+function burnt(state: GameState): { city: Hop | undefined; own: Hop[] } {
+  const hit = reached(routeOf(state), state.session?.tracked ?? null);
+  return { city: hit.find((h) => !h.bought), own: hit.filter((h) => h.bought) };
+}
+function burn(state: GameState): GameState {
+  const { city, own } = burnt(state);
+  if (!city && own.length === 0) return state;
+  const gone = [...own, ...(city ? [city] : [])].map((h) => h.id);
+  return {
+    ...state,
+    burned: city?.id ?? state.burned,
+    bought: Object.fromEntries(Object.entries(state.bought).filter(([id]) => !gone.includes(id))),
+    route: state.route.filter((id) => !gone.includes(id)),
+  };
+}
+function burnNotes(state: GameState): GameEvent[] {
+  const { city, own } = burnt(state);
+  return [...(city ? [bad('proxy.burned', { proxy: city.name })] : []), ...own.map((h) => bad('proxy.lost', { proxy: h.name }))];
+}
+
+/** Pazardan proxy almanın engeli; yoksa null. */
+export function buyProblem(state: GameState, kind: ProxyKind): GameEvent | null {
+  if (chapterNow(state) < MARKET_CHAPTER) return bad('market.locked');
+  if (state.session) return bad('error.whileConnected');
+  if (state.apps.zincir === 0) return bad('error.notInstalled', { app: appName('zincir') });
+  if (slots.every((s) => state.bought[s.id])) return bad('error.proxyFull', { max: slots.length });
+  const price = proxyPrice(state, kind);
+  return price > state.credits ? bad('error.credits', { price, credits: state.credits }) : null;
+}
+
 /** Hedefe bağlı uygulamalar kapanır; Susturucu ve Radyo çalışmayı sürdürür. */
-function closeSession(state: GameState): GameState {
+function closeSession(from: GameState): GameState {
+  const state = burn(from);
   return { ...state, session: null, hasObjective: false, running: state.running.filter((id) => appDef(id).passes.length === 0) };
 }
 
@@ -310,7 +363,8 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
   const sale = sells ? saleOf(state) : 0;
   let next: GameState = { ...closeSession(state), credits: state.credits + change + sale, fails, hints };
   if (won) {
-    next = { ...next, missionId: null, scanned: false, renewed: [] };
+    const used = routeOf(state).filter((h) => !h.bought).map((h) => h.id);
+    next = { ...next, missionId: null, scanned: false, renewed: [], tired: used, burned: burnt(state).city?.id ?? null };
     if (mission.kind === 'contract') next = { ...next, contracts: state.contracts + 1, after: state.after + (over ? 1 : 0) };
     else if (first) next.completed = [...state.completed, mission.id];
     if (mission.kind === 'story') next.lastApps = session.used;
@@ -337,12 +391,13 @@ function finish(state: GameState, session: Session, mission: Mission, kind: Repo
       levelUp: levelOf(next) > levelOf(state) ? levelOf(next) : null,
       gained: appDefs.filter((a) => next.apps[a.id] > state.apps[a.id]).map((a) => a.id),
       hints,
+      notes: burnNotes(state),
     },
   };
 }
 
 function leave(state: GameState, session: Session, mission: Mission): Step {
-  if (!state.hasObjective) return { state: closeSession(state), events: [info('event.disconnected')] };
+  if (!state.hasObjective) return { state: closeSession(state), events: [info('event.disconnected'), ...burnNotes(state)] };
   const next = finish(state, session, mission, 'success');
   const events = [good(`event.success.${mission.textId}`, mission.params)];
   if (next.report?.levelUp) events.push(info('event.newMail'));
@@ -654,10 +709,11 @@ export function reduce(state: GameState, action: Action): Step {
       };
     }
     case 'toggleHop': {
-      const proxy = proxies.find((p) => p.id === action.proxy);
+      const proxy = hopsOf(state).find((p) => p.id === action.proxy);
       if (!proxy) return fail('error.noProxy', { proxy: action.proxy });
       if (session) return fail('error.routeWhileConnected');
       if (state.apps.zincir === 0) return fail('error.notInstalled', { app: appName('zincir') });
+      if (proxy.burned) return fail('error.proxyBurned', { proxy: proxy.name });
       const on = state.route.includes(proxy.id);
       const route = on ? state.route.filter((id) => id !== proxy.id) : [...state.route, proxy.id];
       if (route.length > balance.maxHops) return fail('error.tooManyHops', { max: balance.maxHops });
@@ -667,16 +723,28 @@ export function reduce(state: GameState, action: Action): Step {
       }
       return {
         state: { ...state, route },
-        events: [info(on ? 'event.hopRemoved' : 'event.hopAdded', { proxy: proxy.name, seconds: trackSeconds(route) })],
+        events: [info(on ? 'event.hopRemoved' : 'event.hopAdded', { proxy: proxy.name, seconds: trackSeconds(routeOf({ ...state, route })) })],
+      };
+    }
+    case 'buyProxy': {
+      const problem = buyProblem(state, action.kind);
+      if (problem) return { state, events: [problem] };
+      const { id } = slots.find((s) => !state.bought[s.id])!;
+      const price = proxyPrice(state, action.kind);
+      return {
+        state: { ...state, credits: state.credits - price, bought: { ...state.bought, [id]: action.kind } },
+        events: [good('event.proxyBought', { proxy: { key: `proxy.${id}` }, price })],
       };
     }
     case 'accept': {
       if (session) return fail('error.alreadyConnected');
       const mission = openMissions(state).find((m) => m.id === action.mission);
       if (!mission) return fail('error.noMission');
+      const again = state.missionId === mission.id;
       return {
-        state: { ...state, missionId: mission.id, scanned: false, fails: 0, hints: [], renewed: [] },
-        events: [good('event.accepted', { host: mission.host })],
+        // Her yeni iş yeni bir rota ister.
+        state: { ...state, missionId: mission.id, scanned: false, fails: 0, hints: [], renewed: [], ...(again ? {} : { route: [] }) },
+        events: [good('event.accepted', { host: mission.host }), ...(!again && state.route.length ? [info('event.routeCleared')] : [])],
       };
     }
   }
@@ -732,14 +800,14 @@ export function reduce(state: GameState, action: Action): Step {
             soarAt: mission.soarAt,
             pivotAt: mission.pivot?.at ?? null,
             known: knownApps(state, mission),
-            trackSeconds: trackSeconds(state.route),
+            trackSeconds: trackSeconds(routeOf(state)),
             windowSeconds: mission.windowSeconds,
             failoverSeconds: mission.failoverSeconds,
             cutAt: mission.cutAt,
             speed: cpuSpeed(state.machine),
             cpus: cpuCount(state.machine),
             fiber: onFiber(state.machine),
-            mbps: routeMbps(state.machine, state.route),
+            mbps: routeMbps(state.machine, routeOf(state)),
           }),
           hasObjective: false,
           attempts: state.attempts + 1,
@@ -801,7 +869,7 @@ export function reduce(state: GameState, action: Action): Step {
 
 export type NextStep =
   | 'mail' | 'scan' | 'connect' | 'wait' | 'pass' | 'memory' | 'search' | 'leave'
-  | 'develop' | 'missing' | 'tracked' | 'jump' | 'siem' | 'soar' | 'encode' | 'renew' | 'gates';
+  | 'develop' | 'missing' | 'tracked' | 'jump' | 'siem' | 'soar' | 'encode' | 'renew' | 'gates' | 'route';
 
 /** Ekrandaki "sıradaki iş" satırı. Çözümü değil, yapılacak işin türünü söyler. */
 export function nextStep(state: GameState): NextStep {
@@ -813,6 +881,7 @@ export function nextStep(state: GameState): NextStep {
     if (lacks) return 'develop';
     const mission = currentMission(state);
     if (mission?.waf && (!state.running.includes('cevirici') || state.format !== mission.waf)) return 'encode';
+    if (mission?.alarmAt && state.apps.zincir > 0 && state.route.length === 0) return 'route';
     return knownApps(state, mission).length > 0 && state.renewed.length < balance.renewals ? 'renew' : 'connect';
   }
   if (s.soar !== null && !state.hasObjective) return 'soar';

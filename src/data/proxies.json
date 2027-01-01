@@ -1,8 +1,8 @@
 [
-  { "id": "tuzburnu", "name": "Tuzburnu", "x": 26, "y": 74, "seconds": 12 },
-  { "id": "kirlangic", "name": "Kırlangıç", "x": 34, "y": 26, "seconds": 14 },
-  { "id": "akfener", "name": "Akfener", "x": 50, "y": 55, "seconds": 16 },
-  { "id": "gokliman", "name": "Gökliman", "x": 63, "y": 18, "seconds": 14 },
-  { "id": "uzunkaya", "name": "Uzunkaya", "x": 68, "y": 82, "seconds": 18 },
-  { "id": "demirhan", "name": "Demirhan", "x": 89, "y": 34, "seconds": 16 }
+  { "id": "tuzburnu", "name": "Tuzburnu", "x": 26, "y": 74 },
+  { "id": "kirlangic", "name": "Kırlangıç", "x": 34, "y": 26 },
+  { "id": "akfener", "name": "Akfener", "x": 50, "y": 55 },
+  { "id": "gokliman", "name": "Gökliman", "x": 63, "y": 18 },
+  { "id": "uzunkaya", "name": "Uzunkaya", "x": 68, "y": 82 },
+  { "id": "demirhan", "name": "Demirhan", "x": 87, "y": 34 }
 ]

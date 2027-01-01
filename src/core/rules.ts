@@ -3,7 +3,6 @@ import {
   appDefs,
   balance,
   cases,
-  proxies,
   type AppId,
   type Apps,
   type Case,
@@ -95,15 +94,12 @@ export function downloadDuration(sizeMb: number, mbps: number): number {
 }
 
 /** Takibin hedeften oyuncuya ulaşması için geçen süre. */
-export function trackSeconds(route: readonly string[]): number {
-  return proxies
-    .filter((p) => route.includes(p.id))
-    .reduce((sum, p) => sum + p.seconds, balance.homeTrackSeconds);
-}
+export const trackSeconds = (route: readonly { seconds: number }[]): number =>
+  route.reduce((sum, p) => sum + p.seconds, balance.homeTrackSeconds);
 
-/** Uzun zincir indirmeyi yavaşlatır. */
-export const routeMbps = (machine: Machine, route: readonly string[]): number =>
-  netMbps(machine) * balance.hopSpeed ** route.length;
+/** Her durak indirmeyi türüne göre yavaşlatır. */
+export const routeMbps = (machine: Machine, route: readonly { speed: number }[]): number =>
+  route.reduce((mbps, p) => mbps * p.speed, netMbps(machine));
 
 /** `price` ödenecek tutardır; kasada eskinin geri alım bedeli (`trade`) düşülmüştür. */
 export type Offer = { level: number; price: number; trade: number; blockedBy: 'board' | 'level' | null };

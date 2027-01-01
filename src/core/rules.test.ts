@@ -97,7 +97,7 @@ describe('EDR', () => {
 });
 
 describe('takip', () => {
-  const tracked = (route: string[]) => open(100, 1, { alarmAt: 11, trackSeconds: trackSeconds(route) });
+  const tracked = (route: { seconds: number }[]) => open(100, 1, { alarmAt: 11, trackSeconds: trackSeconds(route) });
   it('iz alarm değerine gelince başlar, süre dolunca yakalar', () => {
     const s = advance(tracked([]), 205).session;
     expect(s.tracked).toBeCloseTo(5);
@@ -107,12 +107,12 @@ describe('takip', () => {
     expect(end.elapsed).toBeCloseTo(210);
   });
   it('her proxy süreyi uzatır ama indirmeyi yavaşlatır', () => {
-    expect(trackSeconds(['akfener', 'uzunkaya'])).toBe(10 + 16 + 18);
-    expect(advance(tracked(['akfener']), 1000).session.elapsed).toBeCloseTo(226);
-    expect(routeMbps(machine, ['akfener', 'uzunkaya'])).toBeCloseTo(10 * 0.85 ** 2);
+    expect(trackSeconds([{ seconds: 16 }, { seconds: 18 }])).toBe(10 + 16 + 18);
+    expect(advance(tracked([{ seconds: 16 }]), 1000).session.elapsed).toBeCloseTo(226);
+    expect(routeMbps(machine, [{ speed: 0.85 }, { speed: 0.85 }])).toBeCloseTo(10 * 0.85 ** 2);
   });
   it('sonuç, zamanın kaç parçada ilerletildiğine bağlı değildir', () => {
-    let many = tracked(['akfener']);
+    let many = tracked([{ seconds: 16 }]);
     for (let i = 0; i < 2300; i++) many = advance(many, 0.1).session;
     expect(many.caught).toBe('track');
     expect(many.elapsed).toBeCloseTo(226, 4);
