@@ -101,6 +101,20 @@ test('seçim yapılmadan pencere kapanmaz, sayfa yenilenince yine sorulur', asyn
   await expect(page.getByRole('main')).not.toContainText('Henüz bir seçim yapmadın');
 });
 
+test('postada gönderene basınca kişinin kartı açılır, kartlar klavyeyle de gezilir', async ({ page }) => {
+  await resume(page, { completed: doneBefore('ambar') });
+  await open(page, 'Posta');
+  await press(page, 'Sami Tekin, Kıyı Ambarı: kim olduğunu gör');
+  const card = page.getByRole('button', { name: /^Sami Tekin/ });
+  await expect(card).toHaveAttribute('aria-expanded', 'true');
+  await expect(card).toBeFocused();
+  await expect(page.getByRole('main')).toContainText('maaşı kesildi');
+  await expect(page.getByRole('main')).not.toContainText('Elif Sönmez');
+  await press(page, /^Deniz/);
+  await expect(page.getByRole('main')).toContainText('Ailen kadar yakındı');
+  await expect(card).toHaveAttribute('aria-expanded', 'false');
+});
+
 test('video izlenmeden sayfa kapanırsa oyun videodan sürer; arşivden yeniden izlenir', async ({ page }) => {
   await resume(page, { completed: missions.slice(0, 5).map((m) => m.id), scene: 'imza' });
   const video = page.getByRole('dialog', { name: 'Video: İmza' });

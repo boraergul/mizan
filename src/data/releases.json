@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.20.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Arşiv’de Kişiler bölümü var: kimin kim olduğu ve onunla yaptığın işler. Postada gönderenin adına basınca kartı açılıyor.", "The Archive now has a People section: who everyone is and the jobs you did with them. Click a sender’s name in your mail to open their card."],
+      ["İlk bölümün açılışı artık Deniz’i ve neden iş bulamadığını baştan anlatıyor.", "The opening of chapter 1 now tells you who Deniz is and why nobody will give you work."],
+      ["Sözleşmeler artık hikâyedeki kişilerden gelmiyor.", "Contracts no longer come from people in the story."]
+    ]
+  },
+  {
     "version": "0.19.0",
     "date": "2027-01-01",
     "notes": [

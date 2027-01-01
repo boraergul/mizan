@@ -11,6 +11,8 @@ export type Game = {
   t: (key: string, params?: Record<string, Param>) => string;
   submit: (command: string) => void;
   act: (action: Action) => void;
+  /** Kişinin Arşiv’deki kartını açar. */
+  showPerson: (id: string) => void;
 };
 
 export const GameContext = createContext<Game | null>(null);

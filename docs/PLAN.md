@@ -113,6 +113,7 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Yanlış uygulama 4 iz bırakır** ve doğrusunun adı söylenmez. 1. bölümde bedeli yoktur, adı da söylenir. Yanlış kararların izi Hikâye zorluğunda yarısıdır (`penaltyOf`).
 - **Hızlı düğmeler sıradaki uygulamayı ele vermez.** 2. bölümden sonra kurulu bütün geçiş uygulamaları sabit sırada durur.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
+- **Kişiler ekranı yalnız öğrenileni söyler.** Kartlar `src/story/people.ts` içindedir: kişi ilk kez yazınca açılır, `after` görevi bitince metni değişir. Deniz’in kardeş olduğu 3. bölümden, Bekçi’nin kim olduğu 5. bölümden önce yazılmaz; testler denetler. Yeni göreve yeni gönderen yazılırsa kartı da eklenir. Sözleşmeleri hikâyedeki kişiler vermez.
 - **Haberler seçimleri anar.** `src/story/news.ts` içindeki `when: [görev, seçenek]` alanı olan haber yalnız o kararı veren oyuncuya çıkar. Finalden sonra da iki haber gelir, hangi final seçildiyse onunkiler.
 - **Hikâye 13 Kasım ile 28 Ocak arasında geçer.** 2. bölüm 28 Aralık'ta biter, son bakım gecesi 28 Ocak'tır (ayın son perşembesi). Yeni bir tarih yazılırken bu sıraya bakılır.
 - **Son seçimin kuralı oyunda söylenir.** Aynalar susunca küçük satırlar kalır, ama bir insan elle yazılamaz: Defter doğum mührü ister, mühürler yalnız bir kez yazılabilen kopyadadır.

@@ -48,6 +48,7 @@ export function App() {
   const [store, dispatch] = useReducer(storeReducer, undefined, () => initialStore());
   const [settings, change] = useSettings();
   const [phase, setPhase] = useState<Phase>('title');
+  const [person, setPerson] = useState<string | null>(null);
   const [replay, setReplay] = useState<string | null>(null);
   const { locale } = settings;
   const { game, view } = store;
@@ -63,7 +64,11 @@ export function App() {
   const t = useCallback((key: string, params?: Record<string, Param>) => translate(locale, key, params), [locale]);
   const submit = useCallback((text: string) => dispatch({ type: 'submit', text, locale }), [locale]);
   const act = useCallback((action: Action) => dispatch({ type: 'game', action }), []);
-  const context = useMemo(() => ({ game, locale, settings, change, t, submit, act }), [game, settings, t, submit, act]);
+  const showPerson = useCallback((id: string) => {
+    setPerson(id);
+    dispatch({ type: 'view', view: 'archive' });
+  }, []);
+  const context = useMemo(() => ({ game, locale, settings, change, t, submit, act, showPerson }), [game, settings, t, submit, act, showPerson]);
 
   const live = phase === 'game' && !video && !card;
   useEffect(() => {
@@ -251,7 +256,7 @@ export function App() {
           {view === 'apps' && <AppsView />}
           {view === 'market' && <Market />}
           {view === 'city' && <Bay />}
-          {view === 'archive' && <Archive onWatch={setReplay} />}
+          {view === 'archive' && <Archive person={person} onPerson={setPerson} onWatch={setReplay} />}
         </main>
         <Monitor />
       </div>

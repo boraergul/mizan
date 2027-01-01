@@ -6,7 +6,8 @@ import { shuffleLayers } from './order';
  * numarasından üretilir ve aynı numara aynı bölümde hep aynı işi verir. Kurallar rastgelelik kullanmaz.
  */
 
-const people = ['Hülya Er', 'Orhan Bulut', 'Seda Koç', 'Nuri Tan', 'Derya Aslan', 'Kemal Uçar', 'Aylin Taş', 'Rıza Demir', 'Meral Gün', 'Tarık Sezer', 'Pınar Ay'];
+/** Hikâyede kartı olan kimse burada geçmez; yoksa oyuncu onu iş gereği tanıdığını sanır. */
+const people = ['Gülten Işık', 'Orhan Bulut', 'Sevgi Kurt', 'Nuri Tan', 'Nazlı Avcı', 'Halil Sarı', 'Feride Oral', 'Rıza Demir', 'İsmet Yalın', 'Hakan Tuna', 'Selim Kaya'];
 const companies = [
   ['Gökliman Sigorta', 'gokliman-sigorta'],
   ['Akfener Su İdaresi', 'akfener-su'],
