@@ -1,5 +1,6 @@
 import { stations } from '../story/radio';
 import { useGame } from './context';
+import { RAIN } from './settings';
 import { skip, stationOf, usePlaying } from './broadcast';
 
 /** Pencere başlığındaki radyo: istasyon, çalan parça, sıradaki ve ses. */
@@ -42,6 +43,17 @@ export function Radio() {
         type="range" min={0} max={100} step={5} aria-label={t('radio.volume')} title={t('radio.volume')} disabled={!on}
         value={Math.round(settings.volume * 100)} onChange={(e) => change({ volume: Number(e.target.value) / 100 })}
       />
+      <button
+        type="button"
+        aria-pressed={settings.sound && settings.ambience > 0}
+        aria-label={t('sound.rainToggle')}
+        title={t('sound.rainToggle')}
+        onClick={() => change(settings.sound && settings.ambience > 0 ? { ambience: 0 } : { ambience: settings.ambience || RAIN, sound: true })}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" />
+        </svg>
+      </button>
     </div>
   );
 }

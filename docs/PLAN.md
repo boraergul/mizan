@@ -104,7 +104,9 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Ayakta duran kişiler tek parça paltodur.** `sets.py` içindeki `figure()` parçaları tek kumaş gibi kaynaştırır; yüz hiç görünmez.
 - **Videolardaki ekran yazıları sonradan yazılır.** Blender ekranı yalnız ışıtır; `tools/video/screens.py` yazıyı, `compose.py` da yerini ve örtüşmesini çizer. Ara kareler uzaklık haritasıyla kurulur, bu yüzden yazı bükülmez.
 - **Videolardaki şehir, oyunun arkasındaki şehirdir.** `tools/city/film.py` iki saniyede bir kare ve uzaklığını çizer; `cityshot.py` ara kareleri kurar. Sönen pencereler, soğuk ışık dalgası, trafik ve kepenkler dünyadaki yerlerine göre sonradan boyanır; kepenkler için sokak açık ve kapalı iki kez çizilir. Mizan'dan önceki sahnede kule yoktur, finalde kule sönüktür. Oda penceresinden aynı şehir görünür.
-- **Sürekli gürültü tabanı olan ses kullanılmaz.** Yağmur tek tek damlalardan kurulur; Körfez FM parçalarında bant hışırtısı ve yağmur katmanı yoktur. Yağmurun sesi yalnız kendi kanalından gelir.
+- **Sürekli gürültü tabanı olan ses kullanılmaz.** Yağmur seyrek, tek tek damlalardan kurulur ve altında uğultu yoktur; Körfez FM parçalarında bant hışırtısı ve yağmur katmanı yoktur. Yağmurun sesi yalnız kendi kanalından gelir.
+- **Yağmur kapalı başlar.** Oyuncu radyonun yanındaki düğmeyle açar. Eski ayarda %100’de duran yağmur bir kez kapatılır (`revision`, `src/ui/settings.ts`).
+- **Pencereden yapılan iş o pencerede biter.** Pazarda geliştirilen uygulamanın fiyatı, sonucu ve siparişe etkisi Pazar’da yazar. Neden yazılamadığını `developProblem` söyler; kural da aynı fonksiyonu kullanır.
 - **Ses ayarları ayrı kanallardır.** Genel ses, radyo (%60), müzik, video konuşmaları, yağmur ve efektler ayrı ayarlanır (`src/ui/SoundPanel.tsx`); 11 parçadan istenen seçilir. Bağlantı sürerken pencere açılınca oyun duraklar.
 - **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.

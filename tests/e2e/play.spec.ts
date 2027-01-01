@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { missions } from '../../src/core/content';
+import { missions, orders } from '../../src/core/content';
+import { nextVersion } from '../../src/core/rules';
 import { newGame, type GameState } from '../../src/core/game';
 import { serialize } from '../../src/core/save';
 import { doneBefore } from '../../src/core/testkit';
 import { gameVersion } from '../../src/core/version';
-import { accept, log, open, press, start, startChapter, type, wait } from './steps';
+import { accept, log, open, press, start, startChapter, t, type, wait } from './steps';
 
 /** Oyunu hazır bir kayıttan açar. */
 async function resume(page: Page, state: Partial<GameState>) {
@@ -226,7 +227,39 @@ test('ses ayarları: kanallar ayrı ayarlanır, listeden parça seçilir, bağla
   await press(page, 'Ses ayarları');
   await expect(panel.getByLabel('Yağmur')).toHaveValue('20');
   await panel.getByRole('button', { name: 'Varsayılana dön' }).click();
-  await expect(panel.getByLabel('Yağmur')).toHaveValue('100');
+  await expect(panel.getByLabel('Yağmur')).toHaveValue('0');
+});
+
+test('yağmur kapalı başlar, radyonun yanındaki düğmeyle açılır ve ayar kalır', async ({ page }) => {
+  await resume(page, { completed: doneBefore('klinik') });
+  const rain = page.getByRole('button', { name: 'Yağmur sesini aç veya kapat' });
+  await expect(rain).toHaveAttribute('aria-pressed', 'false');
+  await rain.click();
+  await expect(rain).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await press(page, /^Devam et/);
+  await press(page, 'Oturumu aç');
+  await expect(rain).toHaveAttribute('aria-pressed', 'true');
+  await rain.click();
+  await expect(rain).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('pazarda geliştirince pazarda kalınır; fiyat, sonuç ve siparişin durumu yazar', async ({ page }) => {
+  const order = orders.find((o) => o.chapter === 2)!;
+  const [first, second] = order.needs;
+  const apps = { ...newGame().apps, [first!.app]: first!.version - 1, [second!.app]: second!.version - 1 };
+  const price = (n: typeof first) => nextVersion(apps, n!.app)!.price;
+  const name = (n: typeof first) => `${t(`app.${n!.app}`)} ${n!.version}.0 sürümünü yaz: ${price(n)} ₵`;
+  await resume(page, { completed: missions.slice(0, 6).map((m) => m.id), apps, credits: price(first) });
+  await open(page, 'Pazar');
+  const main = page.getByRole('main');
+  await expect(main).toContainText(`Sipariş: 0/${order.needs.length} hazır`);
+  await main.getByRole('button', { name: name(first) }).click();
+  await expect(main.getByRole('status')).toContainText(`${t(`app.${first!.app}`)} ${first!.version}.0 hazır`);
+  await expect(main).toContainText(`Sipariş: 1/${order.needs.length} hazır`);
+  await expect(page.getByLabel('Komut satırı')).toBeHidden();
+  await expect(main.getByRole('button', { name: name(second) })).toBeDisabled();
+  await expect(main).toContainText('Bakiyen yetmiyor');
 });
 
 test('ses, müzik ve videolar sürümlü adresle istenir, eskisi önbellekten çalınmaz', async ({ page }) => {

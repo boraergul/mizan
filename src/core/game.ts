@@ -472,6 +472,20 @@ function run(state: GameState, app: AppId): Step {
   };
 }
 
+/** Uygulamanın yeni sürümü neden yazılamaz; yazılabiliyorsa null. */
+export function developProblem(state: GameState, app: AppId): GameEvent | null {
+  if (state.session) return bad('error.whileConnected');
+  const offer = nextVersion(state.apps, app);
+  if (!offer) return bad('error.topVersion', { app: appName(app) });
+  const { level, faction } = appDef(app);
+  if (faction && state.apps[app] === 0) return bad('error.factionApp', { app: appName(app), faction: { key: `faction.${faction}` } });
+  if (levelOf(state) < level) return bad('error.level', { app: appName(app), level });
+  if (tooBig(state.machine, state.apps, app, offer.level)) {
+    return bad('error.tooBig', { app: appName(app), version: `${offer.level}.0`, needs: { gb: leastRam({ ...state.apps, [app]: offer.level }) }, total: { gb: ramTotal(state.machine) } });
+  }
+  return offer.price > state.credits ? bad('error.credits', { price: offer.price, credits: state.credits }) : null;
+}
+
 /** Honeypot'a dokunuldu: dosya boştur, dokunan iz bırakır. */
 function spring(state: GameState, session: Session, file: string): Step {
   const trap = (session.trace.trap ?? 0) + balance.trapTrace;
@@ -610,14 +624,9 @@ export function reduce(state: GameState, action: Action): Step {
       };
     }
     case 'develop': {
-      if (session) return fail('error.whileConnected');
-      const offer = nextVersion(state.apps, action.app);
-      if (!offer) return fail('error.topVersion', { app: appName(action.app) });
-      const { level, faction } = appDef(action.app);
-      if (faction && state.apps[action.app] === 0) return fail('error.factionApp', { app: appName(action.app), faction: { key: `faction.${faction}` } });
-      if (levelOf(state) < level) return fail('error.level', { app: appName(action.app), level });
-      if (tooBig(state.machine, state.apps, action.app, offer.level)) return fail('error.tooBig', { app: appName(action.app), version: `${offer.level}.0`, needs: { gb: leastRam({ ...state.apps, [action.app]: offer.level }) }, total: { gb: ramTotal(state.machine) } });
-      if (offer.price > state.credits) return fail('error.credits', { price: offer.price, credits: state.credits });
+      const problem = developProblem(state, action.app);
+      if (problem) return { state, events: [problem] };
+      const offer = nextVersion(state.apps, action.app)!;
       return {
         state: {
           ...state,

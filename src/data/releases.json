@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.18.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Yağmur sesi artık kapalı başlıyor. Radyonun yanındaki damla düğmesiyle açıp kapatabilirsin; sesi de seyreldi ve alttaki uğultu kalktı.", "The rain sound now starts switched off. Turn it on or off with the raindrop button next to the radio. It is also sparser, and the low hum underneath is gone."],
+      ["Pazarda uygulama geliştirince ekran değişmiyor. Fiyat düğmede, sonuç ve siparişin durumu aynı yerde yazıyor.", "Writing an app from the Market no longer changes the screen. The price is on the button, and the result and order progress appear right there."]
+    ]
+  },
+  {
     "version": "0.17.0",
     "date": "2026-12-30",
     "notes": [

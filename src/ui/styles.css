@@ -317,6 +317,7 @@ button:focus-visible { outline-offset: -4px; }
 .needs { display: grid; gap: 8px; }
 .needs li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .needs button { margin-left: auto; }
+.needs p { flex-basis: 100%; }
 .dot { width: 12px; height: 12px; }
 .ok { color: var(--amber); }
 .news, .groups { display: grid; gap: 16px; }

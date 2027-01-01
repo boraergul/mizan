@@ -86,7 +86,7 @@ def boom(seconds=5.0):
 
 
 def rain(seconds, level=1.0):
-    """Pencereden duyulan yağmur: tek tek damlalar. Sürekli gürültü tabanı yoktur, yoksa hışırtı gibi duyulur."""
+    """Pencereden duyulan yağmur: tek tek damlalar. Sürekli gürültü tabanı yoktur, ne hışırtı ne uğultu."""
     n = int(seconds * SR)
     out = np.zeros((n + SR, 2))
 
@@ -100,13 +100,9 @@ def rain(seconds, level=1.0):
             out[at:at + len(t), 0] += x * loud_ * np.sqrt(1 - pan)
             out[at:at + len(t), 1] += x * loud_ * np.sqrt(pan)
 
-    fall(420, 260, 1500, 95, 0.10)            # uzak çatılar: alçak, kalabalık
-    fall(60, 700, 2600, 150, 0.20)            # cam ve pervaz
-    fall(3.2, 420, 980, 34, 0.55, 1.0)        # saçaktan düşen iri damlalar
-    # Uzaktaki şehrin alçak uğultusu; yavaşça kabarır, tizi yoktur.
-    t = np.arange(n + SR) / SR
-    swell = 0.7 + 0.3 * np.sin(2 * np.pi * t / 9 + 1) * np.sin(2 * np.pi * t / 13)
-    out += np.stack([band(rng.standard_normal(n + SR), 70, 260) for _ in range(2)], 1) * swell[:, None] * 0.05
+    fall(60, 260, 1500, 95, 0.10)             # uzak çatılar: alçak, seyrek
+    fall(20, 700, 2600, 150, 0.20)            # cam ve pervaz
+    fall(2, 420, 980, 34, 0.55, 1.0)          # saçaktan düşen iri damlalar
     out = np.stack([band(out[:, c], 60, 3200) for c in (0, 1)], 1)
     return out[:n] * level
 
