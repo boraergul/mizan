@@ -28,7 +28,7 @@ describe('kayıt', () => {
       start,
     ).state;
     expect(online.session).not.toBeNull();
-    expect(restore(serialize(online))).toEqual({ ...start, attempts: 1 });
+    expect(restore(serialize(online))).toEqual({ ...start, route: [], attempts: 1 });
   });
   it('prototipin kaydını yeni hikâyeye taşır', () => {
     const { machine, apps } = rich();

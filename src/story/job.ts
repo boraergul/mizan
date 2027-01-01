@@ -1,4 +1,5 @@
 import type { FactionId, Format, Mission } from '../core/content';
+import { mixed, shuffleLayers } from '../core/order';
 
 /** Bütün hikâye metinleri iki dilde yan yana yazılır: [Türkçe, İngilizce]. */
 export type L = readonly [tr: string, en: string];
@@ -12,7 +13,7 @@ export type Spec = {
   address: string;
   at: readonly [x: number, y: number];
   limit?: number;
-  /** Katman güçleri, dıştan içe: güvenlik duvarı, kimlik, kayıt, şifreleme, cihaz denetimi. */
+  /** Katman güçleri: güvenlik duvarı, kimlik, kayıt, şifreleme, cihaz denetimi. İçtekilerin sırası 2. bölümden sonra görevden göreve karışır. */
   layers: readonly number[];
   /** Küme: katmanların kapı sayısı ve hepsinin geçilmesi gereken süre. */
   gates?: readonly number[];
@@ -54,6 +55,7 @@ function say(key: string, [tr, en]: L): string {
 }
 
 export function job(s: Spec): Mission {
+  const layers = s.layers.map((level, i) => ({ type: kinds[i]!, level, port: ports[i]!, gates: s.gates?.[i] ?? 1 }));
   const list = (files: readonly FileSpec[]) =>
     files.map(([name, sizeMb, text]) => ({ name, sizeMb, text: say(`file.${s.id}.${name}`, text) }));
   say(`mail.${s.id}.from`, s.from);
@@ -68,8 +70,12 @@ export function job(s: Spec): Mission {
       say(`choice.${s.id}.${o.id}.after`, o.after);
     }
   }
-  const files = list(s.files);
-  if (s.trap) files.push({ name: s.trap, text: 'event.trap', sizeMb: 2 });
+  // Küçük belgeler üstte kalır; indirilecek dosyalar ve tuzak her görevde başka sırada durur.
+  const all = list(s.files);
+  const papers = all.filter((f) => f.sizeMb < 1);
+  const big = all.filter((f) => f.sizeMb >= 1);
+  if (s.trap) big.push({ name: s.trap, text: 'event.trap', sizeMb: 2 });
+  const files = [...papers, ...mixed(big, `${s.id}/dosya`)];
   return {
     id: s.id,
     kind: s.faction ? 'faction' : 'story',
@@ -95,7 +101,7 @@ export function job(s: Spec): Mission {
       ? { at: s.pivot.at, hosts: [...s.pivot.hosts], target: s.pivot.target, clueFile: s.pivot.clue, files: list(s.pivot.files) }
       : null,
     traceLimit: s.limit ?? 100,
-    layers: s.layers.map((level, i) => ({ type: kinds[i]!, level, port: ports[i]!, gates: s.gates?.[i] ?? 1 })),
+    layers: s.chapter === 1 ? layers : shuffleLayers(layers, s.id),
     files,
     objectiveFile: s.goal,
     choice: s.choice ? s.choice.options.map((o) => ({ id: o.id, faction: o.faction ?? null })) : null,

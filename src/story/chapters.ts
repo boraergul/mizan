@@ -2,7 +2,10 @@ import type { L } from './job';
 
 /** Bölüm açılış ekranları. Resim, o ana kadar görülmüş ya da olay söylemeyen bir video karesidir. Bölüm adları src/i18n içindedir. */
 export const chapters: readonly { image: string; text: L }[] = [
-  { image: 'acilis', text: ['Nermin Hanım’ın borç defteri bir gecede silindi. Elinde eski bir cihaz var, son kullanıcısı da tek bir harf.', 'Nermin’s credit book was wiped overnight. You have an old device, and its last user is a single letter.'] },
+  { image: 'acilis', text: [
+    'Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Son gece Deniz’le telsizde konuşuyordun. Ailen kadar yakındı. Sonra Mizan’ın Defter’i geldi ve “böyle biri yaşamadı” dedi. Sen hatırlıyorsun, bu yüzden kimse sana iş vermiyor.\n\nDeniz’in eski cihazı bugün açıldı. İlk müşterin Nermin Hanım: borç defteri bir gecede silinmiş.',
+    'Nine years ago the city spent eleven days in the dark. On the last night you were talking to Deniz on the radio. Deniz was as close as family. Then Mizan’s Ledger arrived and said no such person had ever lived. You remember, and that is why nobody will give you work.\n\nToday Deniz’s old device switched on. Your first customer is Nermin, whose credit book was wiped overnight.',
+  ] },
   { image: 'dun', text: ['Cihaz çalışıyor ve mahalle bunu duydu. Çarşıda herkesin kaydı biraz yanlış.', 'The device works, and word gets around. In the market, everyone’s record is slightly wrong.'] },
   { image: 'satilik', text: ['Şehrin geçmişi bodrumlarda satılıyor. Alıcılar adını vermiyor, satıcılar fiş veriyor.', 'The city’s past is for sale in basements. The buyers give no names. The sellers give receipts.'] },
   { image: 'emir', text: ['Silme emirleri bir şirketin dördüncü katından çıkıyor. Girişte ziyaretçi kartı soruyorlar.', 'The deletion orders come from the fourth floor of a company. Reception will ask for your visitor’s pass.'] },

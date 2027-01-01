@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { appDefs, missions, type AppId } from './content';
 import { affinity, currentMission, isInvited, levelOf, newGame, nextStep, openMissions, orderOf, reduce, saleOf, withGifts, type Action, type GameState } from './game';
-import { doneBefore, perfect, perfectFrom, play, rich, tick, topMachine } from './testkit';
+import { appsOf, doneBefore, perfect, perfectFrom, play, rich, tick, topMachine } from './testkit';
 
 const apps = Object.fromEntries(appDefs.map((a) => [a.id, a.faction ? 0 : a.versions.length])) as GameState['apps'];
 const machine = topMachine(4);
@@ -13,10 +13,11 @@ const lastKeys = (s: GameState, a: Action) => reduce(s, a).events.map((e) => e.k
 
 describe('WAF', () => {
   it('tanıdığı biçimdeki parola denemesini durdurur, tanımadığını geçirir', () => {
-    const s = play([...go('muzayede'), ...pass('tunel')], at('muzayede')).state;
+    // Parola denemesi bu hedefte kimlik katmanında, üçüncü sıradadır.
+    const s = play([...go('muzayede'), ...pass('tunel'), ...pass('temizleyici')], at('muzayede')).state;
     expect(lastKeys(s, { type: 'run', app: 'kirici' })).toEqual(['event.waf']);
     const wrong = play([{ type: 'run', app: 'kirici' }], s).state;
-    expect(wrong.session).toMatchObject({ passed: 1, task: null, trace: { waf: 6 } });
+    expect(wrong.session).toMatchObject({ passed: 2, task: null, trace: { waf: 6 } });
     const right = play([{ type: 'run', app: 'cevirici' }, { type: 'format', format: 'hex' }, { type: 'run', app: 'kirici' }], s);
     expect(right.keys).toEqual(['event.started.kirici']);
   });
@@ -24,26 +25,28 @@ describe('WAF', () => {
 
 describe('SIEM', () => {
   it('12 saniye dolmadan geçilen ikinci katmanı birleştirir; beklemek ya da Geciktirici önler', () => {
+    const second = appsOf('alarm')[1]!;
     const s = play([...go('alarm'), { type: 'run', app: 'tunel' }], at('alarm')).state;
     const passed = play([tick(s.session!.task!.remaining)], s).state;
     expect(nextStep(passed)).toBe('siem');
-    expect(lastKeys(passed, { type: 'run', app: 'kirici' })).toEqual(['event.siem', 'event.started.kirici']);
-    expect(play([tick(12.1), { type: 'run', app: 'kirici' }], passed).keys).toEqual(['event.started.kirici']);
-    expect(play([{ type: 'run', app: 'geciktirici' }, { type: 'run', app: 'kirici' }], passed).keys).toEqual(['event.started.kirici']);
+    expect(lastKeys(passed, { type: 'run', app: second })).toEqual(['event.siem', `event.started.${second}`]);
+    expect(play([tick(12.1), { type: 'run', app: second }], passed).keys).toEqual([`event.started.${second}`]);
+    expect(play([{ type: 'run', app: 'geciktirici' }, { type: 'run', app: second }], passed).keys).toEqual([`event.started.${second}`]);
   });
 });
 
 describe('ara makine', () => {
-  const front = () => play([...go('aramakine'), ...pass('tunel'), ...pass('kirici')], at('aramakine')).state;
+  const [, second, third] = appsOf('aramakine');
+  const front = () => play([...go('aramakine'), ...pass('tunel'), ...pass(second!)], at('aramakine')).state;
   it('dosyaları okunur, atlamadan sonraki katman geçilmez, yanlış makine iz bırakır', () => {
     const s = front();
     expect(nextStep(s)).toBe('jump');
     expect(play([{ type: 'read', file: 'ag-notu.txt' }], s).keys).toEqual(['file.aramakine.ag-notu.txt']);
     expect(play([{ type: 'read', file: 'sayac.txt' }], s).keys).toEqual(['error.noFile']);
-    expect(play([{ type: 'run', app: 'temizleyici' }], s).keys).toEqual(['error.jumpFirst']);
+    expect(play([{ type: 'run', app: third! }], s).keys).toEqual(['error.jumpFirst']);
     expect(play([{ type: 'jump', host: 'ic-kat4' }], s).state.session).toMatchObject({ hopped: false, trace: { hop: 10 } });
-    const on = play([{ type: 'jump', host: 'ic-yazici' }, { type: 'run', app: 'temizleyici' }], s);
-    expect(on.keys).toEqual(['event.started.temizleyici']);
+    const on = play([{ type: 'jump', host: 'ic-yazici' }, { type: 'run', app: third! }], s);
+    expect(on.keys).toEqual([`event.started.${third}`]);
   });
 });
 
@@ -51,10 +54,10 @@ describe('Bekçi', () => {
   it('son hikâye işinde kullanılanları tanır, iki imza yenilenir', () => {
     const before = perfect('hastane', kit);
     const done = { ...play([{ type: 'disconnect' }], before).state, report: null };
-    expect(done.lastApps).toEqual(['tunel', 'kirici', 'temizleyici', 'cozucu', 'taklitci']);
+    expect(done.lastApps).toEqual(appsOf('hastane'));
     const s = play([{ type: 'accept', mission: 'tanisma' }, { type: 'renew', app: 'kirici' }, { type: 'renew', app: 'cozucu' }], done).state;
     expect(lastKeys(s, { type: 'renew', app: 'tunel' })).toEqual(['error.noRenewals']);
-    expect(play([{ type: 'scan' }, { type: 'connect' }], s).state.session?.known).toEqual(['tunel', 'temizleyici', 'taklitci']);
+    expect(play([{ type: 'scan' }, { type: 'connect' }], s).state.session?.known).toEqual(appsOf('hastane').filter((id) => id !== 'kirici' && id !== 'cozucu'));
   });
 });
 
@@ -98,8 +101,8 @@ describe('seçimler ve topluluklar', () => {
 
 describe('özel uygulamalar', () => {
   it('İkili iki katmanı da geçer, açık kalır, kapanınca bağlantı kopar', () => {
-    const s = play([...go('alici'), ...pass('ikili'), ...pass('ikili')], at('alici', { apps: { ...apps, ikili: 6 } })).state;
-    expect(s.session?.passed).toBe(2);
+    const s = play([...go('alici'), ...pass('ikili'), ...pass('cozucu'), ...pass('temizleyici'), ...pass('ikili')], at('alici', { apps: { ...apps, ikili: 6 } })).state;
+    expect(s.session?.passed).toBe(4);
     expect(s.running).toEqual(['kilif', 'susturucu', 'ikili']);
     expect(play([{ type: 'kill', app: 'ikili' }], s).state.session).toBeNull();
   });
@@ -140,7 +143,7 @@ it('video oynarken oyun durur', () => {
 });
 
 it('SOAR kesintisi kendi tüyosunu verir', () => {
-  const s = play([...go('soarplan'), tick(3000)], at('soarplan', { running: [] , route: ['akfener', 'uzunkaya', 'tuzburnu', 'gokliman'] })).state;
+  const s = play([{ type: 'accept', mission: 'soarplan' }, ...['akfener', 'uzunkaya', 'tuzburnu', 'gokliman'].map((proxy): Action => ({ type: 'toggleHop', proxy })), ...go('soarplan'), tick(3000)], at('soarplan', { running: [] })).state;
   expect(s.report?.kind).toBe('soar');
   expect(s.report?.hints[0]?.key).toBe('hint.soar');
   expect(currentMission(s)?.id).toBe('soarplan');

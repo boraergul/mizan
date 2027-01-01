@@ -1,3 +1,5 @@
+import { missions, proxies } from '../core/content';
+import { kindsIn, type ProxyKind } from '../core/proxies';
 import type { L } from './job';
 
 /** Körfez'de olanlar; `after` görevi bitince görünür; `when` varsa yalnız o seçimi yapan oyuncuya. Bazıları oyuncuyla hiç ilgili değildir. */
@@ -8,7 +10,22 @@ const fm: L = ['Körfez FM', 'Bay FM'];
 const wall: L = ['Duvar yazısı', 'Graffiti'];
 const city: L = ['Belediye', 'City notice'];
 
-export const news: readonly News[] = [
+/** Bölüm değişince şehir proxy'lerinin türü de değişir; haber yeni dağılımı söyler. */
+const proxyNews = [3, 4, 5, 6, 7, 8, 9].map((chapter): News => {
+  const named = (kind: ProxyKind) => proxies.filter((_, i) => kindsIn(chapter)[i] === kind).map((p) => p.name);
+  const [fast, mid, strong] = [named('hizli'), named('dengeli'), named('dayanikli')];
+  return {
+    after: missions.filter((m) => m.chapter === chapter - 1).at(-1)!.id,
+    source: ['Liman telsizi', 'Harbour radio'],
+    title: [`Proxy’ler el değiştirdi (${chapter}. bölüm)`, `Proxies changed hands (chapter ${chapter})`],
+    body: [
+      `Hızlı: ${fast.join(', ')}. Dengeli: ${mid.join(', ')}. Dayanıklı: ${strong.join(', ')}. Eski rotalarınıza güvenmeyin.`,
+      `Fast: ${fast.join(', ')}. Balanced: ${mid.join(', ')}. Sturdy: ${strong.join(', ')}. Do not trust your old routes.`,
+    ],
+  };
+});
+
+const events: readonly News[] = [
   { after: null, source: mizan, title: ['Defter dokuz yaşında', 'The Ledger turns nine'], body: ['Kutlamalar Mizan Kulesi’nde yapılacak. Katılım zorunlu değildir, katılmayanlar not edilecektir.', 'Celebrations will be held at Mizan Tower. Attendance is not mandatory. Absences will be noted.'] },
   { after: 'okul', source: fm, title: ['Yağmur sürüyor', 'The rain continues'], body: ['Hava durumu bugün de aynı. Şemsiyenizi unuttuysanız üzülmeyin, muhtemelen hiç almamışsınızdır.', 'The forecast is the same as yesterday. If you forgot your umbrella, don’t worry, you probably never bought one.'] },
   { after: 'klinik', source: city, title: ['Kâğıt arşivler toplanıyor', 'Paper archives being collected'], body: ['Evinizdeki eski belgeleri teslim noktalarına bırakın. Defter’de zaten varlar.', 'Please leave old documents at a collection point. They are already in the Ledger.'] },
@@ -55,3 +72,7 @@ export const news: readonly News[] = [
   { after: 'sifir', when: ['sifir', 'deniz'], source: mizan, title: ['Nüfus bir kişi arttı', 'Population up by one'], body: ['Körfez’in nüfusu dün gece 03:12’de bir kişi artmıştır. Olağan dışı bir durum yoktur. Kimse saymamıştır.', 'The population of the Bay rose by one person at 03:12 last night. Nothing unusual took place. Nobody was counting.'] },
   { after: 'sifir', when: ['sifir', 'deniz'], source: fm, title: ['İki Kupa isteyen dinleyici', 'A request for Two Mugs'], body: ['Adını sorduk. Yavaşça söyledi, alışmaya çalışıyormuş: Deniz.', 'We asked for a name. The caller said it slowly, still getting used to it: Deniz.'] },
 ];
+
+const at = (n: News) => missions.findIndex((m) => m.id === n.after);
+/** Görev sırasıyla; aynı görevden sonra gelen proxy haberi en yenisi sayılır. */
+export const news: readonly News[] = [...events, ...proxyNews].sort((a, b) => at(a) - at(b));

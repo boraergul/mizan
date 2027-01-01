@@ -20,12 +20,13 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
   };
   const total = traceOf(session);
   const { trace } = session;
-  const events = (['time', 'trap', 'edr', 'siem', 'waf', 'hop'] as const).reduce((sum, k) => sum + (trace[k] ?? 0), 0);
+  const events = (['time', 'trap', 'edr', 'siem', 'waf', 'hop', 'wrongApp', 'wrongFile'] as const).reduce((sum, k) => sum + (trace[k] ?? 0), 0);
   const active = total - events;
 
   if (session.caught === 'track') {
     if (!has('zincir')) add('chainWrite');
     else if (state.route.length < 3) add('chainLonger', { count: state.route.length });
+    else if (state.route.some((id) => state.tired.includes(id))) add('chainTired');
     use('gozcu', 'watcher');
   }
   if (session.caught === 'soar') {
@@ -35,6 +36,8 @@ export function hintsFor(state: GameState, session: Session, mission: Mission, l
   if (trace.waf && mission.waf) add('waf', { format: { key: `format.${mission.waf}` }, how: { key: has('cevirici') ? 'hint.how.run' : 'hint.how.write' } });
   if (trace.siem) add('siem', { seconds: session.siemSeconds ?? 0 });
   if (trace.hop) add('hop', { file: mission.pivot?.clueFile ?? '' });
+  if (trace.wrongFile) add('wrongFile', { trace: trace.wrongFile, file: mission.clueFile });
+  if (trace.wrongApp) add('wrongApp', { trace: trace.wrongApp });
   if (trace.trap) {
     add('trap', { file: mission.trapFile ?? '' });
     use('dedektor', 'detector');

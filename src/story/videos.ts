@@ -34,6 +34,16 @@ export const videos: readonly Video[] = [
     ],
   },
   {
+    id: 'songece', seconds: 34, title: ['Son gece', 'The last night'],
+    cues: [
+      { from: 1, to: 4.2, kind: 'title', text: ['Dokuz yıl önce, on birinci gece', 'Nine years ago, the eleventh night'] },
+      { from: 4.8, to: 11, kind: 'say', who: 'deniz', voice: 'gece-1', text: ['Doğu hattı, orada mısın? Kutuda üç bisküvi kalmış. İkisi benim.', 'East line, are you there? There are three biscuits left. Two of them are mine.'] },
+      { from: 13, to: 19.5, kind: 'say', who: 'deniz', voice: 'gece-2', text: ['Beni merak etme. Işıklar gelince çayı ben koyarım.', 'Don’t worry about me. When the lights come back, I’ll make the tea.'] },
+      { from: 21.5, to: 25.5, kind: 'say', who: 'deniz', voice: 'gece-3', text: ['Az kaldı. Telsizi sakın kapatma.', 'Nearly there. Whatever you do, keep your radio on.'] },
+      { from: 28.5, to: 33.5, kind: 'title', text: ['Işıklar geldi. Telsiz sustu.', 'The lights came back. The radio went quiet.'] },
+    ],
+  },
+  {
     id: 'imza', seconds: 25, title: ['İmza', 'The signature'],
     cues: [
       { from: 1.5, to: 8, kind: 'title', text: ['Aracın içinde bir satır daha var', 'There is one more line inside the tool'] },

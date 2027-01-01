@@ -1,5 +1,6 @@
 import { appDefs, formats, partIds, proxies, type AppId, type Format, type PartId } from './content';
-import { currentMission, type Action, type GameState } from './game';
+import { currentMission, type Action, type GameState, hopsOf } from './game';
+import { slots } from './proxies';
 import { atPivot, isInside } from './session';
 
 export type View = 'shell' | 'mail' | 'map' | 'machine' | 'apps' | 'market' | 'city' | 'archive';
@@ -148,9 +149,9 @@ export function parse(input: string, locale: Locale): Parsed | null {
     return { kind: 'action', action: { type: spec.name as 'read' | 'download', file: first } };
   }
   if (spec.arg === 'proxy') {
-    const proxy = proxies.find((p) => p.id === first);
-    if (proxy) return { kind: 'action', action: { type: 'toggleHop', proxy: proxy.id } };
-    return badWord(first, proxies.map((p) => p.id), 'error.unknownProxy');
+    const ids = [...proxies, ...slots].map((p) => p.id);
+    if (ids.includes(first)) return { kind: 'action', action: { type: 'toggleHop', proxy: first } };
+    return badWord(first, ids, 'error.unknownProxy');
   }
   if (spec.arg === 'part') {
     const part = findWord(partWords, first);
@@ -179,7 +180,7 @@ export function complete(input: string, locale: Locale, state: GameState): { tex
   let pool: string[] = [];
   if (before.length === 0) pool = [...commands.map((c) => c[locale]), ...installed.map((id) => appWord(id, locale))];
   else if (before.length > 1) pool = [];
-  else if (spec?.arg === 'proxy') pool = proxies.map((p) => p.id);
+  else if (spec?.arg === 'proxy') pool = hopsOf(state).filter((p) => !p.burned).map((p) => p.id);
   else if (spec?.arg === 'part') pool = partIds.map((p) => partWord(p, locale));
   else if (spec?.arg === 'format') pool = formats.map((f) => formatWord(f, locale));
   else if (spec?.arg === 'host') pool = state.session && atPivot(state.session) ? (currentMission(state)?.pivot?.hosts ?? []) : [];

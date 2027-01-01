@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { missions } from '../core/content';
+import { missions, proxies } from '../core/content';
 import { chapters } from './chapters';
 import { endings } from './endings';
 import { news } from './news';
-import { stations } from './radio';
+import { kindsIn } from '../core/proxies';
+import { harbour, stations } from './radio';
 import { videos } from './videos';
 
 const both = (text: readonly [string, string]) => text.every((x) => x.trim().length > 0);
@@ -68,4 +69,21 @@ it('radyoda her istasyonun parçası ve anonsu vardır, dosyaları yerindedir', 
   expect([...stations.flatMap((s) => [s.name, s.mood]), ...tracks.map((x) => x.title), ...idents.map((x) => x.text)].every(both)).toBe(true);
   for (const x of tracks) expect(existsSync(`public/sound/radio/${x.id}.mp3`), x.id).toBe(true);
   for (const x of idents) for (const l of ['tr', 'en']) expect(existsSync(`public/voice/${l}/${x.id}.mp3`), x.id).toBe(true);
+});
+
+it('liman telsizi 3. bölümden sonra her bölümde proxy’lerin doğru türünü okur', () => {
+  const last = Math.max(...missions.map((m) => m.chapter));
+  expect(Object.keys(harbour).map(Number)).toEqual(Array.from({ length: last - 2 }, (_, i) => i + 3));
+  for (const [chapter, { id, text }] of Object.entries(harbour)) {
+    const named = (kind: string) => proxies.filter((_, i) => kindsIn(Number(chapter))[i] === kind).map((p) => p.name);
+    const [fast, strong] = [named('hizli'), named('dayanikli')];
+    expect(text[0]).toContain(`Hızlı hatlar ${fast.join(' ve ')}. Dayanıklılar ${strong.join(' ve ')}. Kalan ikisi dengeli.`);
+    expect(text[1]).toContain(`Fast lines: ${fast.join(' and ')}. Sturdy: ${strong.join(' and ')}. The other two are balanced.`);
+    for (const l of ['tr', 'en']) expect(existsSync(`public/voice/${l}/${id}.mp3`), id).toBe(true);
+  }
+});
+
+it('ilk bölümün videosu Deniz’in kim olduğunu ve aracı kimin yazdığını önceden söylemez', () => {
+  const said = videos.find((v) => v.id === 'songece')!.cues.flatMap((c) => c.text).join(' ');
+  expect(said).not.toMatch(/kardeş|sibling|brother|sister|Bekçi|Keeper|araç|tool/i);
 });

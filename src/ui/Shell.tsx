@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { appWord, commands, commandWord, complete, formatWord, partWord } from '../core/commands';
-import { appDef, appDefs, formats } from '../core/content';
+import { appDef, appDefs, formats, type AppDef } from '../core/content';
 import { currentMission, knownApps, type GameEvent } from '../core/game';
 import { atPivot, isInside, type Task } from '../core/session';
 import { useGame } from './context';
@@ -129,8 +129,10 @@ export function Shell({ lines, onOptions }: { lines: Line[]; onOptions: (options
     if (atPivot(session)) {
       quick.push(word('list'), ...(mission?.pivot?.hosts ?? []).map((h) => `${word('jump')} ${h}`));
     } else {
+      // Sıra sabittir ve kalan katmanlara bakmaz: düğmeler sıradaki uygulamayı ele vermez. 1. bölüm yardım eder.
       const types = session.layers.slice(session.passed).map((l) => l.type);
-      quick.push(...appDefs.filter((a) => game.apps[a.id] > 0 && a.passes.some((p) => types.includes(p))).map((a) => appWord(a.id, locale)));
+      const fits = (a: AppDef) => a.passes.length > 0 && (mission?.chapter !== 1 || a.passes.some((p) => types.includes(p)));
+      quick.push(...appDefs.filter((a) => game.apps[a.id] > 0 && fits(a)).map((a) => appWord(a.id, locale)));
       if (mission?.waf && game.running.includes('cevirici')) quick.push(...formats.map((f) => `${word('format')} ${formatWord(f, locale)}`));
       quick.push(...game.running.filter((id) => appDef(id).passes.length === 0).map((id) => `${word('kill')} ${appWord(id, locale)}`));
     }

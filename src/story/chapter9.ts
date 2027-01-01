@@ -13,13 +13,13 @@ export const chapter9 = [
     done: ['Haritada tek bir işaret var: Fener Adası, eski telsiz istasyonu.', 'There is one mark on the map: Lantern Island, the old radio station.'],
     wrong: ['İndi ama bu hat hâlâ çalışıyor. Kapanan hattı bul.', 'Downloaded, but this line still runs. Find the one that closed.'],
     files: [
-      ['tarife.txt', 0.1, ['Hat 1  her 10 dk\nHat 2  her 15 dk\nHat 3  Kesinti’den beri kapalı\nHat 4  yalnızca hafta sonu', 'Line 1  every 10 min\nLine 2  every 15 min\nLine 3  closed since the Outage\nLine 4  weekends only']],
-      ['hat-1.svg', 80000, ['Kule, Çarşı, Rıhtım', 'Tower, Market, Quay']],
+      ['tarife.txt', 0.1, ['Hat 1  Kesinti’den beri kapalı\nHat 2  her 15 dk\nHat 3  her 10 dk\nHat 4  yalnızca hafta sonu', 'Line 1  closed since the Outage\nLine 2  every 15 min\nLine 3  every 10 min\nLine 4  weekends only']],
+      ['hat-1.svg', 80000, ['Rıhtım, Fener Adası (kalemle bir daire çizilmiş)', 'Quay, Lantern Island (circled in pen)']],
       ['hat-2.svg', 80000, ['Hal, Tersane', 'Wholesale market, Shipyard']],
-      ['hat-3.svg', 80000, ['Rıhtım, Fener Adası (kalemle bir daire çizilmiş)', 'Quay, Lantern Island (circled in pen)']],
+      ['hat-3.svg', 80000, ['Kule, Çarşı, Rıhtım', 'Tower, Market, Quay']],
       ['hat-4.svg', 80000, ['Sahil', 'Shore']],
     ],
-    goal: 'hat-3.svg', clue: 'tarife.txt',
+    goal: 'hat-1.svg', clue: 'tarife.txt',
   }),
   job({
     id: 'istasyon', chapter: 9, host: 'fener-istasyonu', address: '198.51.100.3', at: [52, 58], layers: [8, 7, 8, 8, 8], gates: [1, 4, 1, 1, 1], window: 16, edr: 5, alarm: 26, soar: 44, waf: 'base64',

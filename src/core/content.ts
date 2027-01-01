@@ -34,6 +34,10 @@ const balanceSchema = z.object({
   siemTrace: z.number().positive(),
   wafTrace: z.number().positive(),
   hopTrace: z.number().positive(),
+  /** Katmana uymayan uygulamanın izi; 1. bölümde sayılmaz. Hikâye zorluğunda bu cezalar `storyPenalty` ile çarpılır. */
+  wrongAppTrace: z.number().positive(),
+  wrongFileTrace: z.number().positive(),
+  storyPenalty: share,
   /** SOAR'ın tüneli kesmesi için geçen süre; ikincisi Oyalayıcı açıkken. */
   soarSeconds: z.number().positive(),
   stallSeconds: z.number().positive(),
@@ -44,8 +48,11 @@ const balanceSchema = z.object({
   whisper: z.number().gt(0).lt(1),
   homeTrackSeconds: z.number().positive(),
   /** Zincire eklenen her sunucu bağlantı hızını bununla çarpar. */
-  hopSpeed: z.number().gt(0).max(1),
   maxHops: z.number().int().positive(),
+  /** Proxy türleri: takibi oyaladığı süre, indirme hızına çarpanı ve Pazar'daki fiyatının bölüm ödülüne oranı. */
+  proxyKinds: z.record(z.enum(['hizli', 'dengeli', 'dayanikli']), z.object({ seconds: z.number().positive(), speed: z.number().gt(0).max(1), price: z.number().positive() })),
+  /** Son işte kullanılan proxy takibi bu oranda oyalar. */
+  tiredRate: z.number().gt(0).max(1),
   startingCredits: z.number().int().min(0),
   systemRamMb: z.number().int().positive(),
   /** Topluluk davetinin geldiği yakınlık puanı. */
@@ -113,7 +120,7 @@ const appSchema = z.object({
 const point = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) });
 
 /** `seconds`: takibin bu sunucuyu aşma süresi. */
-const proxySchema = point.extend({ id: z.string(), name: z.string(), seconds: z.number().positive() });
+const proxySchema = point.extend({ id: z.string(), name: z.string() });
 
 const textParams = z.record(z.string(), z.union([z.string(), z.number()]));
 const files = z.array(z.object({ name: z.string(), text: z.string(), params: textParams.optional(), sizeMb: z.number().positive() }));

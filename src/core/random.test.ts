@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { appDefs, balance, factionIds, formats, missions, partIds, proxies } from './content';
 import { currentMission, newGame, nextStep, openMissions, ramFree, reduce, type Action, type GameState } from './game';
+import { proxyKinds, slots } from './proxies';
 import { restore, serialize } from './save';
 import { traceOf } from './session';
 import { doneBefore, rich } from './testkit';
@@ -21,7 +22,7 @@ it.each([1, 2, 3, 4, 5, 6])('rastgele 20.000 eylem oyunu bozmaz (%i)', (seed) =>
       () => ({ type: 'scan' }), () => ({ type: 'connect' }), () => ({ type: 'list' }), () => ({ type: 'hint' }),
       () => ({ type: 'run', app: pick(apps) }), () => ({ type: 'run', app: pick(apps) }), () => ({ type: 'run', app: pick(apps) }),
       () => ({ type: 'kill', app: pick(apps) }), () => ({ type: 'develop', app: pick(apps) }), () => ({ type: 'renew', app: pick(apps) }),
-      () => ({ type: 'upgrade', part: pick(partIds) }), () => ({ type: 'toggleHop', proxy: pick(proxies).id }),
+      () => ({ type: 'upgrade', part: pick(partIds) }), () => ({ type: 'toggleHop', proxy: pick([...proxies, ...slots]).id }), () => ({ type: 'buyProxy', kind: pick(proxyKinds) }),
       () => ({ type: 'read', file: pick([...names(), 'yok.txt']) }), () => ({ type: 'download', file: pick([...names(), 'yok.txt']) }),
       () => ({ type: 'format', format: pick(formats) }), () => ({ type: 'jump', host: pick([...(m?.pivot?.hosts ?? []), 'yok']) }),
       () => ({ type: 'join', faction: pick(factionIds) }), () => ({ type: 'release', name: 'A' }), () => ({ type: 'deliver' }),

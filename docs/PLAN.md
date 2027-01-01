@@ -54,8 +54,9 @@ Başlangıç ekranı → açılış videosu → giriş (kod adı ve zorluk) → 
 | --- | --- | --- | --- |
 | 1 | Güvenlik duvarı, kimlik | Sırayla geçilen katmanlar | Tünel, Kırıcı |
 | 3 | Kayıt | Katman | Temizleyici |
+| 6 | Karışık katmanlar | İçteki katmanların sırası hedefe göre değişir, uymayan uygulama 4 iz | Taramayı ve Hedef listesini okumak |
 | 6 | EDR | Uzun çalışan uygulamayı kapatır, 5 iz ekler | Kılıf ya da hızlı işlemci |
-| 8 | Takip | İz eşiğinde başlar, proxy zincirini geriye izler | Zincir, Gözcü |
+| 8 | Takip | İz eşiğinde başlar, proxy zincirini geriye izler; ulaştığı proxy yanar | Zincir, Gözcü |
 | 10 | Honeypot | Dokunana 20 iz | Belgeleri okumak, Dedektör |
 | 13 | Şifreleme | Katman | Çözücü |
 | 15 | WAF | Tanıdığı biçimdeki parola denemesini durdurur, 6 iz | Çevirici ve doğru biçim |
@@ -104,10 +105,21 @@ Yakalanan oyuncu raporda nedenini ve çaresini görür (`src/core/hints.ts`). Ay
 - **Ayakta duran kişiler tek parça paltodur.** `sets.py` içindeki `figure()` parçaları tek kumaş gibi kaynaştırır; yüz hiç görünmez.
 - **Videolardaki ekran yazıları sonradan yazılır.** Blender ekranı yalnız ışıtır; `tools/video/screens.py` yazıyı, `compose.py` da yerini ve örtüşmesini çizer. Ara kareler uzaklık haritasıyla kurulur, bu yüzden yazı bükülmez.
 - **Videolardaki şehir, oyunun arkasındaki şehirdir.** `tools/city/film.py` iki saniyede bir kare ve uzaklığını çizer; `cityshot.py` ara kareleri kurar. Sönen pencereler, soğuk ışık dalgası, trafik ve kepenkler dünyadaki yerlerine göre sonradan boyanır; kepenkler için sokak açık ve kapalı iki kez çizilir. Mizan'dan önceki sahnede kule yoktur, finalde kule sönüktür. Oda penceresinden aynı şehir görünür.
-- **Sürekli gürültü tabanı olan ses kullanılmaz.** Yağmur tek tek damlalardan kurulur; Körfez FM parçalarında bant hışırtısı ve yağmur katmanı yoktur. Yağmurun sesi yalnız kendi kanalından gelir.
+- **Yağmur gerçek bir kayıttır.** Kodla üretilen damlalar iki kez beğenilmedi; yerine cama yağan yağmurun CC0 kaydı geldi (`tools/audio/kaynak`). Kayıt yumuşak geçişlerle 48 saniyeye uzatılır, tiz hışırtısı ve uğultusu kısılır; videolardaki yağmur da aynıdır. Körfez FM parçalarında bant hışırtısı ve yağmur katmanı yoktur.
+- **Deniz ilk işten sonra tanıtılır.** `songece` videosu Kesinti'nin son gecesini gösterir: oyuncu doğu hattında, Deniz çekirdekte, aralarında telsiz. Kardeşliği ve aracı Deniz'in yazdığını söylemez; ikisi de kendi görevinde öğrenilir, birim testi bunu korur.
+- **Liman telsizi bölüm başında bir kez konuşur.** 3. bölümden sonra açılış ekranı kapanınca proxy'lerin yeni türlerini okur (`src/ui/Harbour.tsx`, yazılar `src/story/radio.ts`). O sırada radyo kısılır; bağlantı kurulunca susar. Sesler kayıtlı olduğu için `kindsIn` değişirse test uyarır ve sesler yeniden üretilir.
+- **Kısa seslerin anlamı ayrıdır.** Yanlış dosya, yanan proxy ve kaybolan özel proxy ayrı duyulur; proxy sesleri raporun sesi bitince gelir (`src/ui/sound.ts`).
+- **Yağmur kapalı başlar.** Oyuncu radyonun yanındaki düğmeyle açar. Eski ayarda %100’de duran yağmur bir kez kapatılır (`revision`, `src/ui/settings.ts`).
+- **Pencereden yapılan iş o pencerede biter.** Pazarda geliştirilen uygulamanın fiyatı, sonucu ve siparişe etkisi Pazar’da yazar. Neden yazılamadığını `developProblem` söyler; kural da aynı fonksiyonu kullanır.
 - **Ses ayarları ayrı kanallardır.** Genel ses, radyo (%60), müzik, video konuşmaları, yağmur ve efektler ayrı ayarlanır (`src/ui/SoundPanel.tsx`); 11 parçadan istenen seçilir. Bağlantı sürerken pencere açılınca oyun duraklar.
-- **Katmanlar dıştan içe geçilir.** Yanlış uygulama iz bırakmaz, oyun doğrusunu söyler.
+- **Katmanlar dıştan içe geçilir.** Güvenlik duvarı hep dıştadır, çünkü Tünel bağlantıyı açık tutar. İçteki katmanların sırası 2. bölümden sonra görev kimliğinden üretilen sabit bir karışımdır (`src/core/order.ts`); seviye ve kapı sayısı katmanla birlikte taşınır, çünkü metinler “kayıt katmanında altı kapı” diye anlatır.
+- **Yanlış uygulama 4 iz bırakır** ve doğrusunun adı söylenmez. 1. bölümde bedeli yoktur, adı da söylenir. Yanlış kararların izi Hikâye zorluğunda yarısıdır (`penaltyOf`).
+- **Hızlı düğmeler sıradaki uygulamayı ele vermez.** 2. bölümden sonra kurulu bütün geçiş uygulamaları sabit sırada durur.
 - **Bağlantı kesilince geçilen katmanlar sıfırlanır.** Dosyayı almadan çıkmanın para cezası yoktur.
+- **Rota her işte yeniden kurulur.** Zincir en çok dört duraktır, iş kabul edilince boşalır. Üç tür vardır (`balance.proxyKinds`): hızlı 12 sn / %5, dengeli 18 sn / %15, dayanıklı 26 sn / %25 yavaşlatma. Altı şehir proxy’sinin türü her bölümde yeniden dağılır (`kindsIn`) ve Körfez haberlerinde yazar. Son başarılı işte kullanılan yorgundur, yarı süre dayanır; bu yüzden aynı rota iki iş üst üste en iyisi olamaz. Takibin hedeften gelirken ulaştığı ilk şehir proxy’si bir iş bitene kadar kapanır; yakalanan oyuncuya hep en az beş proxy kalsın diye aynı anda yalnız biri kapalıdır. Bağlantıyı kesmek bundan kurtarmaz.
+- **Özel proxy Pazar’dan alınır.** Türünü oyuncu seçer, yorulmaz, takip ulaşırsa kaybolur, en çok iki tane tutulur. Fiyatı bölüm ödülünün %10, %15 ya da %25’idir. Zorunlu değildir: hiç almayan oyuncu hikâyeyi 4, her işte bir kez yakalanan 22 ek işle bitirir. Kayıt biçimi 3 olarak kaldı; eski kayıtta bu alanlar boş sayılır.
+- **Tahmin pahalıdır, okumak bedavadır.** 2. bölümden sonra yanlış dosya `wrongFileTrace` (15), ikincisi 30, üçüncüsü 45 iz bırakır; Hikâye zorluğunda yarısı. 1. bölümde ceza yoktur, oyuncuya kural söylenir. Dosyalar `mixed` ile sabit ama göreve özel sıradadır, belgeler üstte durur. Doğru dosya dört dosyalı işlerde hiçbir sırada (ada göre dizince de) %35’i geçmez; yeni görev yazarken `files.test.ts` bunu denetler. Okumadan indiren oyuncu 64 görevin en çok 50’sini ilk denemede bitirir (ölçüm: 43-49), okuyan hepsini.
+- **Kişiler ekranı yalnız öğrenileni söyler.** Kartlar `src/story/people.ts` içindedir: kişi ilk kez yazınca açılır, `after` görevi bitince metni değişir. Deniz’in kardeş olduğu 3. bölümden, Bekçi’nin kim olduğu 5. bölümden önce yazılmaz; testler denetler. Yeni göreve yeni gönderen yazılırsa kartı da eklenir. Sözleşmeleri hikâyedeki kişiler vermez.
 - **Haberler seçimleri anar.** `src/story/news.ts` içindeki `when: [görev, seçenek]` alanı olan haber yalnız o kararı veren oyuncuya çıkar. Finalden sonra da iki haber gelir, hangi final seçildiyse onunkiler.
 - **Hikâye 13 Kasım ile 28 Ocak arasında geçer.** 2. bölüm 28 Aralık'ta biter, son bakım gecesi 28 Ocak'tır (ayın son perşembesi). Yeni bir tarih yazılırken bu sıraya bakılır.
 - **Son seçimin kuralı oyunda söylenir.** Aynalar susunca küçük satırlar kalır, ama bir insan elle yazılamaz: Defter doğum mührü ister, mühürler yalnız bir kez yazılabilen kopyadadır.

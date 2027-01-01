@@ -1,11 +1,13 @@
 import type { Format, Mission } from './content';
+import { shuffleLayers } from './order';
 
 /**
  * Hikâye görevlerinin arasında ve sonrasında gelen işler. Sayıları sınırsızdır: her sözleşme,
  * numarasından üretilir ve aynı numara aynı bölümde hep aynı işi verir. Kurallar rastgelelik kullanmaz.
  */
 
-const people = ['Hülya Er', 'Orhan Bulut', 'Seda Koç', 'Nuri Tan', 'Derya Aslan', 'Kemal Uçar', 'Aylin Taş', 'Rıza Demir', 'Meral Gün', 'Tarık Sezer', 'Pınar Ay'];
+/** Hikâyede kartı olan kimse burada geçmez; yoksa oyuncu onu iş gereği tanıdığını sanır. */
+const people = ['Gülten Işık', 'Orhan Bulut', 'Sevgi Kurt', 'Nuri Tan', 'Nazlı Avcı', 'Halil Sarı', 'Feride Oral', 'Rıza Demir', 'İsmet Yalın', 'Hakan Tuna', 'Selim Kaya'];
 const companies = [
   ['Gökliman Sigorta', 'gokliman-sigorta'],
   ['Akfener Su İdaresi', 'akfener-su'],
@@ -153,11 +155,11 @@ function build(n: number, chapter: number, over: boolean): Mission {
     cutAt: known > 7 && n % 5 === 3 ? 25 : null,
     pivot: null,
     trapFile,
-    layers: kinds.slice(0, depth[chapter]).map((type, i) => {
+    layers: shuffleLayers(kinds.slice(0, depth[chapter]).map((type, i) => {
       const clustered = i === 1 + (n % 2) ? gates : 1;
       // Çok kapılı katman bir seviye zayıftır; yoksa tek başına izin yarısını doldurur.
       return { type, level: clustered > 2 ? layerLevel - 1 : layerLevel, port: ports[i]!, gates: clustered };
-    }),
+    }), `sozlesme-${n}`),
     files: files.sort((a, b) => a.name.localeCompare(b.name, 'en')),
     choice: null,
     video: null,

@@ -1,5 +1,63 @@
 [
   {
+    "version": "0.23.1",
+    "date": "2027-01-01",
+    "notes": [
+      ["Yağmur artık gerçek bir kayıt: cama yağan yağmur. Radyonun yanındaki düğme de videolar da aynı sesi kullanıyor.", "The rain is now a real recording of rain on a window, used both by the button next to the radio and in the videos."]
+    ]
+  },
+  {
+    "version": "0.23.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["İlk işinden sonra yeni bir video var: Kesinti’nin son gecesi ve Deniz’in telsizi.", "There is a new video after your first job: the last night of the Outage, and Deniz on the radio."],
+      ["Liman telsizi 3. bölümden sonra her bölümün başında proxy’lerin yeni türlerini okuyor.", "From chapter 3 on, Harbour radio reads out the new proxy types at the start of each chapter."],
+      ["Yanlış dosyanın, yanan proxy’nin ve kaybolan özel proxy’nin artık kendi sesi var.", "A wrong file, a burned proxy and a lost private proxy now each have their own sound."]
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Proxy’ler artık üç türlü: hızlı, dengeli ve dayanıklı. Türler her bölümde değişiyor, Körfez haberleri yeni dağılımı yazıyor.", "Proxies now come in three types: fast, balanced and sturdy. The types change every chapter, and the Bay news reports the new layout."],
+      ["Her yeni işte rotanı yeniden kuruyorsun. Son işte kullandığın proxy’ler yorgun oluyor ve takibi yarı süre oyalıyor. Takibin ulaştığı proxy bir iş boyunca kapanıyor. Zincire en çok dört proxy giriyor.", "You build a new route for every job. Proxies you used last time are tired and hold tracking off for half as long. A proxy that tracking reaches closes for one job. A chain holds up to four proxies."],
+      ["Pazar’dan özel proxy alabilirsin. Yorulmaz, ama takip ulaşırsa kaybolur.", "You can buy private proxies in the Market. They never tire, but you lose them if tracking reaches them."]
+    ]
+  },
+  {
+    "version": "0.21.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Dosyalar artık her hedefte başka sırada. Doğru dosya hep aynı yerde çıkmıyor.", "Files now come in a different order on every target. The right one is no longer always in the same place."],
+      ["2. bölümden sonra yanlış dosya indirmek iz bırakıyor: önce 15, sonra 30, sonra 45. Hikâye zorluğunda yarısı. Belgeleri okumak iz bırakmaz.", "From chapter 2 on, downloading the wrong file leaves trace: 15, then 30, then 45. Half of that on Story difficulty. Reading documents leaves none."]
+    ]
+  },
+  {
+    "version": "0.20.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Arşiv’de Kişiler bölümü var: kimin kim olduğu ve onunla yaptığın işler. Postada gönderenin adına basınca kartı açılıyor.", "The Archive now has a People section: who everyone is and the jobs you did with them. Click a sender’s name in your mail to open their card."],
+      ["İlk bölümün açılışı artık Deniz’i ve neden iş bulamadığını baştan anlatıyor.", "The opening of chapter 1 now tells you who Deniz is and why nobody will give you work."],
+      ["Sözleşmeler artık hikâyedeki kişilerden gelmiyor.", "Contracts no longer come from people in the story."]
+    ]
+  },
+  {
+    "version": "0.19.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Hedeflerin iç katmanları artık her görevde başka sırada. Hangi uygulamayı açacağını taramadan ve Hedef listesinden okuman gerekiyor.", "The inner layers of a target now come in a different order on every job. Read the scan and the Target list to know which app to run."],
+      ["2. bölümden sonra katmana uymayan uygulama 4 iz bırakıyor ve hızlı düğmeler sıradakini ele vermiyor. Hikâye zorluğunda bu iz yarıya iniyor.", "From chapter 2 on, an app that doesn’t match the layer leaves 4 trace, and the quick buttons no longer give away the next one. On Story difficulty the penalty is halved."]
+    ]
+  },
+  {
+    "version": "0.18.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Yağmur sesi artık kapalı başlıyor. Radyonun yanındaki damla düğmesiyle açıp kapatabilirsin; sesi de seyreldi ve alttaki uğultu kalktı.", "The rain sound now starts switched off. Turn it on or off with the raindrop button next to the radio. It is also sparser, and the low hum underneath is gone."],
+      ["Pazarda uygulama geliştirince ekran değişmiyor. Fiyat düğmede, sonuç ve siparişin durumu aynı yerde yazıyor.", "Writing an app from the Market no longer changes the screen. The price is on the button, and the result and order progress appear right there."]
+    ]
+  },
+  {
     "version": "0.17.0",
     "date": "2026-12-30",
     "notes": [

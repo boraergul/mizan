@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { Mission } from '../core/content';
 import { openMissions, rewardOf } from '../core/game';
+import { senderOf } from '../core/people';
 import { useGame } from './context';
 
 /** Oyun bitmediği için kutuda yalnızca son işler durur. */
 const INBOX = 12;
 
 export function Mail() {
-  const { game, t, act } = useGame();
+  const { game, t, act, showPerson } = useGame();
   const all = openMissions(game);
   const done = (m: Mission) => game.completed.includes(m.id);
   // Önce yapılacaklar, hikâye en üstte; sonra en son biten.
@@ -16,6 +17,8 @@ export function Mail() {
   const [chosen, setChosen] = useState(game.missionId);
   const mission = inbox.find((m) => m.id === chosen) ?? inbox[0]!;
   const active = game.missionId === mission.id;
+  const sender = senderOf(mission.id);
+  const from = t(`mail.${mission.textId}.from`, mission.params);
 
   return (
     <div className="mail">
@@ -32,7 +35,13 @@ export function Mail() {
       </ul>
       <article>
         <h3>{t(`mail.${mission.textId}.subject`, mission.params)}</h3>
-        <p className="quiet">{t(`mail.${mission.textId}.from`, mission.params)}</p>
+        {sender ? (
+          <button type="button" className="sender" aria-label={t('mail.who', { name: from })} title={t('mail.who', { name: from })} onClick={() => showPerson(sender.id)}>
+            {from}
+          </button>
+        ) : (
+          <p className="quiet">{from}</p>
+        )}
         <p className="mail-body">{t(`mail.${mission.textId}.body`, mission.params)}</p>
         <p className="pay">{t('mail.reward', { reward: rewardOf(game, mission) })}</p>
         <button

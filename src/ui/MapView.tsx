@@ -1,5 +1,5 @@
-import { appDef, balance, proxies } from '../core/content';
-import { currentMission, levelOf } from '../core/game';
+import { appDef, balance } from '../core/content';
+import { currentMission, hopsOf, levelOf, routeOf } from '../core/game';
 import { appRam, routeMbps, routeRam, trackSeconds } from '../core/rules';
 import { useGame } from './context';
 
@@ -28,7 +28,7 @@ export function MapView() {
   const { game, t, act } = useGame();
   const { session, route, apps } = game;
   const mission = currentMission(game);
-  const hops = route.flatMap((id) => proxies.filter((p) => p.id === id));
+  const hops = routeOf(game);
   const stops: Point[] = [home, ...hops, ...(mission ? [mission.map] : [])];
   const seen = session?.tracked != null && game.running.includes('gozcu') ? session.tracked : null;
 
@@ -76,21 +76,29 @@ export function MapView() {
         <span className="place home" style={{ left: `${home.x}%`, top: `${home.y}%` }}>
           {t('map.home')}
         </span>
-        {proxies.map((p) => {
+        {hopsOf(game).map((p) => {
           const at = route.indexOf(p.id);
+          const name = typeof p.name === 'string' ? p.name : t(p.name.key);
+          const state = p.burned ? 'burned' : p.tired ? 'tired' : p.bought ? 'bought' : null;
           return (
             <button
               key={p.id}
               type="button"
-              className="place"
+              className={`place ${state ?? ''}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
               aria-pressed={at >= 0}
-              aria-label={t(at >= 0 ? 'map.remove' : 'map.add', { proxy: p.name })}
-              disabled={locked}
+              aria-label={t(at >= 0 ? 'map.remove' : 'map.add', { proxy: name })}
+              aria-describedby={`hop-${p.id}`}
+              disabled={locked || p.burned}
               onClick={() => act({ type: 'toggleHop', proxy: p.id })}
             >
               {at >= 0 && <b>{at + 1}</b>}
-              {p.name} <small>{t('map.seconds', { seconds: p.seconds })}</small>
+              {name}
+              <small id={`hop-${p.id}`}>
+                {p.burned
+                  ? t('proxy.state.burned')
+                  : [t(`proxy.kind.${p.kind}`), t('map.seconds', { seconds: p.seconds }), ...(p.tired ? [t('proxy.state.tired')] : [])].join(' · ')}
+              </small>
             </button>
           );
         })}
@@ -103,8 +111,8 @@ export function MapView() {
       <div className="map-foot">
         <p>{t(session ? 'error.routeWhileConnected' : hint)}</p>
         <p className="mono">
-          <span>{t('map.length', { seconds: trackSeconds(route) })}</span>
-          <span>{t('map.speed', { speed: { mbps: routeMbps(game.machine, route) } })}</span>
+          <span>{t('map.length', { seconds: trackSeconds(hops) })}</span>
+          <span>{t('map.speed', { speed: { mbps: routeMbps(game.machine, hops) } })}</span>
           <span>
             {route.length
               ? t('map.ram', { ram: { gb: routeRam(route, apps) } })
