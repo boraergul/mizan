@@ -10,7 +10,7 @@ Dokuz yıl önce şehir on bir gün karanlıkta kaldı. Işıklar geri geldiğin
 - 20 uygulama, araç pazarı ve siparişler
 - Her parçanın ve yazılımın kartında ne işe yaradığı, neden gerektiği ve yükseltince ne değiştiği
 - Arşiv’de, hikâye ilerledikçe güncellenen Kişiler ekranı; postada gönderenin adına basınca kartı açılır
-- İç katmanları her görevde başka sırada gelen hedefler
+- İç katmanları ve dosyaları her görevde başka sırada gelen hedefler; yanlış araç ve yanlış dosya iz bırakır
 - 15 hikâye seçimi, üç topluluk, iki final, üç zorluk; haberler verilen kararları anar
 - Neon cam arabirimi: arkada iz arttıkça soğuk ışığa dönen yağmurlu şehir
 - On üç video ve dokuz bölüm açılışı, Türkçe ve İngilizce konuşmalar

@@ -5,7 +5,7 @@ export type Task =
   | { kind: 'pass'; app: AppId; /** Aynı anda geçilen kapı sayısı. */ gates: number; remaining: number; total: number }
   | { kind: 'download'; file: string; sizeMb: number; remaining: number; total: number };
 
-export type TraceSource = AppId | 'download' | 'time' | 'edr' | 'trap' | 'siem' | 'waf' | 'hop' | 'wrongApp';
+export type TraceSource = AppId | 'download' | 'time' | 'edr' | 'trap' | 'siem' | 'waf' | 'hop' | 'wrongApp' | 'wrongFile';
 
 /** Bağlantı boyunca değişmeyen değerler: hedeften, makineden ve proxy zincirinden gelir. */
 export type Setup = {
@@ -45,6 +45,8 @@ export type Session = Setup & {
   /** Süre dolduğu için kapanan kapılar ve katmanlar; tüyolar için sayılır. */
   regrouped: number;
   reopened: number;
+  /** İndirilen yanlış dosya sayısı; her biri öncekinden çok iz bırakır. */
+  missed: number;
   /** Ara makineden doğru makineye atlandı. */
   hopped: boolean;
   elapsed: number;
@@ -70,7 +72,7 @@ const EPSILON = 1e-9;
 
 export function openSession(setup: Setup): Session {
   return {
-    ...setup, passed: 0, gatesDone: 0, gateAge: 0, idle: 0, cut: false, regrouped: 0, reopened: 0, hopped: false, elapsed: 0, lastPass: null, task: null, trace: {}, tracked: null, soar: null, used: [], caught: null,
+    ...setup, passed: 0, gatesDone: 0, gateAge: 0, idle: 0, cut: false, regrouped: 0, reopened: 0, missed: 0, hopped: false, elapsed: 0, lastPass: null, task: null, trace: {}, tracked: null, soar: null, used: [], caught: null,
   };
 }
 

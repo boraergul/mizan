@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.21.0",
+    "date": "2027-01-01",
+    "notes": [
+      ["Dosyalar artık her hedefte başka sırada. Doğru dosya hep aynı yerde çıkmıyor.", "Files now come in a different order on every target. The right one is no longer always in the same place."],
+      ["2. bölümden sonra yanlış dosya indirmek iz bırakıyor: önce 15, sonra 30, sonra 45. Hikâye zorluğunda yarısı. Belgeleri okumak iz bırakmaz.", "From chapter 2 on, downloading the wrong file leaves trace: 15, then 30, then 45. Half of that on Story difficulty. Reading documents leaves none."]
+    ]
+  },
+  {
     "version": "0.20.0",
     "date": "2027-01-01",
     "notes": [

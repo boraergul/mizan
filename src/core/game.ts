@@ -408,6 +408,15 @@ function tick(state: GameState, seconds: number): Step {
       events.push(good('event.objective', { file: task.file }));
     } else {
       events.push(bad(`event.wrongFile.${mission.textId}`, { ...mission.params, file: task.file }));
+      // İlk bölüm öğretir: ceza bir sonraki bölümde başlar.
+      if (mission.chapter === 1) {
+        events.push(info('event.wrongFileFree'));
+        continue;
+      }
+      const missed = session.missed + 1;
+      const trace = penaltyOf(state, balance.wrongFileTrace * missed);
+      events.push(bad('event.wrongFile', { trace, next: penaltyOf(state, balance.wrongFileTrace * (missed + 1)) }));
+      next.session = addTrace({ ...session, missed }, 'wrongFile', trace);
     }
   }
   if (session.caught) {

@@ -29,8 +29,9 @@ describe('görev akışı', () => {
   });
   it('yanlış dosya görevi bitirmez', () => {
     const { state, keys } = play([...inside, { type: 'download', file: 'yedek-14-kasim.csv' }, tick(8)]);
-    expect(keys).toEqual(['event.wrongFile.kirtasiye']);
+    expect(keys).toEqual(['event.wrongFile.kirtasiye', 'event.wrongFileFree']);
     expect(state.hasObjective).toBe(false);
+    expect(state.session?.trace).not.toHaveProperty('wrongFile');
   });
   it('iz dolunca yakalanır, 25 kredi öder ve yeniden deneyebilir', () => {
     const { state } = play([...inside, tick(1000)]);

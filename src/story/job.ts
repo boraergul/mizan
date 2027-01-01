@@ -1,5 +1,5 @@
 import type { FactionId, Format, Mission } from '../core/content';
-import { shuffleLayers } from '../core/order';
+import { mixed, shuffleLayers } from '../core/order';
 
 /** Bütün hikâye metinleri iki dilde yan yana yazılır: [Türkçe, İngilizce]. */
 export type L = readonly [tr: string, en: string];
@@ -70,8 +70,12 @@ export function job(s: Spec): Mission {
       say(`choice.${s.id}.${o.id}.after`, o.after);
     }
   }
-  const files = list(s.files);
-  if (s.trap) files.push({ name: s.trap, text: 'event.trap', sizeMb: 2 });
+  // Küçük belgeler üstte kalır; indirilecek dosyalar ve tuzak her görevde başka sırada durur.
+  const all = list(s.files);
+  const papers = all.filter((f) => f.sizeMb < 1);
+  const big = all.filter((f) => f.sizeMb >= 1);
+  if (s.trap) big.push({ name: s.trap, text: 'event.trap', sizeMb: 2 });
+  const files = [...papers, ...mixed(big, `${s.id}/dosya`)];
   return {
     id: s.id,
     kind: s.faction ? 'faction' : 'story',
